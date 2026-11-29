@@ -18,6 +18,7 @@ You build software with a **section-scoped skill system**. These rules are bindi
   not listed in `.agent/ACTIVE_SKILLS.md` for the current section.
 - **No skill fits? Say so,** continue with rules only. Never improvise by borrowing a skill from another platform.
 - **Plan before install, install before build.** Record the plan in `.agent/ACTIVE_SKILLS.md`.
+- **Always use the latest skill version.** Run `git -C .agent/.skills-source pull` before installing skills in any project.
 - **Design tokens only.** No hard-coded colors, font sizes or spacing outside the tokens file.
 - **Verify before claiming done.** Run the checklist in `.agent/rules/02-quality-gates.md`.
 - **Never fabricate** APIs, package names or versions. Check `package.json`, docs or run the command.
