@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "60fps": {
+      "type": "http",
+      "url": "https://mcp.60fps.design/mcp"
+    }
+  }
+}
