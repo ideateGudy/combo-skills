@@ -56,6 +56,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | mobile-flutter-dart | project setup, ui, navigation, state, testing | building a Flutter 3 / Dart 3 mobile app | React Native / Expo projects |
 | mobile-navigation | routing, tabs, modals, deep links, auth gating | multi-screen app | single-screen app |
 | mobile-reanimated-gestures | transitions, sheets, swipe, drag | gestures or 60fps animations | simple opacity/scale handled by built-ins |
+| mobile-60fps-ui | ui, motion, onboarding, feedback, transitions | clean mobile UI, 5 feedback states, and 60fps motion (pairs with `shared-design-tokens` + `mobile-flutter-dart` or `mobile-reanimated-gestures`; optional 60fps MCP) | web/desktop projects |
 | mobile-offline-storage | persistence, caching, sync | offline use, local DB, cached lists | pure online, no persistence needed |
 
 ### desktop
