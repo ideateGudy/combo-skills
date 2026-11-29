@@ -169,6 +169,31 @@
       "path": "skills/desktop/desktop-tauri-shell"
     },
     {
+      "name": "mobile-60fps-ui",
+      "platform": "mobile",
+      "description": "Clean mobile UI, feedback states, and 60fps motion design inspired by 60fps.design (with optional 60fps MCP server integration). Pair with shared-design-tokens and mobile-flutter-dart or mobile-reanimated-gestures.",
+      "sections": [
+        "ui",
+        "motion",
+        "onboarding",
+        "feedback",
+        "transitions"
+      ],
+      "tags": [
+        "60fps",
+        "mobile-ui",
+        "motion",
+        "micro-interactions",
+        "mcp",
+        "ios",
+        "android"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "path": "skills/mobile/mobile-60fps-ui"
+    },
+    {
       "name": "mobile-expo-scaffold",
       "platform": "mobile",
       "description": "Scaffold a React Native app with Expo, Expo Router, TypeScript and EAS. Use once at the start of a mobile project. Not for existing apps or bare native projects.",
