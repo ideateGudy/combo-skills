@@ -90,3 +90,9 @@ Antigravity reads workspace skills from `.agent/skills/`. If your version uses a
 
 The registry is already machine-readable (`registry.json`). A tiny MCP server exposing `list_skills`,
 `recommend_skills(section)` and `install_skill(name)` can wrap `scripts/lib.mjs` without changing the repo layout.
+
+## Recommended Ecosystem & Companion Plugins
+
+- **Context optimization**: [Domush/antigravity-plugin-context-mode](https://github.com/Domush/antigravity-plugin-context-mode) — prevents terminal logs and large files from flooding conversation history (90%+ token savings).
+- **Security scanning**: [NVIDIA/skills](https://github.com/NVIDIA/skills) (SkillSpector) — scan third-party skills before installing.
+- **Pre-project & Antigravity ecosystems**: [wshobson/agents](https://github.com/wshobson/agents), [Egonex-AI/Understand-Anything](https://github.com/Egonex-AI/Understand-Anything), [rmyndharis/antigravity-skills](https://github.com/rmyndharis/antigravity-skills), and [udaysharmadev/Gravitas](https://github.com/udaysharmadev/Gravitas).

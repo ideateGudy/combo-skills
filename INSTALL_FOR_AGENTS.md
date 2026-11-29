@@ -8,7 +8,7 @@ You were given the URL of this repository. Do exactly this, in order. Do not rea
 git clone --depth 1 <THIS_REPO_URL> .agent/.skills-source
 ```
 
-If `.agent/.skills-source` already exists, run `git -C .agent/.skills-source pull` instead.
+If `.agent/.skills-source` already exists, always run `git -C .agent/.skills-source pull` first so you install the latest version of every skill.
 
 ## 2. Establish the platform and the brief
 
