@@ -48,6 +48,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-image-optimization | galleries, hero images, cards | any raster images, LCP image tuning | no images |
 | web-forms-validation | contact, signup, checkout, newsletter | any form that submits data | static content only |
 | web-seo-metadata | head/meta, sitemap | public marketing site or content site | internal tool behind login |
+| web-motion-ui-craft | hero, ui, motion, components, landing | choosing shadcn/Magic UI/Aceternity/Motion Primitives/uiverse/watermelon and crafting web micro-animations | mobile/backend or plain docs |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |
@@ -87,6 +88,8 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-dsa-and-simplicity | architecture, search, caching, navigation, state, performance | choosing the simplest data structure/algorithm per section, avoiding $O(n^2)$ or over-engineering | trivial 1-to-1 CRUD |
 | shared-project-audit | audit, analysis, architecture, refactoring | `/analyse` or `/audit` on an existing codebase before making changes | greenfield project with no code |
 | shared-redesign-and-refactor | design, redesign, refactoring, polish, ui | `/design` to upgrade an existing app's UI/UX, tokens, and architecture section-by-section | before auditing an unfamiliar repo |
+| shared-preproject-planning | planning, architecture, workflow, onboarding | pre-project stack/section planning and specialist-lens routing (`wshobson/agents`, `Understand-Anything`, `Gravitas`) | trivial 1-file edits |
+| shared-skill-security | security, audit, ci | scanning skills for prompt injection/exfiltration/Trojan Source (`NVIDIA/skills` SkillSpector) before installing | normal app feature code |
 
 ## 4. Skill authoring rules
 - `SKILL.md` has frontmatter: `name`, `description`, `platform`, `sections`, `tags`, `requires`.

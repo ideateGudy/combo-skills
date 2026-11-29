@@ -369,6 +369,27 @@
       "path": "skills/shared/shared-dsa-and-simplicity"
     },
     {
+      "name": "shared-preproject-planning",
+      "platform": "shared",
+      "description": "Pre-project architecture, specialist-lens selection, and evidence-backed workflow distilled from wshobson/agents, Understand-Anything, and Gravitas. Use before starting a project or decomposing a large codebase. Not for trivial 1-file edits.",
+      "sections": [
+        "planning",
+        "architecture",
+        "workflow",
+        "onboarding"
+      ],
+      "tags": [
+        "planning",
+        "agents",
+        "workflows",
+        "architecture",
+        "wshobson",
+        "gravitas"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-preproject-planning"
+    },
+    {
       "name": "shared-project-audit",
       "platform": "shared",
       "description": "Analyze and audit an existing codebase for architecture, performance, security, accessibility, and DESIGN.md compliance. Triggered by /analyse, /analyze, or /audit on existing projects before making changes.",
@@ -411,6 +432,25 @@
         "shared-design-tokens"
       ],
       "path": "skills/shared/shared-redesign-and-refactor"
+    },
+    {
+      "name": "shared-skill-security",
+      "platform": "shared",
+      "description": "Security-scan AI agent skills before installation or execution using NVIDIA SkillSpector standards (prompt injection, exfiltration, hidden unicode, supply-chain/AST risks). Use before adding third-party skills or during security audits.",
+      "sections": [
+        "security",
+        "audit",
+        "ci"
+      ],
+      "tags": [
+        "security",
+        "nvidia",
+        "skillspector",
+        "audit",
+        "supply-chain"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-skill-security"
     },
     {
       "name": "shared-state-management",
@@ -563,6 +603,31 @@
       ],
       "requires": [],
       "path": "skills/web/web-image-optimization"
+    },
+    {
+      "name": "web-motion-ui-craft",
+      "platform": "web",
+      "description": "Website UI, micro-animations, and component library selection (shadcn/ui, Magic UI, Aceternity, Motion Primitives, uiverse.io, ui.watermelon.sh) inspired by uberdesigner.ai and motionsites.ai. Use when designing web UI/motion. Not for mobile/backend.",
+      "sections": [
+        "hero",
+        "ui",
+        "motion",
+        "components",
+        "landing"
+      ],
+      "tags": [
+        "ui",
+        "motion",
+        "shadcn",
+        "uiverse",
+        "watermelon",
+        "micro-animations",
+        "inspiration"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "path": "skills/web/web-motion-ui-craft"
     },
     {
       "name": "web-nextjs",
