@@ -9,7 +9,7 @@ requires: [shared-design-tokens]
 
 # Web Motion, UI Craft & Component Libraries
 
-Craft crisp, intentional web UI and micro-animations inspired by [uberdesigner.ai](https://uberdesigner.ai/) and [motionsites.ai](https://motionsites.ai/). **Pick only what fits the stack and `DESIGN.md` Design Brief**—never mix multiple component libraries in one project.
+Craft crisp, intentional web UI and micro-animations inspired by [uberdesigner.ai](https://uberdesigner.ai/), [motionsites.ai](https://motionsites.ai/), [inspora.design](https://www.inspora.design/) (curated UI/UX flows), and [scrolltide.co](https://www.scrolltide.co/) (scroll-driven scenes & shaders). **Pick only what fits the stack and `DESIGN.md` Design Brief**—never mix multiple component libraries in one project.
 
 ## When to use
 - Choosing a component/motion library for a web app or landing page.
@@ -31,6 +31,7 @@ Craft crisp, intentional web UI and micro-animations inspired by [uberdesigner.a
 | **Aceternity UI** | Bold hero spotlights, 3D cards, parallax showcases | Minimalist/utility apps |
 | **uiverse.io** (`uiverse-io/galaxy`) | Standalone CSS/Tailwind micro-components (toggles, loaders, buttons) | Whole-app design systems |
 | **ui.watermelon.sh** (`WatermelonCorp/watermelon-platform`) | Modern interactive React/Tailwind UI blocks | Static HTML sites |
+| **libraries.dev** | Open-source React AI UI primitives (voice visualizers, thinking states, animated borders) | Non-AI CRUD forms |
 
 ## Studying Public Inspiration (`craft-anything` / `rea`)
 When studying how a public preview or shipped client UI/motion works:
