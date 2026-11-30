@@ -90,6 +90,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-redesign-and-refactor | design, redesign, refactoring, polish, ui | `/design` to upgrade an existing app's UI/UX, tokens, and architecture section-by-section | before auditing an unfamiliar repo |
 | shared-preproject-planning | planning, architecture, workflow, onboarding | pre-project stack/section planning and specialist-lens routing (`wshobson/agents`, `Understand-Anything`, `Gravitas`) | trivial 1-file edits |
 | shared-skill-security | security, audit, ci | scanning skills for prompt injection/exfiltration/Trojan Source (`NVIDIA/skills` SkillSpector) before installing | normal app feature code |
+| shared-reverse-and-rebuild | planning, architecture, reverse-engineering, build | inspecting a pasted link/app/video with REA (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`), breaking into executable tasks, and rebuilding in a chosen stack | greenfield project with no reference |
 
 ## 4. Skill authoring rules
 - `SKILL.md` has frontmatter: `name`, `description`, `platform`, `sections`, `tags`, `requires`.

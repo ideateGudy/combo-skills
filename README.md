@@ -36,6 +36,7 @@ Once baseline is installed, `/combo-skills` autocompletes in the chat box. Avail
 - `/combo-skills analyse [full project | <section>]` — read-only stack, module map, and performance/complexity hotspot report
 - `/combo-skills audit [full project | <section>]` — full architecture, security, performance, a11y, and `DESIGN.md` compliance audit + fix plan
 - `/combo-skills design [full project | <section>]` — fill/update `DESIGN.md` and upgrade UI/UX, tokens, and architecture section-by-section (e.g. `/combo-skills design full project`)
+- `/combo-skills reverse <url-or-app> [stack]` — inspect public/shipped behavior with REA (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`), break into executable tasks, and rebuild in your preferred stack
 - `/combo-skills list` — list available skills for the project's platform
 
 The agent clones this repo into `.agent/.skills-source/`, installs the baseline rules (never overwriting an existing `DESIGN.md`), and installs skills just-in-time per section.
