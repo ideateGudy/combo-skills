@@ -434,6 +434,29 @@
       "path": "skills/shared/shared-redesign-and-refactor"
     },
     {
+      "name": "shared-reverse-and-rebuild",
+      "platform": "shared",
+      "description": "Investigate a pasted link, app, video, or marketing funnel using the right REA tool (rea, craft-anything, rea-video, reverse-engineer-marketing), decompose findings into executable tasks, and rebuild in your preferred stack.",
+      "sections": [
+        "planning",
+        "architecture",
+        "reverse-engineering",
+        "build"
+      ],
+      "tags": [
+        "rea",
+        "craft-anything",
+        "rea-video",
+        "reverse-engineer",
+        "task-breakdown",
+        "rebuild"
+      ],
+      "requires": [
+        "shared-preproject-planning"
+      ],
+      "path": "skills/shared/shared-reverse-and-rebuild"
+    },
+    {
       "name": "shared-skill-security",
       "platform": "shared",
       "description": "Security-scan AI agent skills before installation or execution using NVIDIA SkillSpector standards (prompt injection, exfiltration, hidden unicode, supply-chain/AST risks). Use before adding third-party skills or during security audits.",
