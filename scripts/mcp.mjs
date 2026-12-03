@@ -3,7 +3,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { ROOT, PLATFORMS, loadSkills } from "./lib.mjs";
+import { ROOT, HARNESSES, PLATFORMS, loadSkills } from "./lib.mjs";
 
 const TOOLS = [
   {
@@ -36,7 +36,7 @@ const TOOLS = [
         skills: { type: "array", items: { type: "string" } },
         section: { type: "string" },
         target: { type: "string" },
-        agent: { type: "string", enum: ["antigravity", "claude", "cursor", "codex"] },
+        agent: { type: "string", enum: Object.keys(HARNESSES) },
         allowCross: { type: "array", items: { type: "string" } },
       },
       required: ["platform", "skills", "section"],

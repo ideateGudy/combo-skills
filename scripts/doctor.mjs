@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { HARNESSES, detectPackageManager } from "./lib.mjs";
+import { HARNESSES, detectPackageManager, resolveHarness } from "./lib.mjs";
 
 const USAGE = `combo-skills workspace doctor (zero dependencies)
 
-  node scripts/doctor.mjs [--target <dir>] [--agent antigravity|claude|cursor|codex]`;
+  node scripts/doctor.mjs [--target <dir>] [--agent ${Object.keys(HARNESSES).join("|")}]`;
 
 const argv = process.argv.slice(2);
 let target = process.cwd();
@@ -19,7 +19,7 @@ for (let i = 0; i < argv.length; i++) {
   else { console.error(`error: unknown argument ${a}\n\n${USAGE}`); process.exit(1); }
 }
 
-const harness = HARNESSES[agent];
+const harness = resolveHarness(agent);
 if (!harness) { console.error(`error: --agent must be one of ${Object.keys(HARNESSES).join(", ")}`); process.exit(1); }
 
 const agentDir = path.join(target, harness.dir);
