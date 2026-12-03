@@ -10,11 +10,13 @@ git clone --depth 1 <THIS_REPO_URL> .agent/.skills-source
 
 If `.agent/.skills-source` already exists, always run `git -C .agent/.skills-source pull` first so you install the latest version of every skill.
 
-## 2. Establish the platform and the brief
+## 2. Pre-build discovery interview (fresh projects)
 
-From the user's message determine:
-- **platform**: `web` | `mobile` | `desktop` | `backend` (ask ONE short question if unclear)
-- **what is being built** (one paragraph)
+On a fresh project (or when `DESIGN.md` has unfilled placeholders), **interview the user one question at a time** (like `/grill-me`, always offering a recommended default) before writing code or installing section skills, until you have:
+- **Platform & stack**: `web` | `mobile` | `desktop` | `backend` + framework
+- **Core goal & sections**: what is being built, target users, and key sections/flows
+- **Data & auth**: persistence, API, or auth requirements (if any)
+- **Visual direction** (UI projects): tone, palette, and layout constraints for `DESIGN.md`
 
 ## 3. Install the baseline (rules only, zero skills yet)
 
