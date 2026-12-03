@@ -91,6 +91,8 @@ If nothing matches, state "no skill matched" and use the rules only.
 | backend-database-migrations | database, schema, migrations | expand-contract zero-downtime renames, `CONCURRENTLY` indexes, batched backfills | read-only query tuning |
 | backend-docker-patterns | docker, devops, packaging | multi-stage Dockerfiles, `.dockerignore`, non-root user, Compose healthchecks | Kubernetes manifests |
 | backend-deployment-patterns | deployment, ci, release | rolling/blue-green/canary rollouts, `/healthz` vs `/readyz`, `SIGTERM` shutdown, rollback | local-only prototypes |
+| backend-python-patterns | architecture, setup, reliability | Python 3.11+ (`uv`, `ruff`, `pyright`/`mypy`, type hints, dataclasses, context managers) | Node.js / TS / Dart |
+| backend-python-fastapi | api, architecture, auth, database | FastAPI async routers, Pydantic v2 schemas, `Depends()`, `lifespan`, async DB | Django or Flask |
 
 ### shared
 | Skill | Use for sections | Pick when | Don't use when |
@@ -117,6 +119,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-git-workflow | workflow, git, release | atomic branches, conventional commits, pre-PR diff tidying, conflict resolution | initial setup |
 | shared-adr | architecture, planning, docs | numbered `docs/adr/NNNN-*.md` decision records with alternatives and consequences | trivial details |
 | shared-skill-stocktake | workflow, audit, maintenance | auditing installed skills for overlap, bloat (>400 lines), and checklist compliance | feature code |
+| shared-python-testing | testing, feature, bugfix | `pytest` fixtures, parametrize, `pytest-asyncio`, `httpx.AsyncClient`, `pytest-cov` | JS/TS or Flutter |
 
 ## 4. Skill authoring rules
 - `SKILL.md` has frontmatter: `name`, `description`, `platform`, `sections`, `tags`, `requires`.
