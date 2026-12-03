@@ -9,9 +9,9 @@ const USAGE = `skillstack installer
 
   node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
   node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks] [--force]
-  node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web]
+  node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--prune]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
-  Flags: --dry-run  --no-update  --hooks (git pre-commit + Antigravity hooks)  --force`;
+  Flags: --dry-run  --no-update  --prune (remove other non-hub skills before installing)  --hooks (git pre-commit + Antigravity hooks)  --force`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
@@ -32,6 +32,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--force") o.force = true;
   else if (a === "--dry-run") o.dry = true;
   else if (a === "--no-update") o.noUpdate = true;
+  else if (a === "--prune") o.prune = true;
   else if (a === "--list") o.list = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
   else die(`unknown argument ${a}\n\n${USAGE}`);
@@ -149,6 +150,20 @@ function resolve(names) {
 
 if (o.skills.length) {
   const list = resolve(o.skills);
+  const keepNames = new Set(["combo-skills", ...list.map((s) => s.name)]);
+  if (o.prune && fs.existsSync(path.join(agentDir, "skills"))) {
+    for (const existing of fs.readdirSync(path.join(agentDir, "skills"))) {
+      if (keepNames.has(existing)) continue;
+      const dir = path.join(agentDir, "skills", existing);
+      if (!o.dry) fs.rmSync(dir, { recursive: true, force: true });
+      log(`prune skill    ${activeAgentDir}/skills/${existing}`);
+    }
+    if (fs.existsSync(activeFile) && !o.dry) {
+      const kept = fs.readFileSync(activeFile, "utf8").split("\n")
+        .filter((l) => !l.startsWith("| ") || l.startsWith("| Skill |") || keepNames.has(l.split("|")[1]?.trim()));
+      fs.writeFileSync(activeFile, kept.join("\n"));
+    }
+  }
   const date = new Date().toISOString().slice(0, 10);
   const rows = [];
   for (const s of list) {

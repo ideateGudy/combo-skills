@@ -69,6 +69,13 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
 
     runNode(["scripts/install.mjs", "--remove", "backend-api-design", "--target", tmp]);
     assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "backend-api-design")));
+
+    runNode(["scripts/install.mjs", "--platform", "web", "--skills", "web-e2e-playwright", "--section", "e2e", "--target", tmp]);
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
+    runNode(["scripts/install.mjs", "--platform", "web", "--skills", "web-auth-security", "--section", "auth", "--prune", "--target", tmp]);
+    assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-auth-security")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "combo-skills")));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
