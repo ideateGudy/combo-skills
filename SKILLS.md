@@ -55,6 +55,8 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-accessibility-audit | accessibility, forms, navigation, modals, ui | WCAG 2.2 AA semantics, form labels, ARIA, keyboard nav, focus trapping | backend APIs |
 | web-bundler-tuning | build, performance, config | Vite/Turbopack chunk splitting, env boundaries, CJS/ESM interop, bundle size | runtime React state |
 | web-tailwindcss | ui, styling, design-system, layout | Tailwind CSS v4 (`@import "tailwindcss"`, `@theme` tokens, Vite/PostCSS setup) | React Native or Flutter |
+| web-unslop | ui, polish, hero, dashboard, landing | stripping AI slop (glows, purple gradients, emoji badges) and redline-polishing UI | backend APIs |
+| web-logo-design | logo, branding, navigation, header | designing clean inline SVG logos & favicons (`tone="auto"`) when project has no logo | client provided final SVG |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |
