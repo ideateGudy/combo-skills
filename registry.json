@@ -181,6 +181,47 @@
       "path": "skills/backend/backend-postgresql"
     },
     {
+      "name": "backend-python-fastapi",
+      "platform": "backend",
+      "description": "Build production FastAPI services with Pydantic v2 validation, async SQLAlchemy/DB sessions, dependency injection, lifespan hooks, and structured error handling. Use when building Python APIs. Not for Django or Flask.",
+      "sections": [
+        "api",
+        "architecture",
+        "auth",
+        "database"
+      ],
+      "tags": [
+        "python",
+        "fastapi",
+        "pydantic",
+        "async",
+        "api"
+      ],
+      "requires": [
+        "backend-python-patterns"
+      ],
+      "path": "skills/backend/backend-python-fastapi"
+    },
+    {
+      "name": "backend-python-patterns",
+      "platform": "backend",
+      "description": "Modern Python 3.11+ engineering patterns using uv, ruff, pyright/mypy, type hints, dataclasses/Pydantic, context managers, and structured logging. Use for any Python service or script. Not for JavaScript/TypeScript.",
+      "sections": [
+        "architecture",
+        "setup",
+        "reliability"
+      ],
+      "tags": [
+        "python",
+        "uv",
+        "ruff",
+        "pyright",
+        "typing"
+      ],
+      "requires": [],
+      "path": "skills/backend/backend-python-patterns"
+    },
+    {
       "name": "desktop-e2e-testing",
       "platform": "desktop",
       "description": "End-to-end testing for desktop apps (Tauri, Electron, Windows native UIA/pywinauto). Use when verifying desktop window lifecycle, menus, IPC flows, or CI desktop E2E. Not for pure web or mobile apps.",
@@ -637,6 +678,25 @@
       ],
       "requires": [],
       "path": "skills/shared/shared-project-audit"
+    },
+    {
+      "name": "shared-python-testing",
+      "platform": "shared",
+      "description": "Write fast, isolated Python tests with pytest (fixtures, parametrize, pytest-asyncio, httpx.AsyncClient, monkeypatch, pytest-cov). Use when testing Python services, APIs, or CLIs. Not for JS/TS or Flutter.",
+      "sections": [
+        "testing",
+        "feature",
+        "bugfix"
+      ],
+      "tags": [
+        "python",
+        "pytest",
+        "testing",
+        "coverage",
+        "asyncio"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-python-testing"
     },
     {
       "name": "shared-redesign-and-refactor",

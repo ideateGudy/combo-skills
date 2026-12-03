@@ -7,7 +7,7 @@
 [![Validate](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml)
 ![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Skills](https://img.shields.io/badge/skills-64-blue)
+![Skills](https://img.shields.io/badge/skills-67-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Antigravity](https://img.shields.io/badge/Antigravity-agy-4285F4?logo=google&logoColor=white)
@@ -161,6 +161,7 @@ Works with plain Markdown files—no paid daemon or cloud sync required:
 ## Supported Languages
 
 - **TypeScript / JavaScript** *(primary)*: React, Next.js, Vite, Tailwind CSS v4, Express, NestJS, Electron, React Native / Expo, Playwright, Zod
+- **Python**: Python 3.11+, FastAPI, Pydantic v2, `pytest`, `uv`, `ruff`, `pyright`
 - **Dart**: Flutter 3 / Dart 3 mobile apps
 - **SQL & NoSQL**: PostgreSQL (queries, indexing, zero-downtime migrations) and MongoDB
 - **Rust** *(desktop)*: Tauri app shells
@@ -184,12 +185,12 @@ node scripts/mcp.mjs
 AGENTS.md              operating contract (copied into target project)
 GEMINI.md              pointer to AGENTS.md
 DESIGN.md              design law + design brief template (never overwritten)
-SKILLS.md              selection protocol + registry of all 64 skills
+SKILLS.md              selection protocol + registry of all 67 skills
 INSTALL_FOR_AGENTS.md  onboarding steps for AI agents
 rules/                 engineering rules (00-workflow through 09-context-and-token-budget)
 platforms/             web.md / mobile.md / desktop.md / backend.md
 hooks/                 antigravity-hooks.json (PreToolUse + PostToolUse)
-skills/<platform>/     64 section-scoped SKILL.md files (web, mobile, desktop, backend, shared)
+skills/<platform>/     67 section-scoped SKILL.md files (web, mobile, desktop, backend, shared)
 scripts/               install.mjs, validate.mjs, audit.mjs, doctor.mjs, learn.mjs, mcp.mjs, antigravity-hook.mjs, lib.mjs
 tests/                 zero-dependency node:test suite
 templates/             SKILL.template.md
