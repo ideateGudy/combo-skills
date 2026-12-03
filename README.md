@@ -7,7 +7,7 @@
 [![Validate](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml)
 ![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Skills](https://img.shields.io/badge/skills-61-blue)
+![Skills](https://img.shields.io/badge/skills-62-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Antigravity](https://img.shields.io/badge/Antigravity-agy-4285F4?logo=google&logoColor=white)
@@ -147,6 +147,24 @@ npm test
     - `PostToolUse`: Warns immediately if a secret pattern or leftover `console.log`/`debugger` is written.
   - **Git Pre-Commit**: Installs `.git/hooks/pre-commit` running `scripts/audit.mjs --staged --target .`.
 - **Error Learning (`scripts/learn.mjs`)**: Records resolved bugs in `.agent/LESSONS.md` and promotes them into the active skill's `## Pitfalls` section so future sessions avoid repeating the same mistakes.
+
+### Session Handoff (Free-Plan Friendly)
+Works with plain Markdown files—no paid daemon or cloud sync required:
+1. **Pause / Save**: Run `/combo-skills handoff` to write `.agent/HANDOFF.md` (current section, verified test/build state, changed files, and exact **Next Action**).
+2. **Resume in a new chat or CLI**:
+   ```text
+   Read .agent/HANDOFF.md and .agent/LESSONS.md, verify git status, and continue from Next Action.
+   ```
+
+---
+
+## Supported Languages
+
+- **TypeScript / JavaScript** *(primary)*: React, Next.js, Vite, Tailwind CSS v4, Express, NestJS, Electron, React Native / Expo, Playwright, Zod
+- **Dart**: Flutter 3 / Dart 3 mobile apps
+- **SQL & NoSQL**: PostgreSQL (queries, indexing, zero-downtime migrations) and MongoDB
+- **Rust** *(desktop)*: Tauri app shells
+- **HTML / CSS**: Responsive layouts, WCAG 2.2 AA accessibility, and design tokens
 
 ---
 
