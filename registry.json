@@ -1069,6 +1069,26 @@
       "path": "skills/web/web-image-optimization"
     },
     {
+      "name": "web-logo-design",
+      "platform": "web",
+      "description": "Design and build a clean, scalable inline SVG logo (and favicon) for frontend projects that don't have one. Covers brief, 3 distinct concepts, black-first geometry, 16px legibility, and light/dark tone=\"auto\". Not for raster-only illustration.",
+      "sections": [
+        "logo",
+        "branding",
+        "navigation",
+        "header"
+      ],
+      "tags": [
+        "logo",
+        "svg",
+        "branding",
+        "favicon",
+        "identity"
+      ],
+      "requires": [],
+      "path": "skills/web/web-logo-design"
+    },
+    {
       "name": "web-motion-ui-craft",
       "platform": "web",
       "description": "Website UI, micro-animations, and component library selection (shadcn/ui, Magic UI, Aceternity, Motion Primitives, uiverse.io, ui.watermelon.sh) inspired by uberdesigner.ai and motionsites.ai. Use when designing web UI/motion. Not for mobile/backend.",
@@ -1232,6 +1252,29 @@
         "shared-design-tokens"
       ],
       "path": "skills/web/web-tailwindcss"
+    },
+    {
+      "name": "web-unslop",
+      "platform": "web",
+      "description": "Turn generic AI-looking UI into a deliberate, designed interface by stripping slop (purple gradients, glows, emoji labels, shouty copy, uneven spacing) and fixing craft pass-by-pass. Use when building or polishing web UI. Not for backend APIs.",
+      "sections": [
+        "ui",
+        "polish",
+        "hero",
+        "dashboard",
+        "landing"
+      ],
+      "tags": [
+        "design",
+        "polish",
+        "anti-slop",
+        "typography",
+        "spacing"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "path": "skills/web/web-unslop"
     }
   ]
 }
