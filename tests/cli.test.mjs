@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { ROOT, detectPackageManager, loadSkills, parseFrontmatter } from "../scripts/lib.mjs";
+import { evaluateHookPayload } from "../scripts/antigravity-hook.mjs";
+import { handleMcpRequest } from "../scripts/mcp.mjs";
+
+const runNode = (args, opts = {}) =>
+  execFileSync(process.execPath, args, { cwd: ROOT, encoding: "utf8", ...opts });
+
+test("parseFrontmatter parses scalar and array values", () => {
+  const meta = parseFrontmatter(`---\nname: web-test\nsections: [hero, auth]\n---\n# Title`);
+  assert.equal(meta.name, "web-test");
+  assert.deepEqual(meta.sections, ["hero", "auth"]);
+});
+
+test("detectPackageManager detects lockfiles and packageManager field", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-pm-"));
+  try {
+    assert.equal(detectPackageManager(tmp), "npm");
+    fs.writeFileSync(path.join(tmp, "pnpm-lock.yaml"), "");
+    assert.equal(detectPackageManager(tmp), "pnpm");
+    fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ packageManager: "bun@1.1.0" }));
+    assert.equal(detectPackageManager(tmp), "bun");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("validate.mjs passes with 0 errors", () => {
+  const out = runNode(["scripts/validate.mjs"]);
+  assert.match(out, /0 error\(s\)/);
+  assert.ok(loadSkills().length >= 61);
+});
+
+test("audit.mjs passes on clean repo and catches secrets in temp dir", () => {
+  const cleanOut = runNode(["scripts/audit.mjs", "--target", "."]);
+  assert.match(cleanOut, /0 error\(s\)/);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-audit-"));
+  try {
+    fs.writeFileSync(path.join(tmp, "leak.ts"), `const key = "${"AKIA" + "1234567890ABCDEF"}";\n`);
+    assert.throws(() => runNode(["scripts/audit.mjs", "--target", tmp]));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("install.mjs enforces platform firewall and supports --agent, --hooks, --remove, and doctor.mjs", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-inst-"));
+  try {
+    fs.mkdirSync(path.join(tmp, ".git"));
+    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--hooks", "--target", tmp]);
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "hooks", "hooks.json")));
+    assert.ok(fs.existsSync(path.join(tmp, ".git", "hooks", "pre-commit")));
+
+    assert.throws(() =>
+      runNode(["scripts/install.mjs", "--platform", "web", "--skills", "backend-api-design", "--section", "api", "--target", tmp]),
+    );
+
+    runNode(["scripts/install.mjs", "--platform", "web", "--skills", "backend-api-design", "--section", "api", "--allow-cross", "backend", "--target", tmp]);
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "backend-api-design", "SKILL.md")));
+
+    const docOut = runNode(["scripts/doctor.mjs", "--target", tmp]);
+    assert.match(docOut, /0 error\(s\)/);
+
+    runNode(["scripts/install.mjs", "--remove", "backend-api-design", "--target", tmp]);
+    assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "backend-api-design")));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("antigravity-hook.mjs blocks destructive commands and sensitive files, and warns on post-edit debug logs", () => {
+  assert.equal(evaluateHookPayload({ tool_input: { CommandLine: "rm -rf /tmp/foo" } }).decision, "deny");
+  assert.equal(evaluateHookPayload({ tool_input: { Path: "/app/.env.production" } }).decision, "deny");
+  assert.equal(evaluateHookPayload({ tool_input: { Path: "/app/.env.example" } }).decision, "allow");
+  assert.equal(evaluateHookPayload({ tool_input: { CommandLine: "npm test" } }).decision, "allow");
+  assert.equal(evaluateHookPayload({ tool_input: { Path: "src/app.ts", Content: "console.log('hi');" } }, "post").decision, "warn");
+  assert.equal(evaluateHookPayload({ tool_input: { Path: "src/app.ts", Content: "export const x = 1;" } }, "post").decision, "allow");
+});
+
+test("mcp.mjs handles initialize, tools/list, and recommend_skills", () => {
+  const init = handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize" });
+  assert.equal(init.result.serverInfo.name, "combo-skills-mcp");
+
+  const list = handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+  assert.equal(list.result.tools.length, 3);
+
+  const rec = handleMcpRequest({
+    jsonrpc: "2.0",
+    id: 3,
+    method: "tools/call",
+    params: { name: "recommend_skills", arguments: { platform: "web", section: "testing" } },
+  });
+  const items = JSON.parse(rec.result.content[0].text);
+  assert.ok(items.length > 0);
+});

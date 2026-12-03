@@ -9,3 +9,5 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/validate.mjs
+      - run: node scripts/audit.mjs --target . --strict
+      - run: npm test
