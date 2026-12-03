@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { ROOT, AGENT_DIR, HARNESSES, PLATFORMS, loadSkills } from "./lib.mjs";
 
 const USAGE = `skillstack installer
@@ -29,6 +30,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--baseline") o.baseline = true;
   else if (a === "--force") o.force = true;
   else if (a === "--dry-run") o.dry = true;
+  else if (a === "--no-update") o.noUpdate = true;
   else if (a === "--list") o.list = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
   else die(`unknown argument ${a}\n\n${USAGE}`);
@@ -81,8 +83,15 @@ if (o.remove.length) {
   process.exit(0);
 }
 
-  if (!o.baseline && !o.skills.length && !o.hooks) die("nothing to do.\n\n" + USAGE);
-  if ((o.baseline || o.skills.length) && (!o.platform || !PLATFORMS.includes(o.platform))) die(`--platform must be one of: ${PLATFORMS.join(", ")}`);
+if (!o.baseline && !o.skills.length && !o.hooks) die("nothing to do.\n\n" + USAGE);
+if ((o.baseline || o.skills.length) && (!o.platform || !PLATFORMS.includes(o.platform))) die(`--platform must be one of: ${PLATFORMS.join(", ")}`);
+
+if ((o.baseline || o.skills.length) && !o.dry && !o.noUpdate && fs.existsSync(path.join(ROOT, ".git"))) {
+  try {
+    const pullOut = execFileSync("git", ["-C", ROOT, "pull", "--ff-only"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+    if (pullOut && !/Already up to date/i.test(pullOut)) log(`update         ${pullOut.split(/\r?\n/)[0]}`);
+  } catch { /* offline or local-only repo; continue with current checkout */ }
+}
 
 // ---------- baseline ----------
 if (o.baseline) {

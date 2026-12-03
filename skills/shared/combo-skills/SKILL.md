@@ -32,10 +32,11 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
 ## Routing
 - **No argument**: present the Commands table above and ask which command to run. Never auto-edit files.
 - **With argument**:
-  1. Ensure `.agent/rules/` and `DESIGN.md` exist (if not, run `--baseline` first).
-  2. Install only the skill(s) needed for the command/section using `node .agent/.skills-source/scripts/install.mjs`.
-  3. Read only the installed `SKILL.md` for the active section and execute it.
-  4. Verify with `.agent/rules/02-quality-gates.md` before marking done.
+  1. If `.agent/.skills-source` exists, run `git -C .agent/.skills-source pull` first so the latest skills and rules are used.
+  2. Ensure `.agent/rules/` and `DESIGN.md` exist (if not, run `--baseline` first).
+  3. Install only the skill(s) needed for the command/section using `node .agent/.skills-source/scripts/install.mjs`.
+  4. Read only the installed `SKILL.md` for the active section and execute it.
+  5. Verify with `.agent/rules/02-quality-gates.md` before marking done.
 
 ## Checklist
 - [ ] Correct subcommand routed (`analyse` / `audit` / `design` / `build` / `list` / `install`)
