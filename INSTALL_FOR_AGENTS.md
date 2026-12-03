@@ -19,11 +19,10 @@ From the user's message determine:
 ## 3. Install the baseline (rules only, zero skills yet)
 
 ```bash
-node .agent/.skills-source/scripts/install.mjs --platform <platform> --baseline --target .
+node .agent/.skills-source/scripts/install.mjs --platform <platform> --baseline --hooks --target .
 ```
 
-This copies `AGENTS.md`, `GEMINI.md`, `DESIGN.md`, `SKILLS.md` and the rules into the project
-(`.agent/rules/`). It never overwrites an existing `DESIGN.md`.
+This copies `AGENTS.md`, `GEMINI.md`, `DESIGN.md`, `SKILLS.md`, `.agent/rules/`, `.agent/hooks/hooks.json`, and the `.git/hooks/pre-commit` audit hook into the project. It never overwrites an existing `DESIGN.md`. (Pass `--agent claude|cursor|codex` for other harnesses.)
 
 ## 4. Read, in this order
 
@@ -43,6 +42,6 @@ node .agent/.skills-source/scripts/install.mjs --platform <platform> --skills <a
 - **New project**: build one section at a time using only the skills installed for that section.
 - **Existing project**: run `/analyse [full project | <section>]` or `/audit [full project | <section>]` (`shared-project-audit`) first to map the codebase and log a fix plan in `.agent/ACTIVE_SKILLS.md`, then use `/design [full project | <section>]` (`shared-redesign-and-refactor`) and section skills to upgrade one section at a time (or across every section sequentially with `full project`).
 
-Run the quality gates (`.agent/rules/02-quality-gates.md`) before moving on.
+Run the quality gates (`.agent/rules/02-quality-gates.md`), `node .agent/.skills-source/scripts/audit.mjs --target .`, and `node .agent/.skills-source/scripts/doctor.mjs --target .` before moving on.
 
 Never install the whole library. Never use skills from another platform.
