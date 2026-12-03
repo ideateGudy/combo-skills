@@ -10,13 +10,13 @@ git clone --depth 1 <THIS_REPO_URL> .agent/.skills-source
 
 If `.agent/.skills-source` already exists, always run `git -C .agent/.skills-source pull` first so you install the latest version of every skill.
 
-## 2. Pre-build discovery interview (fresh projects)
+## 2. Pre-build discovery interview (fresh projects — never skip ahead)
 
-On a fresh project (or when `DESIGN.md` has unfilled placeholders), **interview the user one question at a time** (like `/grill-me`, always offering a recommended default) before writing code or installing section skills, until you have:
-- **Platform & stack**: `web` | `mobile` | `desktop` | `backend` + framework
-- **Core goal & sections**: what is being built, target users, and key sections/flows
-- **Data & auth**: persistence, API, or auth requirements (if any)
-- **Visual direction** (UI projects): tone, palette, and layout constraints for `DESIGN.md`
+On a fresh project (or when `DESIGN.md` has unfilled placeholders), run a **3-round discovery interview** (`shared-preproject-planning`) in rounds of **4–5 questions**—waiting for answers after each round, offering 2–4 tailored suggestions (palettes, fonts, layouts), and never re-asking what the user already told you:
+- **Round 1 — Product & Identity**: Project/company name, tagline (or suggest), one-line description, target audience/region, core goal/conversion action, compliance/locale rules.
+- **Round 2 — Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`), stack, pages/routes/sections (nav, hero, dashboard, tables, catalogue, forms), and data/auth needs.
+- **Round 3 — Brand & Look** *(UI projects)*: Mood (3–5 words), inspiration/reference (analysis only), brand colors for light/dark mode (propose 2–3 palettes tailored to Round 1), typography, logo concept.
+- **Confirm Gate**: Present a **one-screen summary** + section list and ask *"Confirm, or tell me what to change"* before filling `DESIGN.md` and `.agent/ACTIVE_SKILLS.md`.
 
 ## 3. Install the baseline (rules only, zero skills yet)
 
