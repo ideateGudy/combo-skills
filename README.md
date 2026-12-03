@@ -1,6 +1,26 @@
+<div align="center">
+
 # combo-skills
 
-A **section-scoped, zero-dependency skill library** for AI coding agents (Antigravity, Claude Code, Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot, Windsurf, and Zed).
+**Section-scoped, zero-dependency skill library for AI coding agents**
+
+[![Validate](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml)
+![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![Skills](https://img.shields.io/badge/skills-61-blue)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+![Antigravity](https://img.shields.io/badge/Antigravity-agy-4285F4?logo=google&logoColor=white)
+![Claude Code](https://img.shields.io/badge/Claude_Code-claude-D97757?logo=anthropic&logoColor=white)
+![Codex](https://img.shields.io/badge/Codex-codex-10A37F?logo=openai&logoColor=white)
+![Cursor](https://img.shields.io/badge/Cursor-cursor-000000?logo=cursor&logoColor=white)
+![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-gemini-8E75B2?logo=googlegemini&logoColor=white)
+![GitHub Copilot](https://img.shields.io/badge/Copilot-copilot-24292F?logo=githubcopilot&logoColor=white)
+![OpenCode](https://img.shields.io/badge/OpenCode-opencode-5A67D8)
+![Windsurf](https://img.shields.io/badge/Windsurf-windsurf-09B6A2)
+![Zed](https://img.shields.io/badge/Zed-zed-084CCF)
+
+</div>
 
 Instead of flooding the agent's context with hundreds of skills at once, the agent:
 
