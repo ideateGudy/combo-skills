@@ -20,6 +20,8 @@
 ![Windsurf](https://img.shields.io/badge/Windsurf-windsurf-09B6A2)
 ![Zed](https://img.shields.io/badge/Zed-zed-084CCF)
 
+[Code of conduct](CODE_OF_CONDUCT.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Security](SECURITY.md)
+
 </div>
 
 Instead of flooding the agent's context with hundreds of skills at once, the agent:
@@ -49,11 +51,15 @@ Use https://github.com/ideateGudy/combo-skills to build: <what you want>. Platfo
 Use https://github.com/ideateGudy/combo-skills and run /combo-skills analyse
 ```
 
-### Manual Install
+### Manual Install & Uninstall
 ```bash
+# Install
 git clone --depth 1 https://github.com/ideateGudy/combo-skills.git .agent/.skills-source
 node .agent/.skills-source/scripts/install.mjs --platform web --baseline --hooks --target .
 node .agent/.skills-source/scripts/install.mjs --platform web --skills web-nextjs,shared-typescript --section "app" --prune --target .
+
+# Uninstall (removes .agent/ and pre-commit hook; preserves DESIGN.md)
+node .agent/.skills-source/scripts/install.mjs --uninstall --target .
 ```
 
 ---
@@ -109,8 +115,9 @@ node scripts/install.mjs --platform web --baseline [--agent claude] [--hooks] [-
 # Install skills for a section (--prune auto-removes previous section skills)
 node scripts/install.mjs --platform web --skills web-react,shared-testing --section ui --prune --target ../my-app
 
-# Remove specific skills
+# Remove specific skills or uninstall completely
 node scripts/install.mjs --remove web-seo-metadata --target ../my-app
+node scripts/install.mjs --uninstall [--agent claude] --target ../my-app
 
 # Security & hygiene scan (secrets, Trojan Source/bidi Unicode, personal paths, console.log)
 node scripts/audit.mjs --target ../my-app [--staged] [--strict]

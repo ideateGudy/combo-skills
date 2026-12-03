@@ -11,6 +11,7 @@ const USAGE = `skillstack installer
   node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks] [--force]
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--prune]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
+  node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
   Flags: --dry-run  --no-update  --prune (remove other non-hub skills before installing)  --hooks (git pre-commit + Antigravity hooks)  --force`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
@@ -33,6 +34,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--dry-run") o.dry = true;
   else if (a === "--no-update") o.noUpdate = true;
   else if (a === "--prune") o.prune = true;
+  else if (a === "--uninstall") o.uninstall = true;
   else if (a === "--list") o.list = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
   else die(`unknown argument ${a}\n\n${USAGE}`);
@@ -69,6 +71,21 @@ if (o.list) {
 }
 
 const activeFile = path.join(agentDir, "ACTIVE_SKILLS.md");
+
+// ---------- uninstall ----------
+if (o.uninstall) {
+  if (fs.existsSync(agentDir)) {
+    if (!o.dry) fs.rmSync(agentDir, { recursive: true, force: true });
+    log(`removed        ${activeAgentDir}/`);
+  }
+  const hookFile = path.join(target, ".git", "hooks", "pre-commit");
+  if (fs.existsSync(hookFile) && fs.readFileSync(hookFile, "utf8").includes("audit.mjs")) {
+    if (!o.dry) fs.rmSync(hookFile, { force: true });
+    log(`removed        .git/hooks/pre-commit`);
+  }
+  console.log(`\nUninstalled ${harness.name} (${activeAgentDir}/) from ${target}. DESIGN.md was preserved.`);
+  process.exit(0);
+}
 
 // ---------- remove ----------
 if (o.remove.length) {
