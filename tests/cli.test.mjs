@@ -76,6 +76,11 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-auth-security")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "combo-skills")));
+
+    runNode(["scripts/install.mjs", "--uninstall", "--target", tmp]);
+    assert.ok(!fs.existsSync(path.join(tmp, ".agent")));
+    assert.ok(!fs.existsSync(path.join(tmp, ".git", "hooks", "pre-commit")));
+    assert.ok(fs.existsSync(path.join(tmp, "DESIGN.md")));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
