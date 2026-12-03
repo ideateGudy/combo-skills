@@ -49,6 +49,11 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-forms-validation | contact, signup, checkout, newsletter | any form that submits data | static content only |
 | web-seo-metadata | head/meta, sitemap | public marketing site or content site | internal tool behind login |
 | web-motion-ui-craft | hero, ui, motion, components, landing | choosing shadcn/Magic UI/Aceternity/Motion Primitives/uiverse/watermelon and crafting web micro-animations | mobile/backend or plain docs |
+| web-e2e-playwright | testing, e2e, checkout, auth | Playwright E2E suites, Page Object Model, flaky-test prevention | pure unit tests |
+| web-auth-security | auth, security, session | HttpOnly cookies, CSRF/XSS/CSP, OAuth PKCE, server-side session checks | backend-only microservices |
+| web-browser-qa | qa, verification, ui | exploratory browser QA: console errors, 4xx/5xx, click-paths, 3-breakpoint overflow, CWV | unit tests |
+| web-accessibility-audit | accessibility, forms, navigation, modals, ui | WCAG 2.2 AA semantics, form labels, ARIA, keyboard nav, focus trapping | backend APIs |
+| web-bundler-tuning | build, performance, config | Vite/Turbopack chunk splitting, env boundaries, CJS/ESM interop, bundle size | runtime React state |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |
@@ -59,6 +64,8 @@ If nothing matches, state "no skill matched" and use the rules only.
 | mobile-reanimated-gestures | transitions, sheets, swipe, drag | gestures or 60fps animations | simple opacity/scale handled by built-ins |
 | mobile-60fps-ui | ui, motion, onboarding, feedback, transitions | clean mobile UI, 5 feedback states, and 60fps motion (pairs with `shared-design-tokens` + `mobile-flutter-dart` or `mobile-reanimated-gestures`; optional 60fps MCP) | web/desktop projects |
 | mobile-offline-storage | persistence, caching, sync | offline use, local DB, cached lists | pure online, no persistence needed |
+| mobile-flutter-review | ui, navigation, state, testing, review | Dart 3 sealed state, `context.mounted`, `const` widgets, GoRouter guards, Flutter review | React Native |
+| mobile-react-native-patterns | ui, navigation, state, offline-sync | Expo Router params + Zod, TanStack Query, FlashList/FlatList, `expo-secure-store` | web DOM or Flutter |
 
 ### desktop
 | Skill | Use for sections | Pick when | Don't use when |
@@ -67,6 +74,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | desktop-electron-shell | app shell, native commands | needs Node APIs/native modules, team knows Electron | footprint matters most (prefer Tauri) |
 | desktop-native-menus-shortcuts | menu bar, tray, shortcuts, command palette | any real desktop app | - |
 | desktop-packaging-updates | installers, signing, auto-update, CI release | shipping to users | prototype only |
+| desktop-e2e-testing | testing, e2e, packaging | Electron/Tauri/Windows UIA desktop E2E, isolated profiles, window/IPC lifecycle | pure web or mobile |
 
 ### backend
 | Skill | Use for sections | Pick when | Don't use when |
@@ -75,6 +83,11 @@ If nothing matches, state "no skill matched" and use the rules only.
 | backend-express | architecture, api, validation, security | lightweight Express TypeScript REST API or BFF | large modular app needing DI (use backend-nestjs) |
 | backend-postgresql | database, schema, migrations, performance | relational SQL schema, indexing, migrations, query tuning | NoSQL document store (use backend-mongodb) |
 | backend-mongodb | database, schema, performance, queries | MongoDB collections, ESR indexes, aggregation pipelines | relational SQL (use backend-postgresql) |
+| backend-api-design | api, architecture, routing | REST resource naming, HTTP status codes, pagination, idempotency, error contracts | GraphQL-only schemas |
+| backend-caching-patterns | performance, caching, rate-limiting | cache-aside, TTL jitter, invalidation, token-bucket/sliding-window rate limiting | client-side state cache |
+| backend-database-migrations | database, schema, migrations | expand-contract zero-downtime renames, `CONCURRENTLY` indexes, batched backfills | read-only query tuning |
+| backend-docker-patterns | docker, devops, packaging | multi-stage Dockerfiles, `.dockerignore`, non-root user, Compose healthchecks | Kubernetes manifests |
+| backend-deployment-patterns | deployment, ci, release | rolling/blue-green/canary rollouts, `/healthz` vs `/readyz`, `SIGTERM` shutdown, rollback | local-only prototypes |
 
 ### shared
 | Skill | Use for sections | Pick when | Don't use when |
@@ -91,6 +104,16 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-preproject-planning | planning, architecture, workflow, onboarding | pre-project stack/section planning and specialist-lens routing (`wshobson/agents`, `Understand-Anything`, `Gravitas`) | trivial 1-file edits |
 | shared-skill-security | security, audit, ci | scanning skills for prompt injection/exfiltration/Trojan Source (`NVIDIA/skills` SkillSpector) before installing | normal app feature code |
 | shared-reverse-and-rebuild | planning, architecture, reverse-engineering, build | inspecting a pasted link/app/video with REA (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`), breaking into executable tasks, and rebuilding in a chosen stack | greenfield project with no reference |
+| shared-tdd-workflow | testing, feature, bugfix | RED-GREEN-REFACTOR cycle, 80%+ coverage, regression tests before fixes | throwaway prototypes |
+| shared-verification-loop | verification, ci, release | 6-phase gate (build, typecheck, lint, tests, audit.mjs, diff review) before claiming done | rapid mid-edit checks |
+| shared-build-error-resolver | debugging, build, ci | minimal-diff resolution of TypeScript, bundler, and dependency build errors | feature work or refactors |
+| shared-security-review | security, auth, api | OWASP Top 10, secret hygiene, input validation, auth/authz, dependency audit | static UI copy |
+| shared-subagent-review | review, architecture, quality | fresh-context isolated reviewer prompts (code, security, architect, database) | trivial 1-line edits |
+| shared-session-handoff | workflow, memory, handoff | cross-session `.agent/HANDOFF.md` continuity and learned-pattern capture | storing secrets |
+| shared-error-handling | architecture, api, reliability | typed `AppError`/`Result`, bounded retries with jitter, timeouts, zero silent catches | static UI copy |
+| shared-git-workflow | workflow, git, release | atomic branches, conventional commits, pre-PR diff tidying, conflict resolution | initial setup |
+| shared-adr | architecture, planning, docs | numbered `docs/adr/NNNN-*.md` decision records with alternatives and consequences | trivial details |
+| shared-skill-stocktake | workflow, audit, maintenance | auditing installed skills for overlap, bloat (>400 lines), and checklist compliance | feature code |
 
 ## 4. Skill authoring rules
 - `SKILL.md` has frontmatter: `name`, `description`, `platform`, `sections`, `tags`, `requires`.
