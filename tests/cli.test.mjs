@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { ROOT, detectPackageManager, loadSkills, parseFrontmatter } from "../scripts/lib.mjs";
+import { ROOT, detectPackageManager, loadSkills, parseFrontmatter, resolveHarness } from "../scripts/lib.mjs";
 import { evaluateHookPayload } from "../scripts/antigravity-hook.mjs";
 import { handleMcpRequest } from "../scripts/mcp.mjs";
 
@@ -98,4 +98,27 @@ test("mcp.mjs handles initialize, tools/list, and recommend_skills", () => {
   });
   const items = JSON.parse(rec.result.content[0].text);
   assert.ok(items.length > 0);
+});
+
+test("resolveHarness supports all coding agents and CLI aliases", () => {
+  assert.equal(resolveHarness("agy").dir, ".agent");
+  assert.equal(resolveHarness("claude-cli").dir, ".claude");
+  assert.equal(resolveHarness("codex-cli").dir, ".codex");
+  assert.equal(resolveHarness("cursor-agent").dir, ".cursor");
+  assert.equal(resolveHarness("gemini-cli").dir, ".gemini");
+  assert.equal(resolveHarness("opencode").dir, ".opencode");
+  assert.equal(resolveHarness("copilot-cli").pointer, ".github/copilot-instructions.md");
+  assert.equal(resolveHarness("windsurf").pointer, ".windsurfrules");
+  assert.equal(resolveHarness("zed").pointer, ".rules");
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-copilot-"));
+  try {
+    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--agent", "copilot-cli", "--target", tmp]);
+    assert.ok(fs.existsSync(path.join(tmp, ".github", "copilot-instructions.md")));
+    assert.ok(fs.existsSync(path.join(tmp, ".github", "rules", "00-workflow.md")));
+    const docOut = runNode(["scripts/doctor.mjs", "--agent", "copilot", "--target", tmp]);
+    assert.match(docOut, /0 error\(s\)/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

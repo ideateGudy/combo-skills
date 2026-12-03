@@ -2,15 +2,16 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { ROOT, AGENT_DIR, HARNESSES, PLATFORMS, loadSkills } from "./lib.mjs";
+import { ROOT, AGENT_DIR, HARNESSES, PLATFORMS, loadSkills, resolveHarness } from "./lib.mjs";
 
+const AGENT_NAMES = Object.keys(HARNESSES).join("|");
 const USAGE = `skillstack installer
 
   node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
-  node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent antigravity|claude|cursor|codex] [--hooks] [--force]
+  node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks] [--force]
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
-  Flags: --dry-run  --hooks (install git pre-commit audit hook)  --force (overwrite AGENTS.md/SKILLS.md/rules; never overwrites DESIGN.md)`;
+  Flags: --dry-run  --no-update  --hooks (git pre-commit + Antigravity hooks)  --force`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
@@ -36,8 +37,8 @@ for (let i = 0; i < argv.length; i++) {
   else die(`unknown argument ${a}\n\n${USAGE}`);
 }
 
-const harness = HARNESSES[o.agent];
-if (!harness) die(`--agent must be one of: ${Object.keys(HARNESSES).join(", ")}`);
+const harness = resolveHarness(o.agent);
+if (!harness) die(`--agent must be one of: ${Object.keys(HARNESSES).join(", ")} (aliases: agy, claude-code, codex-cli, cursor-cli, gemini-cli, opencode-cli, copilot-cli)`);
 const activeAgentDir = harness.dir || AGENT_DIR;
 
 const all = loadSkills();
@@ -111,7 +112,8 @@ if (o.baseline) {
   if (harness.pointer !== "GEMINI.md" && harness.pointer !== "AGENTS.md") {
     const ptrPath = path.join(target, harness.pointer);
     if (!fs.existsSync(ptrPath) || o.force) {
-      if (!o.dry) fs.writeFileSync(ptrPath, `# ${harness.pointer}\n\nRead and follow \`AGENTS.md\`, \`DESIGN.md\`, \`SKILLS.md\`, and \`${activeAgentDir}/rules/\`.\n`);
+      mkdir(path.dirname(ptrPath));
+      if (!o.dry) fs.writeFileSync(ptrPath, `# ${path.basename(harness.pointer)}\n\nRead and follow \`AGENTS.md\`, \`DESIGN.md\`, \`SKILLS.md\`, and \`${activeAgentDir}/rules/\`.\n`);
       log(`write          ${harness.pointer}`);
     }
   }
@@ -170,10 +172,14 @@ if (o.skills.length) {
 
 // ---------- hooks ----------
 if (o.hooks) {
-  if (o.agent === "antigravity") {
+  if (harness.name === "antigravity" || harness.name === "claude") {
     const hookCfgSrc = path.join(ROOT, "hooks", "antigravity-hooks.json");
     if (fs.existsSync(hookCfgSrc)) {
-      copyFile(hookCfgSrc, path.join(agentDir, "hooks", "hooks.json"), { overwrite: true });
+      const dst = path.join(agentDir, "hooks", "hooks.json");
+      mkdir(path.dirname(dst));
+      const body = fs.readFileSync(hookCfgSrc, "utf8").replace(/\.agent\//g, `${activeAgentDir}/`);
+      if (!o.dry) fs.writeFileSync(dst, body);
+      log(`write          ${activeAgentDir}/hooks/hooks.json`);
     }
   }
   const gitHooksDir = path.join(target, ".git", "hooks");

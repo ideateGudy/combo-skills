@@ -6,11 +6,26 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 // Default Antigravity workspace folder. Override via --agent in install.mjs.
 export const AGENT_DIR = ".agent";
 export const HARNESSES = {
-  antigravity: { dir: ".agent", pointer: "GEMINI.md" },
-  claude:      { dir: ".claude", pointer: "CLAUDE.md" },
-  cursor:      { dir: ".cursor", pointer: ".cursorrules" },
-  codex:       { dir: ".codex", pointer: "AGENTS.md" },
+  antigravity: { dir: ".agent",    pointer: "GEMINI.md",                     aliases: ["agy", "antigravity-cli"] },
+  claude:      { dir: ".claude",   pointer: "CLAUDE.md",                     aliases: ["claude-code", "claude-cli"] },
+  codex:       { dir: ".codex",    pointer: "AGENTS.md",                     aliases: ["codex-cli"] },
+  cursor:      { dir: ".cursor",   pointer: ".cursorrules",                  aliases: ["cursor-cli", "cursor-agent"] },
+  gemini:      { dir: ".gemini",   pointer: "GEMINI.md",                     aliases: ["gemini-cli"] },
+  opencode:    { dir: ".opencode", pointer: "AGENTS.md",                     aliases: ["opencode-cli"] },
+  copilot:     { dir: ".github",   pointer: ".github/copilot-instructions.md", aliases: ["copilot-cli", "gh-copilot"] },
+  windsurf:    { dir: ".windsurf", pointer: ".windsurfrules",                aliases: [] },
+  zed:         { dir: ".zed",      pointer: ".rules",                        aliases: [] },
 };
+
+export function resolveHarness(name = "antigravity") {
+  const key = String(name || "antigravity").trim().toLowerCase();
+  if (HARNESSES[key]) return { name: key, ...HARNESSES[key] };
+  for (const [k, v] of Object.entries(HARNESSES)) {
+    if (v.aliases.includes(key)) return { name: k, ...v };
+  }
+  return null;
+}
+
 export const PLATFORMS = ["web", "mobile", "desktop", "backend"];
 export const SKILL_DIRS = [...PLATFORMS, "shared"];
 
