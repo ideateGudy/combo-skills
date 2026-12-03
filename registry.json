@@ -1210,6 +1210,28 @@
       ],
       "requires": [],
       "path": "skills/web/web-smooth-scroll-lenis"
+    },
+    {
+      "name": "web-tailwindcss",
+      "platform": "web",
+      "description": "Configure and use Tailwind CSS v4 (CSS-first @import \"tailwindcss\", @theme design tokens, @tailwindcss/vite or @tailwindcss/postcss). Use when styling web apps with Tailwind. Not for React Native or Flutter.",
+      "sections": [
+        "ui",
+        "styling",
+        "design-system",
+        "layout"
+      ],
+      "tags": [
+        "tailwindcss",
+        "css",
+        "theme",
+        "tokens",
+        "styling"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "path": "skills/web/web-tailwindcss"
     }
   ]
 }
