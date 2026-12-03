@@ -6,7 +6,7 @@ sections: [workflow, audit, design, build]
 tags: [router, commands, slash-command, workflow]
 requires: []
 user-invocable: true
-argument-hint: "[analyse | audit | design | reverse | build | verify | review | handoff | doctor | list | install] [full project | <section> | <url>]"
+argument-hint: "[analyse | audit | design | reverse | build | verify | review | handoff | learn | doctor | list | install] [full project | <section> | <url>]"
 ---
 
 # `/combo-skills` Command Hub
@@ -25,6 +25,7 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
 | `verify [<section>]` | Install & run `shared-verification-loop` (build, typecheck, lint, tests, `audit.mjs`, diff review). | Current section or repo |
 | `review [<section>]` | Install & run `shared-subagent-review` (fresh-context code, security, architect, DB, silent-failure, and PR-test lenses). | Changed files / section |
 | `handoff` | Install & run `shared-session-handoff` to save/resume `.agent/HANDOFF.md` across sessions or harnesses. | Session continuity |
+| `learn "<err>" "<fix>"` | Run `node .agent/.skills-source/scripts/learn.mjs --error "<err>" --fix "<fix>" [--skill <name>] --target .` to record & promote error fixes into `LESSONS.md` and skill `Pitfalls`. | Past errors |
 | `doctor` | Run `node .agent/.skills-source/scripts/doctor.mjs --target .` and `audit.mjs --target .`. | Workspace health & secrets |
 | `list` | Run `node .agent/.skills-source/scripts/install.mjs --list --platform <p>` and show available skills. | Current platform |
 | `install <a,b> --section <name>` | Install the requested skills into `.agent/skills/` for `<name>` (respecting platform firewall). | Named section |

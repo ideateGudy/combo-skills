@@ -21,14 +21,14 @@ Ported from `affaan-m/ECC` (`unified-memory` & `continuous-learning`). Provides 
 - Replacing `.agent/ACTIVE_SKILLS.md` (which tracks section skill plans)
 
 ## Steps
-1. **Recall first on resume**: Read `.agent/HANDOFF.md` (if present) and `.agent/ACTIVE_SKILLS.md` before exploring. Treat recalled notes as context to verify against current files and `git status` — never as blind truth.
+1. **Recall first on resume**: Read `.agent/HANDOFF.md` and `.agent/LESSONS.md` (if present) plus `.agent/ACTIVE_SKILLS.md` before exploring. Treat recalled notes as context to verify against current files and `git status` — never as blind truth.
 2. **Write structured handoff on pause**: Update `.agent/HANDOFF.md` with:
    - **Goal & current section**
    - **Verified state** (exact tests/commands run and their results)
    - **Files changed** and **key decisions made**
    - **Blockers / open questions**
    - **Exact next action**
-3. **Capture reusable patterns**: If a recurring bug or project-specific pattern was solved, record it under `## Learned Patterns` in `.agent/HANDOFF.md` (or promote it into a project rule/skill).
+3. **Capture reusable error fixes**: Whenever a non-obvious bug or pitfall is resolved, record it with `node .agent/.skills-source/scripts/learn.mjs --error "<what broke>" --fix "<what fixed it>" [--skill <name>] --target .` so it is saved in `.agent/LESSONS.md` and promoted into the active skill's `## Pitfalls`.
 
 ## Code / commands
 Template for `.agent/HANDOFF.md`:

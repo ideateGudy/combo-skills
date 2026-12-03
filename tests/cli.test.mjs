@@ -129,3 +129,23 @@ test("resolveHarness supports all coding agents and CLI aliases", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("learn.mjs records lessons in LESSONS.md and promotes to skill Pitfalls", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-learn-"));
+  try {
+    runNode(["scripts/install.mjs", "--platform", "web", "--skills", "web-e2e-playwright", "--section", "e2e", "--target", tmp]);
+    runNode([
+      "scripts/learn.mjs",
+      "--error", "Flaky selector on hydration",
+      "--fix", "Use getByRole with web-first expect",
+      "--skill", "web-e2e-playwright",
+      "--target", tmp,
+    ]);
+    const lessons = fs.readFileSync(path.join(tmp, ".agent", "LESSONS.md"), "utf8");
+    assert.match(lessons, /Flaky selector on hydration/);
+    const skillText = fs.readFileSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright", "SKILL.md"), "utf8");
+    assert.match(skillText, /\*\*Learned\*\*: Flaky selector on hydration/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

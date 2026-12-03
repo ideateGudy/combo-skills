@@ -73,6 +73,7 @@ node scripts/install.mjs --platform web --skills web-scroll-scrubbed-video --sec
 node scripts/install.mjs --target ../my-app --remove web-seo-metadata
 node scripts/audit.mjs --target ../my-app     # zero-dep secret, Trojan Source & debug-log scan
 node scripts/doctor.mjs --target ../my-app    # zero-dep workspace & ACTIVE_SKILLS.md health check
+node scripts/learn.mjs --error "..." --fix "..." --skill <name> --target ../my-app  # record & promote error lessons
 node scripts/validate.mjs                     # lint skills + regenerate registry.json
 npm test                                      # run zero-dep node:test suite
 ```
@@ -121,7 +122,7 @@ Because `combo-skills` is a pure Markdown/CLI skill library while ECC is a full 
 
 3. **No Cross-Session Memory Daemon or Continuous Learning Loop**
    - *Gap*: `combo-skills` has no persistent Memory Vault daemon (`ecc memory`) or automated `continuous-learning-v2` / `/skill-create` loop extracting patterns from git history into skills.
-   - *Mitigation in `combo-skills`*: `shared-session-handoff` standardizes `.agent/HANDOFF.md` for structured Markdown handoffs and manual learned-pattern capture across sessions.
+   - *Mitigation in `combo-skills`*: `shared-session-handoff` standardizes `.agent/HANDOFF.md` for structured Markdown handoffs, and `scripts/learn.mjs` records resolved errors in `.agent/LESSONS.md` and promotes them into the relevant skill's `## Pitfalls` section.
 
 4. **Lightweight Security Auditing vs. Full Config Scanner**
    - *Gap*: `combo-skills` does not bundle ECC's full AgentShield (`agentshield scan`) suite for deep MCP/permission/hook/adversarial audits and relies on external tools like `NVIDIA/skills` for deep skill vetting.
