@@ -3,8 +3,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-// Antigravity workspace folder. Change here if your IDE version uses another folder.
+// Default Antigravity workspace folder. Override via --agent in install.mjs.
 export const AGENT_DIR = ".agent";
+export const HARNESSES = {
+  antigravity: { dir: ".agent", pointer: "GEMINI.md" },
+  claude:      { dir: ".claude", pointer: "CLAUDE.md" },
+  cursor:      { dir: ".cursor", pointer: ".cursorrules" },
+  codex:       { dir: ".codex", pointer: "AGENTS.md" },
+};
 export const PLATFORMS = ["web", "mobile", "desktop", "backend"];
 export const SKILL_DIRS = [...PLATFORMS, "shared"];
 
@@ -23,6 +29,23 @@ export function parseFrontmatter(text) {
     meta[key] = val;
   }
   return meta;
+}
+
+export function detectPackageManager(targetDir = process.cwd()) {
+  const pkgPath = path.join(targetDir, "package.json");
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (typeof pkg.packageManager === "string") {
+        const name = pkg.packageManager.split("@")[0].trim();
+        if (["npm", "pnpm", "yarn", "bun"].includes(name)) return name;
+      }
+    } catch { /* ignore malformed package.json */ }
+  }
+  if (fs.existsSync(path.join(targetDir, "bun.lockb")) || fs.existsSync(path.join(targetDir, "bun.lock"))) return "bun";
+  if (fs.existsSync(path.join(targetDir, "pnpm-lock.yaml"))) return "pnpm";
+  if (fs.existsSync(path.join(targetDir, "yarn.lock"))) return "yarn";
+  return "npm";
 }
 
 export function loadSkills() {

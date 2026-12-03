@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, AGENT_DIR, PLATFORMS, loadSkills } from "./lib.mjs";
+import { ROOT, AGENT_DIR, HARNESSES, PLATFORMS, loadSkills } from "./lib.mjs";
 
 const USAGE = `skillstack installer
 
-  node scripts/install.mjs --list [--platform web|mobile|desktop]
-  node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--force]
-  node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--allow-cross web]
-  node scripts/install.mjs --remove a,b [--target <dir>]
-  Flags: --dry-run  --force (overwrite AGENTS.md/SKILLS.md/rules; never overwrites DESIGN.md)`;
+  node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
+  node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent antigravity|claude|cursor|codex] [--hooks] [--force]
+  node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web]
+  node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
+  Flags: --dry-run  --hooks (install git pre-commit audit hook)  --force (overwrite AGENTS.md/SKILLS.md/rules; never overwrites DESIGN.md)`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
-const o = { skills: [], remove: [], allowCross: [] };
+const o = { skills: [], remove: [], allowCross: [], agent: "antigravity" };
 const csv = (s) => (s || "").split(",").map((x) => x.trim()).filter(Boolean);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
@@ -24,6 +24,8 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--section") o.section = next();
   else if (a === "--allow-cross") o.allowCross = csv(next());
   else if (a === "--remove") o.remove = csv(next());
+  else if (a === "--agent") o.agent = next().toLowerCase();
+  else if (a === "--hooks") o.hooks = true;
   else if (a === "--baseline") o.baseline = true;
   else if (a === "--force") o.force = true;
   else if (a === "--dry-run") o.dry = true;
@@ -32,10 +34,14 @@ for (let i = 0; i < argv.length; i++) {
   else die(`unknown argument ${a}\n\n${USAGE}`);
 }
 
+const harness = HARNESSES[o.agent];
+if (!harness) die(`--agent must be one of: ${Object.keys(HARNESSES).join(", ")}`);
+const activeAgentDir = harness.dir || AGENT_DIR;
+
 const all = loadSkills();
 const byName = new Map(all.map((s) => [s.name, s]));
 const target = o.target || process.cwd();
-const agentDir = path.join(target, AGENT_DIR);
+const agentDir = path.join(target, activeAgentDir);
 const log = (m) => console.log((o.dry ? "[dry-run] " : "") + m);
 
 function mkdir(p) { if (!o.dry) fs.mkdirSync(p, { recursive: true }); }
@@ -64,7 +70,7 @@ const activeFile = path.join(agentDir, "ACTIVE_SKILLS.md");
 if (o.remove.length) {
   for (const n of o.remove) {
     const dir = path.join(agentDir, "skills", n);
-    if (fs.existsSync(dir)) { if (!o.dry) fs.rmSync(dir, { recursive: true, force: true }); log(`removed        ${AGENT_DIR}/skills/${n}`); }
+    if (fs.existsSync(dir)) { if (!o.dry) fs.rmSync(dir, { recursive: true, force: true }); log(`removed        ${activeAgentDir}/skills/${n}`); }
     else log(`not installed  ${n}`);
   }
   if (fs.existsSync(activeFile) && !o.dry) {
@@ -75,8 +81,8 @@ if (o.remove.length) {
   process.exit(0);
 }
 
-if (!o.baseline && !o.skills.length) die("nothing to do.\n\n" + USAGE);
-if (!o.platform || !PLATFORMS.includes(o.platform)) die(`--platform must be one of: ${PLATFORMS.join(", ")}`);
+  if (!o.baseline && !o.skills.length && !o.hooks) die("nothing to do.\n\n" + USAGE);
+  if ((o.baseline || o.skills.length) && (!o.platform || !PLATFORMS.includes(o.platform))) die(`--platform must be one of: ${PLATFORMS.join(", ")}`);
 
 // ---------- baseline ----------
 if (o.baseline) {
@@ -93,8 +99,15 @@ if (o.baseline) {
     copyFile(hubSrc, path.join(agentDir, "skills", "combo-skills", "SKILL.md"), { overwrite: true });
   }
 
+  if (harness.pointer !== "GEMINI.md" && harness.pointer !== "AGENTS.md") {
+    const ptrPath = path.join(target, harness.pointer);
+    if (!fs.existsSync(ptrPath) || o.force) {
+      if (!o.dry) fs.writeFileSync(ptrPath, `# ${harness.pointer}\n\nRead and follow \`AGENTS.md\`, \`DESIGN.md\`, \`SKILLS.md\`, and \`${activeAgentDir}/rules/\`.\n`);
+      log(`write          ${harness.pointer}`);
+    }
+  }
   const gi = path.join(target, ".gitignore");
-  const line = `${AGENT_DIR}/.skills-source/`;
+  const line = `${activeAgentDir}/.skills-source/`;
   const cur = fs.existsSync(gi) ? fs.readFileSync(gi, "utf8") : "";
   if (!cur.includes(line) && !o.dry) fs.writeFileSync(gi, cur + (cur.endsWith("\n") || !cur ? "" : "\n") + line + "\n");
   log(`ensure         .gitignore contains ${line}`);
@@ -130,7 +143,7 @@ if (o.skills.length) {
   for (const s of list) {
     const dst = path.join(agentDir, "skills", s.name);
     if (!o.dry) fs.cpSync(s.dir, dst, { recursive: true, force: true });
-    log(`install skill  ${AGENT_DIR}/skills/${s.name}`);
+    log(`install skill  ${activeAgentDir}/skills/${s.name}`);
     rows.push(`| ${s.name} | ${o.section || "-"} | ${date} |`);
   }
   if (!o.dry) {
@@ -143,5 +156,28 @@ if (o.skills.length) {
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
     fs.writeFileSync(activeFile, lines.concat(rows).join("\n") + "\n");
   }
-  console.log(`\nInstalled ${list.length} skill(s). Read ONLY: ${list.map((s) => `${AGENT_DIR}/skills/${s.name}/SKILL.md`).join(", ")}`);
+  console.log(`\nInstalled ${list.length} skill(s). Read ONLY: ${list.map((s) => `${activeAgentDir}/skills/${s.name}/SKILL.md`).join(", ")}`);
+}
+
+// ---------- hooks ----------
+if (o.hooks) {
+  if (o.agent === "antigravity") {
+    const hookCfgSrc = path.join(ROOT, "hooks", "antigravity-hooks.json");
+    if (fs.existsSync(hookCfgSrc)) {
+      copyFile(hookCfgSrc, path.join(agentDir, "hooks", "hooks.json"), { overwrite: true });
+    }
+  }
+  const gitHooksDir = path.join(target, ".git", "hooks");
+  if (!fs.existsSync(path.join(target, ".git"))) {
+    log("skip git hook  no .git directory found");
+  } else {
+    mkdir(gitHooksDir);
+    const hookFile = path.join(gitHooksDir, "pre-commit");
+    const scriptRel = `${activeAgentDir}/.skills-source/scripts/audit.mjs`;
+    const hookBody = `#!/bin/sh\nif [ -f "${scriptRel}" ]; then\n  node "${scriptRel}" --staged --target .\nfi\n`;
+    if (!o.dry) {
+      fs.writeFileSync(hookFile, hookBody, { mode: 0o755 });
+    }
+    log(`write          .git/hooks/pre-commit`);
+  }
 }
