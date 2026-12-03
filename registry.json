@@ -1,6 +1,98 @@
 {
   "skills": [
     {
+      "name": "backend-api-design",
+      "platform": "backend",
+      "description": "Design consistent REST APIs with resource naming, HTTP status codes, cursor/offset pagination, idempotency, and error contracts. Use when creating or reviewing backend endpoints. Not for GraphQL schemas.",
+      "sections": [
+        "api",
+        "architecture",
+        "routing"
+      ],
+      "tags": [
+        "rest",
+        "api",
+        "pagination",
+        "idempotency",
+        "errors"
+      ],
+      "requires": [],
+      "path": "skills/backend/backend-api-design"
+    },
+    {
+      "name": "backend-caching-patterns",
+      "platform": "backend",
+      "description": "Implement cache-aside, stampede protection, TTL jitter, invalidation, and rate limiting for backend APIs. Use when optimizing hot reads or protecting endpoints from abuse. Not for client-side state.",
+      "sections": [
+        "performance",
+        "caching",
+        "rate-limiting"
+      ],
+      "tags": [
+        "caching",
+        "redis",
+        "rate-limiting",
+        "performance"
+      ],
+      "requires": [],
+      "path": "skills/backend/backend-caching-patterns"
+    },
+    {
+      "name": "backend-database-migrations",
+      "platform": "backend",
+      "description": "Safe, reversible database migration patterns including expand-contract zero-downtime renames, concurrent indexes, and batched backfills. Use when altering schemas or planning rollbacks. Not for read-only queries.",
+      "sections": [
+        "database",
+        "schema",
+        "migrations"
+      ],
+      "tags": [
+        "migrations",
+        "postgresql",
+        "prisma",
+        "drizzle",
+        "zero-downtime"
+      ],
+      "requires": [],
+      "path": "skills/backend/backend-database-migrations"
+    },
+    {
+      "name": "backend-deployment-patterns",
+      "platform": "backend",
+      "description": "CI/CD pipelines, rolling/blue-green/canary strategies, readiness & liveness probes, graceful shutdown, and rollback gates. Use when preparing production releases or CI/CD. Not for local-only prototypes.",
+      "sections": [
+        "deployment",
+        "ci",
+        "release"
+      ],
+      "tags": [
+        "cicd",
+        "deployment",
+        "healthcheck",
+        "rollback"
+      ],
+      "requires": [],
+      "path": "skills/backend/backend-deployment-patterns"
+    },
+    {
+      "name": "backend-docker-patterns",
+      "platform": "backend",
+      "description": "Multi-stage Dockerfiles, non-root container security, Docker Compose local stacks, healthchecks, and layer caching. Use when containerizing services or writing Compose files. Not for Kubernetes manifests.",
+      "sections": [
+        "docker",
+        "devops",
+        "packaging"
+      ],
+      "tags": [
+        "docker",
+        "compose",
+        "containers",
+        "security"
+      ],
+      "requires": [],
+      "path": "skills/backend/backend-docker-patterns"
+    },
+    {
       "name": "backend-express",
       "platform": "backend",
       "description": "Express.js TypeScript API architecture with layered routes/controllers/services, Zod validation, async error middleware, and security headers. Use when building lightweight Node REST APIs or BFFs. Not for NestJS apps.",
@@ -87,6 +179,27 @@
       ],
       "requires": [],
       "path": "skills/backend/backend-postgresql"
+    },
+    {
+      "name": "desktop-e2e-testing",
+      "platform": "desktop",
+      "description": "End-to-end testing for desktop apps (Tauri, Electron, Windows native UIA/pywinauto). Use when verifying desktop window lifecycle, menus, IPC flows, or CI desktop E2E. Not for pure web or mobile apps.",
+      "sections": [
+        "testing",
+        "e2e",
+        "packaging"
+      ],
+      "tags": [
+        "desktop",
+        "e2e",
+        "playwright",
+        "pywinauto",
+        "uia"
+      ],
+      "requires": [
+        "shared-testing"
+      ],
+      "path": "skills/desktop/desktop-e2e-testing"
     },
     {
       "name": "desktop-electron-shell",
@@ -232,6 +345,29 @@
       "path": "skills/mobile/mobile-flutter-dart"
     },
     {
+      "name": "mobile-flutter-review",
+      "platform": "mobile",
+      "description": "Production Dart and Flutter patterns for null safety, sealed/immutable state, widget composition, GoRouter guards, Dio networking, and testing. Use when building or reviewing Flutter features. Not for React Native.",
+      "sections": [
+        "ui",
+        "navigation",
+        "state",
+        "testing",
+        "review"
+      ],
+      "tags": [
+        "flutter",
+        "dart",
+        "riverpod",
+        "bloc",
+        "gorouter"
+      ],
+      "requires": [
+        "mobile-flutter-dart"
+      ],
+      "path": "skills/mobile/mobile-flutter-review"
+    },
+    {
       "name": "mobile-navigation",
       "platform": "mobile",
       "description": "Navigation with Expo Router - stacks, tabs, modals/sheets, deep links and auth gating. Use for any multi-screen mobile app.",
@@ -269,6 +405,27 @@
       ],
       "requires": [],
       "path": "skills/mobile/mobile-offline-storage"
+    },
+    {
+      "name": "mobile-react-native-patterns",
+      "platform": "mobile",
+      "description": "React Native and Expo patterns for Expo Router, state separation, TanStack Query + Zod, performant lists, and secure storage. Use when building or reviewing RN/Expo screens. Not for web DOM or Flutter.",
+      "sections": [
+        "ui",
+        "navigation",
+        "state",
+        "offline-sync"
+      ],
+      "tags": [
+        "react-native",
+        "expo",
+        "expo-router",
+        "mobile"
+      ],
+      "requires": [
+        "mobile-expo-scaffold"
+      ],
+      "path": "skills/mobile/mobile-react-native-patterns"
     },
     {
       "name": "mobile-reanimated-gestures",
@@ -310,6 +467,24 @@
       "path": "skills/shared/combo-skills"
     },
     {
+      "name": "shared-adr",
+      "platform": "shared",
+      "description": "Record architectural decisions as numbered markdown ADRs in docs/adr/ with context, alternatives, and consequences. Use when choosing stacks, databases, or major patterns. Not for trivial implementation details.",
+      "sections": [
+        "architecture",
+        "planning",
+        "docs"
+      ],
+      "tags": [
+        "adr",
+        "architecture",
+        "decisions",
+        "documentation"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-adr"
+    },
+    {
       "name": "shared-api-client",
       "platform": "shared",
       "description": "Typed API client with zod parsing at the boundary, a consistent error model, retries, auth token handling and TanStack Query hooks. Use when the app talks to an HTTP API.",
@@ -327,6 +502,24 @@
       ],
       "requires": [],
       "path": "skills/shared/shared-api-client"
+    },
+    {
+      "name": "shared-build-error-resolver",
+      "platform": "shared",
+      "description": "Resolve TypeScript, bundler, and dependency build errors with minimal diffs and zero unrelated refactoring. Use when build or typecheck fails. Not for feature work or architectural redesigns.",
+      "sections": [
+        "debugging",
+        "build",
+        "ci"
+      ],
+      "tags": [
+        "typescript",
+        "build",
+        "debugging",
+        "minimal-diff"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-build-error-resolver"
     },
     {
       "name": "shared-design-tokens",
@@ -367,6 +560,42 @@
       ],
       "requires": [],
       "path": "skills/shared/shared-dsa-and-simplicity"
+    },
+    {
+      "name": "shared-error-handling",
+      "platform": "shared",
+      "description": "Design typed error hierarchies, Result patterns, bounded retries with jitter, circuit breakers, and safe user-facing error boundaries. Use when building APIs, clients, or async workflows. Not for static UI.",
+      "sections": [
+        "architecture",
+        "api",
+        "reliability"
+      ],
+      "tags": [
+        "errors",
+        "retries",
+        "circuit-breaker",
+        "reliability"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-error-handling"
+    },
+    {
+      "name": "shared-git-workflow",
+      "platform": "shared",
+      "description": "Clean Git branching, atomic conventional commits, pre-PR history tidying, and safe conflict resolution. Use when committing sections, creating PRs, or resolving merge conflicts. Not for initial project setup.",
+      "sections": [
+        "workflow",
+        "git",
+        "release"
+      ],
+      "tags": [
+        "git",
+        "commits",
+        "conventional-commits",
+        "pr"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-git-workflow"
     },
     {
       "name": "shared-preproject-planning",
@@ -457,6 +686,42 @@
       "path": "skills/shared/shared-reverse-and-rebuild"
     },
     {
+      "name": "shared-security-review",
+      "platform": "shared",
+      "description": "Audit code for OWASP Top 10 risks, secret hygiene, input validation, auth/authz, and dependency vulnerabilities. Use when adding auth, endpoints, uploads, or payments. Not for static UI copy.",
+      "sections": [
+        "security",
+        "auth",
+        "api"
+      ],
+      "tags": [
+        "security",
+        "owasp",
+        "validation",
+        "secrets"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-security-review"
+    },
+    {
+      "name": "shared-session-handoff",
+      "platform": "shared",
+      "description": "Persist structured cross-session memory and handoffs in .agent/HANDOFF.md and extract recurring patterns. Use when pausing work, switching harnesses, or starting a follow-up session. Not for secret storage.",
+      "sections": [
+        "workflow",
+        "memory",
+        "handoff"
+      ],
+      "tags": [
+        "memory",
+        "handoff",
+        "continuity",
+        "learning"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-session-handoff"
+    },
+    {
       "name": "shared-skill-security",
       "platform": "shared",
       "description": "Security-scan AI agent skills before installation or execution using NVIDIA SkillSpector standards (prompt injection, exfiltration, hidden unicode, supply-chain/AST risks). Use before adding third-party skills or during security audits.",
@@ -476,6 +741,24 @@
       "path": "skills/shared/shared-skill-security"
     },
     {
+      "name": "shared-skill-stocktake",
+      "platform": "shared",
+      "description": "Audit installed and authored skills for overlap, bloat (>400 lines), stale references, and quality checklist compliance. Use periodically or after adding/porting skills. Not for normal app feature code.",
+      "sections": [
+        "workflow",
+        "audit",
+        "maintenance"
+      ],
+      "tags": [
+        "skills",
+        "audit",
+        "hygiene",
+        "maintenance"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-skill-stocktake"
+    },
+    {
       "name": "shared-state-management",
       "platform": "shared",
       "description": "Decide where state lives - server cache (TanStack Query), client state (Zustand), URL state and local component state. Use when state crosses sections or screens. Not for trivial local state.",
@@ -491,6 +774,44 @@
       ],
       "requires": [],
       "path": "skills/shared/shared-state-management"
+    },
+    {
+      "name": "shared-subagent-review",
+      "platform": "shared",
+      "description": "Run fresh-context isolated reviews (code, security, architecture, database) using scoped reviewer prompts to eliminate single-context blind spots. Use after implementing a section or before merging. Not for trivial 1-line edits.",
+      "sections": [
+        "review",
+        "architecture",
+        "quality"
+      ],
+      "tags": [
+        "subagent",
+        "review",
+        "isolation",
+        "quality"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-subagent-review"
+    },
+    {
+      "name": "shared-tdd-workflow",
+      "platform": "shared",
+      "description": "Enforce RED-GREEN-REFACTOR test-driven development with unit, integration, and E2E coverage. Use when building features, fixing bugs, or refactoring logic. Not for throwaway prototypes.",
+      "sections": [
+        "testing",
+        "feature",
+        "bugfix"
+      ],
+      "tags": [
+        "tdd",
+        "testing",
+        "quality",
+        "coverage"
+      ],
+      "requires": [
+        "shared-testing"
+      ],
+      "path": "skills/shared/shared-tdd-workflow"
     },
     {
       "name": "shared-testing",
@@ -532,6 +853,45 @@
       "path": "skills/shared/shared-typescript"
     },
     {
+      "name": "shared-verification-loop",
+      "platform": "shared",
+      "description": "Run a six-phase verification gate (build, typecheck, lint, tests, security/log audit, git diff review) before claiming done. Use after completing any section or before committing. Not for mid-edit checks.",
+      "sections": [
+        "verification",
+        "ci",
+        "release"
+      ],
+      "tags": [
+        "verification",
+        "quality-gates",
+        "audit",
+        "diff"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-verification-loop"
+    },
+    {
+      "name": "web-accessibility-audit",
+      "platform": "web",
+      "description": "Implement and audit WCAG 2.2 AA accessibility (semantic HTML, form labels, ARIA, keyboard navigation, focus trapping, screen-reader support). Use when building or reviewing interactive web UI. Not for backend APIs.",
+      "sections": [
+        "accessibility",
+        "forms",
+        "navigation",
+        "modals",
+        "ui"
+      ],
+      "tags": [
+        "a11y",
+        "wcag",
+        "aria",
+        "keyboard",
+        "focus"
+      ],
+      "requires": [],
+      "path": "skills/web/web-accessibility-audit"
+    },
+    {
       "name": "web-app-scaffold",
       "platform": "web",
       "description": "Scaffold a new website or web app - choose framework, create folders, configure TypeScript, lint, tokens and env. Use once at project start. Not for projects that already have a scaffold.",
@@ -548,6 +908,87 @@
       ],
       "requires": [],
       "path": "skills/web/web-app-scaffold"
+    },
+    {
+      "name": "web-auth-security",
+      "platform": "web",
+      "description": "Implement secure web authentication and session handling (HttpOnly cookies, CSRF, XSS/CSP, OAuth PKCE). Use when building login, signup, or session flows on web. Not for backend-only microservices.",
+      "sections": [
+        "auth",
+        "security",
+        "session"
+      ],
+      "tags": [
+        "auth",
+        "cookies",
+        "csrf",
+        "xss",
+        "csp",
+        "pkce"
+      ],
+      "requires": [
+        "shared-security-review"
+      ],
+      "path": "skills/web/web-auth-security"
+    },
+    {
+      "name": "web-browser-qa",
+      "platform": "web",
+      "description": "Automated exploratory UI verification using browser automation (console errors, network 4xx/5xx, click-path checks, 3-breakpoint screenshots, Core Web Vitals). Use before shipping web UI. Not for unit tests.",
+      "sections": [
+        "qa",
+        "verification",
+        "ui"
+      ],
+      "tags": [
+        "qa",
+        "browser",
+        "visual",
+        "cwv",
+        "smoke-test"
+      ],
+      "requires": [],
+      "path": "skills/web/web-browser-qa"
+    },
+    {
+      "name": "web-bundler-tuning",
+      "platform": "web",
+      "description": "Optimize Vite and Next.js Turbopack builds (code-splitting, dependency pre-bundling, env var safety, HMR, and bundle size). Use when configuring vite.config or next.config. Not for runtime API logic.",
+      "sections": [
+        "build",
+        "performance",
+        "config"
+      ],
+      "tags": [
+        "vite",
+        "turbopack",
+        "nextjs",
+        "bundling",
+        "performance"
+      ],
+      "requires": [],
+      "path": "skills/web/web-bundler-tuning"
+    },
+    {
+      "name": "web-e2e-playwright",
+      "platform": "web",
+      "description": "Build stable Playwright E2E test suites using Page Object Model, deterministic locators, and flaky-test prevention. Use when testing critical web flows or fixing flaky CI runs. Not for pure unit tests.",
+      "sections": [
+        "testing",
+        "e2e",
+        "checkout",
+        "auth"
+      ],
+      "tags": [
+        "playwright",
+        "e2e",
+        "testing",
+        "pom"
+      ],
+      "requires": [
+        "shared-testing"
+      ],
+      "path": "skills/web/web-e2e-playwright"
     },
     {
       "name": "web-forms-validation",

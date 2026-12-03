@@ -6,7 +6,7 @@ sections: [workflow, audit, design, build]
 tags: [router, commands, slash-command, workflow]
 requires: []
 user-invocable: true
-argument-hint: "[analyse | audit | design | reverse | build | list | install] [full project | <section> | <url>]"
+argument-hint: "[analyse | audit | design | reverse | build | verify | review | handoff | doctor | list | install] [full project | <section> | <url>]"
 ---
 
 # `/combo-skills` Command Hub
@@ -22,6 +22,10 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
 | `design [full project \| <section>]` | Install & run `shared-redesign-and-refactor` + `shared-design-tokens`. Lock `DESIGN.md` Brief and upgrade UI/UX, tokens, and architecture section-by-section. | `full project` runs the section loop across every section sequentially |
 | `reverse <url-or-app> [stack]` | Install & run `shared-reverse-and-rebuild`. Use the right REA tool (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`) to inspect public/shipped behavior, break it into executable section tasks, and rebuild in the user's preferred stack. | Any pasted link or reference software |
 | `build <description>` | Decompose into sections in `.agent/ACTIVE_SKILLS.md`, install 1–2 skills per section (pair with `shared-testing` for logic/flows), build + write comprehensive tests, verify, and commit per section. | New feature or project |
+| `verify [<section>]` | Install & run `shared-verification-loop` (build, typecheck, lint, tests, `audit.mjs`, diff review). | Current section or repo |
+| `review [<section>]` | Install & run `shared-subagent-review` (fresh-context code, security, architect, DB, silent-failure, and PR-test lenses). | Changed files / section |
+| `handoff` | Install & run `shared-session-handoff` to save/resume `.agent/HANDOFF.md` across sessions or harnesses. | Session continuity |
+| `doctor` | Run `node .agent/.skills-source/scripts/doctor.mjs --target .` and `audit.mjs --target .`. | Workspace health & secrets |
 | `list` | Run `node .agent/.skills-source/scripts/install.mjs --list --platform <p>` and show available skills. | Current platform |
 | `install <a,b> --section <name>` | Install the requested skills into `.agent/skills/` for `<name>` (respecting platform firewall). | Named section |
 
