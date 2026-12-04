@@ -9,10 +9,10 @@ const USAGE = `skillstack installer
 
   node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
   node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks] [--force]
-  node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--prune]
+  node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--keep]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
   node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
-  Flags: --dry-run  --no-update  --prune (remove other non-hub skills before installing)  --hooks (git pre-commit + Antigravity hooks)  --force`;
+  Flags: --dry-run  --no-update  --keep (keep previous section skills instead of auto-pruning)  --hooks (git pre-commit + Antigravity hooks)  --force`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
@@ -34,6 +34,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--dry-run") o.dry = true;
   else if (a === "--no-update") o.noUpdate = true;
   else if (a === "--prune") o.prune = true;
+  else if (a === "--keep") o.keep = true;
   else if (a === "--uninstall") o.uninstall = true;
   else if (a === "--list") o.list = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
@@ -168,7 +169,7 @@ function resolve(names) {
 if (o.skills.length) {
   const list = resolve(o.skills);
   const keepNames = new Set(["combo-skills", ...list.map((s) => s.name)]);
-  if (o.prune && fs.existsSync(path.join(agentDir, "skills"))) {
+  if (!o.keep && fs.existsSync(path.join(agentDir, "skills"))) {
     for (const existing of fs.readdirSync(path.join(agentDir, "skills"))) {
       if (keepNames.has(existing)) continue;
       const dir = path.join(agentDir, "skills", existing);
