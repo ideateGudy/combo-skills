@@ -5,7 +5,8 @@
 - Feature code is colocated; shared code lives in `lib/` (web), `src/lib` (mobile) or `src/shared` (desktop).
 - Names: components `PascalCase`, files `kebab-case` or framework convention, hooks `useThing`, constants `SCREAMING_SNAKE`.
 - Pure functions for logic; side effects in effects/handlers; always clean up listeners, timers, tickers and animation contexts.
-- Comments explain *why*, not *what*. No commented-out code.
+- **Human-readable, manually refactorable code above all**: Keep functions small and single-purpose with shallow nesting, early returns, and clear names—never write clever one-liners or deeply nested ternaries.
+- **Comment complex lines & non-obvious logic**: Add a concise inline comment explaining *why* (and how, if subtle) on every complex or non-obvious line (regexes, state transitions, edge-case guards, ordering constraints, workarounds). Never comment trivial self-evident lines, and never leave commented-out dead code.
 - Formatter + linter configured (Biome or ESLint + Prettier) and run before every commit.
 - Document non-obvious decisions in `docs/decisions.md` (3 lines each).
 - **Simplicity first**: never write 100 lines when 5 clear lines or a standard-library primitive (`Set`, `Map`, `Intl`, `URLSearchParams`, `structuredClone`) does it better. No premature abstractions.
