@@ -12,11 +12,11 @@ If `.agent/.skills-source` already exists, always run `git -C .agent/.skills-sou
 
 ## 2. Pre-build discovery interview (fresh projects — never skip ahead)
 
-On a fresh project (or when `DESIGN.md` has unfilled placeholders), run a **3-round discovery interview** (`shared-preproject-planning`) in rounds of **4–5 questions**—waiting for answers after each round, offering 2–4 tailored suggestions (palettes, fonts, layouts), and never re-asking what the user already told you:
-- **Round 1 — Product & Identity**: Project/company name, tagline (or suggest), one-line description, target audience/region, core goal/conversion action, compliance/locale rules.
-- **Round 2 — Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`), stack, pages/routes/sections (nav, hero, dashboard, tables, catalogue, forms), and data/auth needs.
-- **Round 3 — Brand & Look** *(UI projects)*: Mood (3–5 words), inspiration/reference (analysis only), brand colors for light/dark mode (propose 2–3 palettes tailored to Round 1), typography, logo concept.
-- **Confirm Gate**: Present a **one-screen summary** + section list and ask *"Confirm, or tell me what to change"* before filling `DESIGN.md` and `.agent/ACTIVE_SKILLS.md`.
+On a fresh project (or when `DESIGN.md` has unfilled placeholders), run a `/grill-me`-style discovery interview (`shared-preproject-planning`) **before** writing `DESIGN.md`, `.agent/ACTIVE_SKILLS.md`, or any code. In **Antigravity**, use the `ask_question` tool **one question at a time** with `(Recommended)` on the first option (tailored to what the user already described):
+- **Product & Identity**: Project/company name, tagline, target audience/region, core goal/conversion action, compliance/locale rules.
+- **Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`), stack, pages/routes/sections, data/auth needs.
+- **Brand & Look** *(UI projects)*: Mood, inspiration/reference (analysis only), **2–3 tailored brand color palettes** for light/dark mode, typography, logo concept.
+- **Confirm Gate**: Present a **one-screen summary** + section list and ask *"Confirm, or tell me what to change"* before installing section skills.
 
 ## 3. Install the baseline (rules only, zero skills yet)
 
