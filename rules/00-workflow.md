@@ -1,10 +1,10 @@
 # 00 - Workflow
 
-1. **Understand**: restate the goal, platform, sections. If something blocks progress, ask ONE question; otherwise
-   state assumptions and proceed.
+1. **Understand**: On a fresh project (or unfilled `DESIGN.md`), run the `/grill-me` discovery interview (`shared-preproject-planning`). On follow-up messages, check `.agent/LESSONS.md` and `.agent/HANDOFF.md` (if present) first.
 2. **Scaffold once** (use the scaffold skill if the project is empty), commit.
-3. **Per section**: plan -> install skills -> build + write tests -> verify -> log -> commit.
+3. **Per section**: plan -> install skills (auto-prunes old section skills) -> build + write tests -> verify -> log -> commit.
    - Write comprehensive tests alongside every feature section (unit tests for pure logic/validation, component/integration tests for UI states & API routes, and E2E tests for critical flows).
+4. **Learn from errors**: Whenever a non-obvious bug is resolved, record it via `node .agent/.skills-source/scripts/learn.mjs --error "..." --fix "..." --skill <name> --target .`.
 4. **Small commits**: conventional commits (`feat(hero): ...`, `fix(nav): ...`, `chore: ...`). One section per commit
    or PR-sized chunk.
 5. **Run it**: start the dev server/app and look at the result. Typecheck, lint, test suite, and build must pass.

@@ -132,7 +132,7 @@ if (o.baseline) {
     const ptrPath = path.join(target, harness.pointer);
     if (!fs.existsSync(ptrPath) || o.force) {
       mkdir(path.dirname(ptrPath));
-      if (!o.dry) fs.writeFileSync(ptrPath, `# ${path.basename(harness.pointer)}\n\nRead and follow \`AGENTS.md\`, \`DESIGN.md\`, \`SKILLS.md\`, and \`${activeAgentDir}/rules/\`.\n`);
+      if (!o.dry) fs.writeFileSync(ptrPath, `# ${path.basename(harness.pointer)}\n\nOn **every chat message**, read and follow \`AGENTS.md\`, \`DESIGN.md\`, \`SKILLS.md\`, \`${activeAgentDir}/LESSONS.md\` (if present), and all \`${activeAgentDir}/rules/*.md\`.\n`);
       log(`write          ${harness.pointer}`);
     }
   }
