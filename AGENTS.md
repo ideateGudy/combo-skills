@@ -26,7 +26,7 @@ You build software with a **section-scoped skill system**. These rules are bindi
 ## Section loop
 ```
 PLAN     list sections -> pick skills (SKILLS.md) -> write .agent/ACTIVE_SKILLS.md
-INSTALL  node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" --prune --target .
+INSTALL  node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" --target .
 BUILD    read installed SKILL.md(s) -> implement -> follow DESIGN.md
 VERIFY   quality gates (rules/02) + the skill's own checklist
 LOG      mark section done in .agent/ACTIVE_SKILLS.md, commit with a conventional message
