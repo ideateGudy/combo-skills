@@ -21,9 +21,10 @@ Build secure, review-ready Chrome Extensions using Manifest V3.
 1. **Use Manifest V3 (`manifest_version: 3`)**: Configure `background.service_worker` (ESM `"type": "module"`), never persistent background pages.
 2. **Request least-privilege permissions**: Use `activeTab` and `scripting` instead of broad `<all_urls>` host permissions wherever possible; keep `host_permissions` minimal.
 3. **Persist state in `chrome.storage`**: Service workers are ephemeral and terminate when idle—never store state in module-level globals or `localStorage`. Use `chrome.storage.local` / `chrome.storage.sync` / `chrome.storage.session`.
-4. **Isolate content scripts & messaging**: Validate all messages in `chrome.runtime.onMessage` (check `sender.id === chrome.runtime.id` and parse payloads with `zod`). Return `true` when responding asynchronously.
-5. **Respect MV3 CSP**: No remote-hosted code, no `eval()`, no inline `<script>` in `popup.html`/`options.html`. Bundle all JS/CSS locally (e.g., Vite + `@crxjs/vite-plugin` or WXT).
-6. **Verify unpacked**: Load `dist/` in `chrome://extensions` (Developer mode), test service worker wake/sleep, popup, and content-script injection with zero console/extension errors.
+4. **Isolate content scripts with Shadow DOM & typed messaging**: Mount injected UI inside a Shadow DOM (`attachShadow({ mode: "open" })`) so host-page CSS cannot break your extension UI. Validate all `chrome.runtime.onMessage` payloads (`sender.id === chrome.runtime.id` + `zod`) and `return true` for async `sendResponse`.
+5. **Handle AI & external APIs safely**: Use Chrome's Built-in AI APIs (Prompt/Summarizer/Language Detector) for on-device tasks where supported, or route cloud LLM/API calls through the background service worker (or your own backend proxy)—never expose API keys in content scripts or popup bundles.
+6. **Respect MV3 CSP & modern web standards**: No remote-hosted code, no `eval()`, no inline `<script>`. Bundle all JS/CSS locally (Vite + `@crxjs/vite-plugin` or WXT), and optionally pair with `npx modern-web-guidance@latest install` for baseline web platform standards.
+7. **Verify unpacked**: Load `dist/` in `chrome://extensions` (Developer mode), test service worker wake/sleep, popup, Shadow DOM isolation, and content-script injection with zero console/extension errors.
 
 ## Code / commands
 ```json
@@ -44,6 +45,7 @@ Build secure, review-ready Chrome Extensions using Manifest V3.
 
 ## Checklist
 - [ ] `manifest_version: 3` with ESM service worker and minimal permissions
-- [ ] State persisted in `chrome.storage` (no in-memory globals or `localStorage` in SW)
-- [ ] `chrome.runtime.onMessage` validates `sender` and payload; async handlers `return true`
-- [ ] Zero remote code / `eval` / inline scripts; unpacked `dist/` tested in `chrome://extensions`
+- [ ] State persisted in type-safe `chrome.storage` (no in-memory globals or `localStorage` in SW)
+- [ ] Content-script UI isolated with Shadow DOM; `onMessage` validates `sender` and payload
+- [ ] AI/API keys kept out of content scripts & popup bundles; zero remote code / `eval`
+- [ ] Unpacked `dist/` tested in `chrome://extensions` with 0 errors
