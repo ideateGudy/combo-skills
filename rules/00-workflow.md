@@ -5,8 +5,7 @@
 3. **Per section**: plan -> install skills (auto-prunes old section skills) -> build + write tests -> verify -> log -> commit.
    - Write comprehensive tests alongside every feature section (unit tests for pure logic/validation, component/integration tests for UI states & API routes, and E2E tests for critical flows).
 4. **Learn from errors**: Whenever a non-obvious bug is resolved, record it via `node .agent/.skills-source/scripts/learn.mjs --error "..." --fix "..." --skill <name> --target .`.
-4. **Small commits**: conventional commits (`feat(hero): ...`, `fix(nav): ...`, `chore: ...`). One section per commit
-   or PR-sized chunk.
+5. **Sequential atomic commits**: Never commit everything at once (`git add -A` across unrelated changes). Split into small, sequential conventional commits (`feat(hero): ...`, `fix(nav): ...`, `test(auth): ...`)—one logical concern per commit.
 5. **Run it**: start the dev server/app and look at the result. Typecheck, lint, test suite, and build must pass.
 6. **Report**: after each section give 3 lines max: what was built, what skills were used, what remains.
 7. **Don't rewrite working sections** unless the user asks or a bug demands it.

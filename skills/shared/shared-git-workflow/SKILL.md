@@ -20,7 +20,7 @@ Ported from `affaan-m/ECC` (`git-workflow` & `conventional-commit-review`). Keep
 
 ## Steps
 1. **Branch cleanly from `main`**: Use short-lived branches (`feat/<scope>`, `fix/<scope>`, `chore/<scope>`)—one logical feature or fix per branch.
-2. **Commit atomically per section**: Stage only files belonging to the current section (`git add <files>`, never blind `git add -A` when untracked scratch/env files exist).
+2. **Never commit everything at once**: Do not lump multiple features, fixes, or unrelated files into one giant `git add -A` / `git add .` commit. Split changes into **sequential, atomic commits**—one logical concern or section per commit—staging only the exact files for that commit (`git add <file1> <file2>` or `git add -p`).
 3. **Follow Conventional Commits**: Format as `<type>(<scope>): <imperative summary>` (`feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `ci`), keeping the subject <= 72 chars and explaining *why* in the body if non-obvious.
 4. **Run pre-commit audit**: Run `node .agent/.skills-source/scripts/audit.mjs --staged --target .` before committing.
 5. **Resolve conflicts carefully**: Inspect both sides (`ours` vs `theirs`), preserve intent from both, and re-run tests/build after resolving.
