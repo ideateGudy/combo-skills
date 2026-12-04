@@ -57,6 +57,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-tailwindcss | ui, styling, design-system, layout | Tailwind CSS v4 (`@import "tailwindcss"`, `@theme` tokens, Vite/PostCSS setup) | React Native or Flutter |
 | web-unslop | ui, polish, hero, dashboard, landing | stripping AI slop (glows, purple gradients, emoji badges) and redline-polishing UI | backend APIs |
 | web-logo-design | logo, branding, navigation, header | designing clean inline SVG logos & favicons (`tone="auto"`) when project has no logo | client provided final SVG |
+| web-chrome-extension | setup, extension, background, content-script, popup | Chrome Extensions (Manifest V3, service workers, `chrome.storage`, messaging, CSP) | standard web apps |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |
