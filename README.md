@@ -56,7 +56,7 @@ Use https://github.com/ideateGudy/combo-skills and run /combo-skills analyse
 # Install
 git clone --depth 1 https://github.com/ideateGudy/combo-skills.git .agent/.skills-source
 node .agent/.skills-source/scripts/install.mjs --platform web --baseline --hooks --target .
-node .agent/.skills-source/scripts/install.mjs --platform web --skills web-nextjs,shared-typescript --section "app" --prune --target .
+node .agent/.skills-source/scripts/install.mjs --platform web --skills web-nextjs,shared-typescript --section "app" --target .
 
 # Uninstall (removes .agent/ and pre-commit hook; preserves DESIGN.md)
 node .agent/.skills-source/scripts/install.mjs --uninstall --target .
@@ -112,8 +112,8 @@ node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
 # Install baseline rules, pointer file, and optional hooks (--hooks)
 node scripts/install.mjs --platform web --baseline [--agent claude] [--hooks] [--force] [--target ../my-app]
 
-# Install skills for a section (--prune auto-removes previous section skills)
-node scripts/install.mjs --platform web --skills web-react,shared-testing --section ui --prune --target ../my-app
+# Install skills for a section (auto-prunes previous section skills by default; pass --keep to retain them)
+node scripts/install.mjs --platform web --skills web-react,shared-testing --section ui [--keep] --target ../my-app
 
 # Remove specific skills or uninstall completely
 node scripts/install.mjs --remove web-seo-metadata --target ../my-app
