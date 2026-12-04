@@ -46,6 +46,10 @@ Each task must name: **Target files**, **1–2 skills**, **Acceptance check**, a
 - Write idiomatic code in the user's chosen language/framework—never copy minified/obfuscated source.
 - Execute one task at a time: `build + write tests -> verify -> log -> commit`.
 
+## Design References & Scope
+- Use REA (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`) only on public previews, demos, or user-authorized captures—never to bypass paywalls or copy proprietary code/brand identity.
+- Reference directories: `godly.website`, `devault.design`, `inspora.design`, `on.design`, `supply.madebyoversight.com`, `cta.gallery`, `footer.design`, `scrolltide.co`, `60fps.design`.
+
 ## Checklist
 - [ ] Only public, shipped, or user-owned artifacts inspected (no auth/paywall bypass)
 - [ ] Right REA tool selected for the target type

@@ -43,6 +43,9 @@ When studying how a public preview or shipped client UI/motion works:
 2. **Tokenize copied components**: any snippet from `uiverse.io` or `ui.watermelon.sh` must have hard-coded colors/radii/fonts replaced with `DESIGN.md` CSS variables.
 3. **Motion discipline**: `transform` and `opacity` only, 150–300ms UI / 400–800ms reveals, `prefers-reduced-motion` static fallback.
 
+## Design References
+- `supply.madebyoversight.com` (`/components`, `/sections`), `60fps.design`, `scrolltide.co`, `godly.website`, `devault.design`, `inspora.design`, `on.design`, `backgrounds.supply`, `grainient.supply`, `3dicons.co` (inspiration only—adapt to `DESIGN.md` tokens, never copy brand identity).
+
 ## Checklist
 - [ ] Component library matches the `DESIGN.md` Design Brief (no kitchen-sink mixing)
 - [ ] All copied snippets converted to `DESIGN.md` tokens (zero raw hex colors)

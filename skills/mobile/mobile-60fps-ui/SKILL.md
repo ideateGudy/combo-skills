@@ -40,6 +40,7 @@ If the user has a 60fps MCP license key, connect the hosted streamable HTTP serv
 5. **Respect accessibility**: honor `MediaQuery.disableAnimations` (Flutter) / `AccessibilityInfo.isReduceMotionEnabled` (RN) with instant/fade fallbacks, and keep touch targets >= 44pt / 48dp.
 
 ## Pitfalls
+- **Reference libraries**: `60fps.design` (interaction/motion feel), `getshipframe.com` (App Store / Play Store launch screenshots), `3dicons.co` (3D feature/empty-state icons).
 - Bouncing springs on every button and list item (feels noisy, slows perceived speed).
 - Animating layout properties (`width`, `height`, `top`, `padding`) instead of `transform`/`opacity`.
 - Triggering haptics on scroll or hover instead of meaningful confirmations/errors.
