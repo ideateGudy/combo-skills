@@ -24,7 +24,7 @@ Distilled from [wshobson/agents](https://github.com/wshobson/agents) (Domain Ski
 2. **Run the `/grill-me` Discovery Interview (fresh projects — never skip ahead)**:
    In **Antigravity**, use the `ask_question` tool **one question at a time** with `(Recommended)` on the first option (in other harnesses, ask in rounds of 4–5 questions). Never re-ask what the user already told you. Cover:
    - **Product & Identity**: Project/company name, tagline, one-line description & target audience/region, core goal/conversion action, and compliance/locale rules.
-   - **Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`) & stack, pages/routes/sections (nav, hero, dashboard widgets, tables, catalogue, forms), and data/auth/backend needs.
+   - **Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`) & stack (for Chrome Extensions, recommend **WXT + TypeScript + Tailwind** as `(Recommended)`), pages/routes/sections (nav, hero, dashboard widgets, tables, catalogue, forms), and data/auth/backend needs.
    - **Brand & Look** *(UI projects)*: Mood in 3–5 words, inspiration/reference (analysis only, never copy), **2–3 tailored brand color palettes** for light/dark mode, typography pairing, and logo concept.
    - **Summary & Confirm Gate**: Present a **one-screen summary** of every decision and the proposed section list, and ask: *"Confirm, or tell me what to change."* Only after confirmation, fill `DESIGN.md` and `.agent/ACTIVE_SKILLS.md`.
 3. **Inspect before planning (existing repos)**: read `package.json` / `pubspec.yaml`, entrypoints, and module boundaries; build a quick dependency/knowledge map before proposing edits.
