@@ -24,6 +24,9 @@ requires: []
 - Navigation is quiet: logo, 3-5 links, one CTA; collapses <= 768px.
 - Entrance animation <= 800ms total; content visible without JS animation completing.
 
+## Design References
+- `cta.gallery` (CTA patterns), `footer.design` (footer layouts), `supply.madebyoversight.com/sections`, `scrolltide.co`, `3dicons.co` (hero/feature media).
+
 ## Checklist
 - [ ] One focal point, one primary CTA
 - [ ] LCP asset optimized and prioritized; CLS = 0
