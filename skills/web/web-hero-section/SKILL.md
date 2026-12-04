@@ -9,19 +9,20 @@ requires: []
 
 # Hero Section
 
-## Structure (pick one composition, do not mix)
-1. **Statement**: oversized headline, short subline, one CTA, minimal media. Best for confident brands.
-2. **Split**: copy left, media right (stack on mobile, copy first). Best for products.
-3. **Full-bleed media**: media fills `100svh`, text overlaid with a scrim. Best for visual/architecture brands.
-4. **Scroll story**: pinned scrubbed media with text steps (use `web-scroll-scrubbed-video`).
+## Structure (match format first; do not mix)
+0. **Skip hero when immediacy is the point**: Dashboards, analytics consoles, docs, search indexes, and tools open **directly into the live workspace**—never push controls or data below a `100vh` marketing banner.
+1. **Centered monumental**: oversized `<h1>` (`clamp(3.5rem, 7.5vw, 8rem)`) + 1–2 short lines + one primary CTA above a wide (`80%–100%`) interactive stage or preview.
+2. **Full-bleed media**: edge-to-edge `100svh` visual bleeding to `y = 0` behind a borderless header, text overlaid with a scrim.
+3. **Scroll story**: pinned scrubbed media with text steps (use `web-scroll-scrubbed-video`).
+*(Avoid the cliché `50/50` split hero with `left H1 + long paragraph + CTA + 3 bottom stat columns | right media box` unless explicitly requested.)*
 
 ## Rules
-- Headline: states the benefit or a point of view, <= 12 words; sized with `clamp()` from tokens.
+- Headline: states the benefit or a point of view, <= 12 words; supporting copy <= 25 words; no 3–4 item KPI/stat footer strip at the bottom of the hero.
 - Exactly one primary CTA plus at most one secondary (text link style).
 - First viewport shows the product/outcome, not a logo wall. Trust signals go directly below.
 - The LCP element (hero image or poster) is preloaded/`priority`; no layout shift; set dimensions.
 - Overlay text on media needs a scrim to reach 4.5:1 contrast.
-- Navigation is quiet: logo, 3-5 links, one CTA; collapses <= 768px.
+- Navigation is quiet: brand wordmark outweighs menu links, 3–5 links, one CTA; collapses <= 768px; borderless over hero `y = 0` with clean surface separation on scroll.
 - Entrance animation <= 800ms total; content visible without JS animation completing.
 
 ## Design References

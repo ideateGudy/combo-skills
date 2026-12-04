@@ -9,7 +9,7 @@ requires: [shared-design-tokens]
 
 # Unslop (Anti-AI-Slop UI Craft)
 
-Distilled from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0). Keep the chrome quiet and put richness into one deliberate focal moment.
+Distilled from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0) and [`google-gemini/demolab`](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md) (`gemini-frontend-design`, Apache-2.0). Keep the chrome quiet and put richness into one deliberate focal moment.
 
 ## When to use
 - Polishing or redesigning dashboards, admin panels, apps, or landing pages so they don't look AI-generated
@@ -24,7 +24,8 @@ Distilled from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir 
    - Emoji labels, `"New ✨"` pills, pulsing status dots, shouty/generic marketing copy
    - Uneven padding, random font sizes, or competing accents everywhere
 2. **Enforce the 5 craft rules**:
-   - **Quiet chrome**: Nav, buttons, borders, and surfaces use tinted neutrals from `DESIGN.md` plus one restrained accent. Nothing glows.
+   - **Quiet chrome & intentional color**: Nav, buttons, borders, and surfaces use tinted neutrals from `DESIGN.md` plus one restrained accent. Nothing glows. Break the reflex toward generic beige/rust or dark slate + neon purple—derive palette from the subject's real materials.
+   - **Strict 3-size body typography**: Max 2 font families (`tabular-nums` on the body font for numbers instead of a 3rd monospace font). Lock body copy to at most 3 sizes (differentiate via weight/color, not random `20px–24px` steps), use sentence case for UI labels (no tracked-out `ALL CAPS` micro-labels), keep prose `<= 65ch`, and never place `< 13px` text above the fold.
    - **One bright element**: Give each viewport one polished focal element (a crisp chart, product preview, or hero visual) that carries the color and craft.
    - **Text on calm space**: Place headlines on calm areas with 1 primary + 1 secondary action—never stacked badges underneath.
    - **Real product material**: Use plausible, domain-accurate data in previews and tables (mark client-specific items `TODO(client)`).
@@ -41,7 +42,7 @@ Distilled from [`heydamir/unslop`](https://github.com/heydamir/unslop) by Damir 
 - Fixing only colors while leaving shouty AI copy and inconsistent spacing untouched.
 
 ## Checklist
-- [ ] Zero AI-slop tells (no unrequested glows, gradient text, emoji labels, or pulsing dots)
+- [ ] Zero AI-slop tells (no unrequested glows, gradient text, emoji labels, pulsing dots, or beige/dark-neon defaults)
 - [ ] Chrome is quiet (tinted neutrals + single restrained accent from `DESIGN.md`)
-- [ ] Consistent spacing scale, typographic hierarchy, and plausible domain data
+- [ ] Body typography uses <= 3 sizes, <= 2 font families, sentence-case labels, and >= 13px above the fold
 - [ ] Verified in browser at mobile (`375px`), tablet (`768px`), and desktop (`1440px`)
