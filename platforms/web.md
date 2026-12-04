@@ -18,3 +18,6 @@ reference/              raw source media (not shipped)
 **Forbidden**: `mobile-*`, `desktop-*`, React Native packages, Node-only APIs in client code.
 **Breakpoints**: 360 / 768 / 1024 / 1440. Mobile-first.
 **Targets**: Lighthouse Perf >= 90, A11y >= 95, SEO >= 95.
+**Custom scrollbars & branded controls**:
+- Style vertical/horizontal scrollbars (`5px`–`6px`) with `DESIGN.md` tokens (`::-webkit-scrollbar` track/thumb, plus `@supports (-moz-appearance: none)` for Firefox `scrollbar-width: thin` so Chromium keeps the thin width).
+- Never ship raw browser-default `<select>` dropdowns, checkboxes, radios, file inputs, date pickers, range sliders, or native `alert()`/`confirm()`/`title=""` tooltips—restyle or replace them with accessible, keyboard-navigable components matching `DESIGN.md` tokens.
