@@ -3,8 +3,8 @@
 **All platforms**
 - [ ] Typecheck, lint, test suite, and production build pass with zero errors
 - [ ] Comprehensive tests written for the section (unit + component/integration for logic, edge cases, loading/empty/error states; E2E for critical flows)
-- [ ] No console errors or warnings at runtime
-- [ ] No hard-coded colors/sizes/spacing (tokens only)
+- [ ] `audit.mjs --target .` passes with 0 secrets/injection errors and 0 leftover debug logs
+- [ ] No hard-coded colors/sizes/spacing (tokens only); no AI-slop UI or over-engineered abstractions
 - [ ] All states handled: loading, empty, error, success
 - [ ] Section checklist in `DESIGN.md` section 5 is satisfied
 - [ ] The skill's own checklist is satisfied
@@ -25,3 +25,8 @@
 - [ ] Verified at minimum and large window sizes; window state restores
 - [ ] Keyboard shortcuts and menu actions work; focus order logical
 - [ ] Renderer has no direct Node access; IPC inputs validated
+
+**Backend**
+- [ ] All external inputs (body, query, params, webhooks) validated with strict schemas
+- [ ] Parameterized queries everywhere; DB migrations tested and N-1 compatible
+- [ ] Explicit timeouts on all external calls; `/healthz` & `/readyz` + `SIGTERM` graceful shutdown
