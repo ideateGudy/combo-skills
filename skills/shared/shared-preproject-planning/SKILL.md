@@ -21,11 +21,11 @@ Distilled from [wshobson/agents](https://github.com/wshobson/agents) (Domain Ski
 ## Steps
 1. **Always pull latest skills first**:
    `git -C .agent/.skills-source pull` before running `install.mjs` so every section uses the latest verified skill version.
-2. **Run the 3-Round Discovery Interview (fresh projects — never skip ahead)**:
-   Ask in rounds of at most **4–5 questions**, waiting for answers after each round. Offer 2–4 concrete suggestions where helpful (palettes, fonts, layouts). If the user says *"you decide"*, pick a strong default and state it. Never re-ask what they already told you.
-   - **Round 1 — Product & Identity**: Project/company name, tagline (or "suggest one"), one-line description & target audience/region, core goal/conversion action, and any compliance/locale rules.
-   - **Round 2 — Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`) & stack (propose default), pages/routes/sections (e.g., nav, hero, dashboard widgets, tables, catalogue, forms), and data/auth/backend needs.
-   - **Round 3 — Brand & Look** *(UI projects)*: Mood in 3–5 words, any inspiration/reference app or site (analysis only, never copy), brand colors for light/dark mode (**propose 2–3 tailored palettes based on Round 1**), typography pairing, and logo concept.
+2. **Run the `/grill-me` Discovery Interview (fresh projects — never skip ahead)**:
+   In **Antigravity**, use the `ask_question` tool **one question at a time** with `(Recommended)` on the first option (in other harnesses, ask in rounds of 4–5 questions). Never re-ask what the user already told you. Cover:
+   - **Product & Identity**: Project/company name, tagline, one-line description & target audience/region, core goal/conversion action, and compliance/locale rules.
+   - **Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`) & stack, pages/routes/sections (nav, hero, dashboard widgets, tables, catalogue, forms), and data/auth/backend needs.
+   - **Brand & Look** *(UI projects)*: Mood in 3–5 words, inspiration/reference (analysis only, never copy), **2–3 tailored brand color palettes** for light/dark mode, typography pairing, and logo concept.
    - **Summary & Confirm Gate**: Present a **one-screen summary** of every decision and the proposed section list, and ask: *"Confirm, or tell me what to change."* Only after confirmation, fill `DESIGN.md` and `.agent/ACTIVE_SKILLS.md`.
 3. **Inspect before planning (existing repos)**: read `package.json` / `pubspec.yaml`, entrypoints, and module boundaries; build a quick dependency/knowledge map before proposing edits.
 4. **Pick one specialist lens per section**:
