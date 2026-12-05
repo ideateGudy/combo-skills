@@ -58,6 +58,9 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-unslop | ui, polish, hero, dashboard, landing | stripping AI slop (glows, purple gradients, emoji badges) and redline-polishing UI | backend APIs |
 | web-logo-design | logo, branding, navigation, header | designing clean inline SVG logos & favicons (`tone="auto"`) when project has no logo | client provided final SVG |
 | web-chrome-extension | setup, extension, background, content-script, popup | Chrome Extensions (Manifest V3, service workers, `chrome.storage`, messaging, CSP) | standard web apps |
+| web-tonejs-audio | audio, synth, sequencer, studio, player | interactive browser music apps, synthesizers, sequencers, and Transport scheduling with Tone.js | simple one-shot UI clicks |
+| web-sound-design | audio, sound-design, synth, sfx, presets | translating plain-English sound descriptions into procedural Web Audio API / Tone.js patches | static MP3/WAV playback |
+| web-interface-sound | ui, audio, feedback, micro-interactions, settings | subtle procedural UI feedback sounds (clicks, toggles, success/error) with mute respect | music apps or synths |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |

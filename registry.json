@@ -1357,6 +1357,71 @@
         "shared-design-tokens"
       ],
       "path": "skills/web/web-unslop"
+    },
+    {
+      "name": "web-tonejs-audio",
+      "platform": "web",
+      "description": "Build interactive browser-based music apps, synthesizers, sequencers, and audio graphs using Tone.js. Covers AudioContext unlock on user gesture, Transport scheduling, polyphony, effects routing, and clean node disposal. Not for simple one-shot UI click sounds.",
+      "sections": [
+        "audio",
+        "synth",
+        "sequencer",
+        "studio",
+        "player"
+      ],
+      "tags": [
+        "tonejs",
+        "web-audio",
+        "synth",
+        "sequencer",
+        "music",
+        "midi"
+      ],
+      "requires": [],
+      "path": "skills/web/web-tonejs-audio"
+    },
+    {
+      "name": "web-sound-design",
+      "platform": "web",
+      "description": "Translate plain-English sound descriptions into procedural Web Audio API or Tone.js synthesis patches (oscillators, ADSR envelopes, filters, noise, and LFO modulation). Use when designing custom synth voices, game SFX, or audio presets in the browser. Not for static MP3/WAV file playback.",
+      "sections": [
+        "audio",
+        "sound-design",
+        "synth",
+        "sfx",
+        "presets"
+      ],
+      "tags": [
+        "web-audio",
+        "sound-design",
+        "synthesis",
+        "adsr",
+        "filter",
+        "sfx"
+      ],
+      "requires": [],
+      "path": "skills/web/web-sound-design"
+    },
+    {
+      "name": "web-interface-sound",
+      "platform": "web",
+      "description": "Design and implement subtle, procedural UI feedback sounds (clicks, toggles, success/error chimes) using the Web Audio API. Covers singleton AudioContext, user-mute/reduced-motion respect, ultra-short envelopes, and zero-asset bundling. Not for music apps or multi-track synthesis.",
+      "sections": [
+        "ui",
+        "audio",
+        "feedback",
+        "micro-interactions",
+        "settings"
+      ],
+      "tags": [
+        "web-audio",
+        "ui-sound",
+        "micro-interactions",
+        "feedback",
+        "a11y"
+      ],
+      "requires": [],
+      "path": "skills/web/web-interface-sound"
     }
   ]
 }
