@@ -6,7 +6,7 @@ sections: [workflow, audit, design, build]
 tags: [router, commands, slash-command, workflow]
 requires: []
 user-invocable: true
-argument-hint: "[analyse | audit | design | reverse | build | verify | review | handoff | learn | doctor | list | install] [full project | <section> | <url>]"
+argument-hint: "[analyse | audit | design | reverse | build | plan | release | verify | review | handoff | learn | doctor | list | install] [full project | <section> | <url>]"
 ---
 
 # `/combo-skills` Command Hub
@@ -21,8 +21,9 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
 | `audit [full project \| <section>]` | Install & run `shared-project-audit` in Mode 2 (architecture, security, perf, a11y, `DESIGN.md` compliance) and log a section fix plan in `.agent/ACTIVE_SKILLS.md`. | Whole repo or named section |
 | `design [full project \| <section>]` | Install & run `shared-redesign-and-refactor` + `shared-design-tokens`. Lock `DESIGN.md` Brief and upgrade UI/UX, tokens, and architecture section-by-section. | `full project` runs the section loop across every section sequentially |
 | `reverse <url-or-app> [stack]` | Install & run `shared-reverse-and-rebuild`. Use the right REA tool (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`) to inspect public/shipped behavior, break it into executable section tasks, and rebuild in the user's preferred stack. | Any pasted link or reference software |
-| `build <description>` | Use `shared-superpowers-brainstorming` (short path for clear requests) and `shared-superpowers-writing-plans` for multi-step work; then decompose into `.agent/ACTIVE_SKILLS.md`, install relevant skills per section (web UI design uses 3–5 designer/animator/library roles and `--ui-design`), build, verify, and commit. | New feature or project |
-| `release [<section>]` | Install `shared-release-readiness`, configure `.agent/RELEASE_CHECKS.json` from real scripts and CI, then run declared release gates and report evidence. | Production release preparation |
+| `build <description>` | Use `shared-superpowers-brainstorming` (short path for clear requests) and `shared-superpowers-writing-plans` for multi-step work; record each section with `plan.mjs` in `.agent/ACTIVE_SKILLS.md` before installing skills (web UI design uses 3–5 designer/animator/library roles and `--ui-design`), build, verify, and commit. | New feature or project |
+| `plan <section> --skills <a,b> --reason <why>` | Record a section allocation in `.agent/ACTIVE_SKILLS.md`; skill installation must match this plan. | Before installing a section's skills |
+| `release [<section>]` | Install `shared-release-readiness`, configure `.agent/RELEASE_CHECKS.json` from real scripts and CI, preview with `release.mjs --dry-run`, then run declared gates and report evidence. | Production release preparation |
 | `verify [<section>]` | Install & run `shared-verification-loop` (build, typecheck, lint, tests, `audit.mjs`, diff review). | Current section or repo |
 | `review [<section>]` | Install & run `shared-subagent-review` (fresh-context code, security, architect, DB, silent-failure, and PR-test lenses). | Changed files / section |
 | `handoff` | Install & run `shared-session-handoff` to save/resume `.agent/HANDOFF.md` across sessions or harnesses. | Session continuity |

@@ -63,6 +63,38 @@ export function detectPackageManager(targetDir = process.cwd()) {
   return "npm";
 }
 
+export function resolveSkills(names, platform, allowCross = []) {
+  const all = loadSkills();
+  const byName = new Map(all.map((skill) => [skill.name, skill]));
+  const seen = new Set();
+  const order = [];
+  const visit = (name, from) => {
+    if (seen.has(name)) return;
+    const skill = byName.get(name);
+    if (!skill) throw new Error(`unknown skill "${name}"${from ? ` (required by ${from})` : ""}. Run with --list.`);
+    const allowed = skill.dirPlatform === "shared" || skill.dirPlatform === platform || allowCross.includes(skill.dirPlatform);
+    if (!allowed) throw new Error(`platform firewall: "${name}" is a ${skill.dirPlatform} skill but the project is ${platform}. ` +
+      `If this is intentional, rerun with --allow-cross ${skill.dirPlatform}.`);
+    seen.add(name);
+    for (const required of skill.requires) visit(required, name);
+    order.push(skill);
+  };
+  for (const name of names) visit(name);
+  return order;
+}
+
+export function validateSkillSet(skills, platform, uiDesign = false) {
+  if (skills.length > 5) throw new Error(`section skill limit exceeded: ${skills.length} skills including dependencies; maximum is 5.`);
+  const hasUiRole = platform === "web" && skills.some((skill) => skill.roles.length > 0);
+  if (!uiDesign && !hasUiRole) return;
+  if (platform !== "web") throw new Error("--ui-design currently applies to web sections only.");
+  const roles = skills.flatMap((skill) => skill.roles);
+  const counts = Object.fromEntries(["designer", "animator", "ui-library"].map((role) => [role, roles.filter((value) => value === role).length]));
+  if (counts.designer !== 1 || counts.animator !== 1 || counts["ui-library"] < 1) {
+    throw new Error(`web UI design requires exactly one designer and animator, plus at least one UI library skill (got ${counts.designer} designer, ${counts.animator} animator, ${counts["ui-library"]} library).`);
+  }
+}
+
 export function loadSkills() {
   const base = path.join(ROOT, "skills");
   const out = [];

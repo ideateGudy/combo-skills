@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { ROOT, AGENT_DIR, HARNESSES, PLATFORMS, loadSkills, resolveHarness } from "./lib.mjs";
+import { ROOT, AGENT_DIR, HARNESSES, PLATFORMS, loadSkills, resolveHarness, resolveSkills, validateSkillSet } from "./lib.mjs";
+import { inspectCatalog } from "./catalog.mjs";
+import { writeSkillLock } from "./skill-lock.mjs";
+import { planMatches, setSectionPlanStatus, ensureSectionPlanTable } from "./section-plan.mjs";
 
 const AGENT_NAMES = Object.keys(HARNESSES).join("|");
 const USAGE = `skillstack installer
@@ -10,6 +12,7 @@ const USAGE = `skillstack installer
   node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
   node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks] [--force]
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--keep]
+  node scripts/plan.mjs --platform <p> --section "<name>" --skills a,b --reason "<why>" [--target <dir>]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
   node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
   Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --ui-design (explicitly enforce web designer/animator/library roles; also automatic when role skills are selected)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files; pair with --dry-run to preview)`;
@@ -47,7 +50,6 @@ if (!harness) die(`--agent must be one of: ${Object.keys(HARNESSES).join(", ")} 
 const activeAgentDir = harness.dir || AGENT_DIR;
 
 const all = loadSkills();
-const byName = new Map(all.map((s) => [s.name, s]));
 const target = o.target || process.cwd();
 const agentDir = path.join(target, activeAgentDir);
 const log = (m) => console.log((o.dry ? "[dry-run] " : "") + m);
@@ -78,11 +80,23 @@ const activeFile = path.join(agentDir, "ACTIVE_SKILLS.md");
 // ---------- uninstall ----------
 if (o.uninstall) {
   if (fs.existsSync(agentDir)) {
-    if (!o.dry) fs.rmSync(agentDir, { recursive: true, force: true });
+    const managedPaths = ["rules", "skills", "hooks", ".skills-source", "ACTIVE_SKILLS.md", "LESSONS.md", "HANDOFF.md", "RELEASE_CHECKS.json", "RELEASE_REPORT.json", "SKILL_LOCK.json"];
+    for (const relativePath of managedPaths) {
+      const fullPath = path.join(agentDir, relativePath);
+      if (fs.existsSync(fullPath) && !o.dry) fs.rmSync(fullPath, { recursive: true, force: true });
+    }
+    if (harness.pointer !== "AGENTS.md" && harness.pointer !== "GEMINI.md") {
+      const pointerPath = path.join(target, harness.pointer);
+      if (fs.existsSync(pointerPath) && fs.readFileSync(pointerPath, "utf8").includes("On **every chat message**") && !o.dry) {
+        fs.rmSync(pointerPath, { force: true });
+      }
+    }
+    if (!o.dry && fs.existsSync(agentDir) && fs.readdirSync(agentDir).length === 0) fs.rmdirSync(agentDir);
     log(`removed        ${activeAgentDir}/`);
   }
   const hookFile = path.join(target, ".git", "hooks", "pre-commit");
-  if (fs.existsSync(hookFile) && fs.readFileSync(hookFile, "utf8").includes("audit.mjs")) {
+  const managedHook = `${activeAgentDir}/.skills-source/scripts/audit.mjs`;
+  if (fs.existsSync(hookFile) && fs.readFileSync(hookFile, "utf8").includes(managedHook)) {
     if (!o.dry) fs.rmSync(hookFile, { force: true });
     log(`removed        .git/hooks/pre-commit`);
   }
@@ -101,6 +115,8 @@ if (o.remove.length) {
     const keep = fs.readFileSync(activeFile, "utf8").split("\n")
       .filter((l) => !o.remove.some((n) => l.startsWith(`| ${n} |`)));
     fs.writeFileSync(activeFile, keep.join("\n"));
+    const revision = fs.readFileSync(activeFile, "utf8").match(/^Catalog revision: (.+)$/m)?.[1] || "unknown";
+    writeSkillLock(agentDir, revision);
   }
   process.exit(0);
 }
@@ -110,22 +126,11 @@ if ((o.baseline || o.skills.length) && (!o.platform || !PLATFORMS.includes(o.pla
 
 let catalogRecord = "unknown";
 if ((o.baseline || o.skills.length) && fs.existsSync(path.join(ROOT, ".git"))) {
-  let beforeRevision = "unknown";
-  try {
-    beforeRevision = execFileSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
-    if (!o.noUpdate && !o.dry) {
-      const pullOut = execFileSync("git", ["-C", ROOT, "pull", "--ff-only"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
-      if (pullOut && !/Already up to date/i.test(pullOut)) log(`update         ${pullOut.split(/\r?\n/)[0]}`);
-    }
-  } catch (error) {
-    console.warn(`warning: catalog update failed; continuing with local revision ${beforeRevision}: ${error.message.split(/\r?\n/)[0]}`);
-  }
-  try {
-    const revision = execFileSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
-    const dirty = execFileSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
-    catalogRecord = `${revision}; local changes: ${dirty ? "yes" : "no"}; update: ${o.noUpdate || o.dry ? "skipped" : "attempted"}`;
-    console.log(`Catalog revision: ${catalogRecord}`);
-  } catch { console.log(`Catalog revision: ${beforeRevision}`); }
+  const catalog = inspectCatalog({ root: ROOT, noUpdate: o.noUpdate, dryRun: o.dry });
+  catalogRecord = catalog.record;
+  if (catalog.warning) console.warn(`warning: ${catalog.warning}`);
+  if (catalog.updateMessage && !/Already up to date/i.test(catalog.updateMessage)) log(`update         ${catalog.updateMessage.split(/\r?\n/)[0]}`);
+  console.log(`Catalog revision: ${catalogRecord}`);
 }
 
 function recordCatalogRevision(text) {
@@ -178,43 +183,40 @@ if (o.baseline) {
     }
     fs.writeFileSync(activeFile, recordCatalogRevision(active));
   }
+  if (!o.dry && fs.existsSync(activeFile)) {
+    const active = ensureSectionPlanTable(fs.readFileSync(activeFile, "utf8"));
+    fs.writeFileSync(activeFile, active);
+    writeSkillLock(agentDir, catalogRecord);
+  }
 }
 
 // ---------- skills ----------
 function resolve(names) {
-  const seen = new Set();
-  const order = [];
-  const visit = (n, from) => {
-    if (seen.has(n)) return;
-    const s = byName.get(n);
-    if (!s) die(`unknown skill "${n}"${from ? ` (required by ${from})` : ""}. Run with --list.`);
-    const ok = s.dirPlatform === "shared" || s.dirPlatform === o.platform || o.allowCross.includes(s.dirPlatform);
-    if (!ok) die(`platform firewall: "${n}" is a ${s.dirPlatform} skill but the project is ${o.platform}. ` +
-      `If this is intentional, rerun with --allow-cross ${s.dirPlatform}.`);
-    seen.add(n);
-    s.requires.forEach((r) => visit(r, n));
-    order.push(s);
-  };
-  names.forEach((n) => visit(n));
-  return order;
+  try { return resolveSkills(names, o.platform, o.allowCross); }
+  catch (error) { die(error.message); }
 }
 
 if (o.skills.length) {
+  if (!o.section) die("--section is required when installing skills. Record the section plan first with scripts/plan.mjs.");
   const list = resolve(o.skills);
-  if (list.length > 5) die(`section skill limit exceeded: ${list.length} skills including dependencies; maximum is 5.`);
-  const usesWebUiRole = o.platform === "web" && list.some((skill) => skill.roles.length > 0);
-  if (o.uiDesign || usesWebUiRole) {
-    if (o.platform !== "web") die("--ui-design currently applies to web sections only.");
-    const roles = list.flatMap((skill) => skill.roles);
-    const counts = Object.fromEntries(["designer", "animator", "ui-library"].map((role) => [role, roles.filter((value) => value === role).length]));
-    if (counts.designer !== 1 || counts.animator !== 1 || counts["ui-library"] < 1) {
-      die(`web UI design requires exactly one designer and animator, plus at least one UI library skill (got ${counts.designer} designer, ${counts.animator} animator, ${counts["ui-library"]} library).`);
-    }
+  try { validateSkillSet(list, o.platform, o.uiDesign); }
+  catch (error) { die(error.message); }
+  if (!fs.existsSync(activeFile)) die(`missing ${path.relative(target, activeFile)}; install the baseline, record a plan, then install skills`);
+  const activePlanText = fs.readFileSync(activeFile, "utf8");
+  if (!/^<!-- COMBO_SECTION_PLANS_START -->$/m.test(activePlanText)) {
+    die("section plan block is missing from ACTIVE_SKILLS.md; run scripts/plan.mjs before installing");
+  }
+  if (!planMatches(activePlanText, { section: o.section, platform: o.platform, skills: o.skills })) {
+    die(`no matching recorded plan for section "${o.section}" and skills [${o.skills.join(", ")}]; run scripts/plan.mjs before installing`);
   }
   const keepNames = new Set(["combo-skills", "shared-superpowers-brainstorming", "shared-superpowers-writing-plans", ...list.map((s) => s.name)]);
   const section = o.section || "-";
   const activeText = fs.existsSync(activeFile) ? fs.readFileSync(activeFile, "utf8") : "";
-  const activeRows = activeText.split(/\r?\n/).map((line) => {
+  const installedIndex = activeText.search(/^## Installed\s*$/m);
+  const afterInstalled = installedIndex < 0 ? "" : activeText.slice(installedIndex).replace(/^## Installed\s*\r?\n/, "");
+  const nextHeading = afterInstalled.search(/^##\s/m);
+  const installedSection = nextHeading < 0 ? afterInstalled : afterInstalled.slice(0, nextHeading);
+  const activeRows = installedSection.split(/\r?\n/).map((line) => {
     const match = line.match(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/);
     return match ? { line, name: match[1].trim(), section: match[2].trim() } : null;
   }).filter(Boolean);
@@ -259,7 +261,13 @@ if (o.skills.length) {
       return !match || !(names.has(match[1].trim()) && match[2].trim() === section);
     });
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
-    fs.writeFileSync(activeFile, recordCatalogRevision(lines.concat(rows).join("\n") + "\n"));
+    const sectionPlansIndex = lines.findIndex((line) => line === "## Section plans");
+    const installedLines = [...lines];
+    installedLines.splice(sectionPlansIndex < 0 ? installedLines.length : sectionPlansIndex, 0, ...rows);
+    let nextActive = recordCatalogRevision(installedLines.join("\n") + "\n");
+    nextActive = setSectionPlanStatus(nextActive, section, "installed");
+    fs.writeFileSync(activeFile, nextActive);
+    writeSkillLock(agentDir, catalogRecord);
   }
   console.log(`\nInstalled ${list.length} skill(s). Read ONLY: ${list.map((s) => `${activeAgentDir}/skills/${s.name}/SKILL.md`).join(", ")}`);
 }

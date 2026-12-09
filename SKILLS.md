@@ -38,8 +38,8 @@ renderer. Mobile gesture libs in web projects.
    and `web-ui-library-research` (library).
 6. **Tie-breakers** (in order): the more specific skill wins over the general one; the skill whose *Don't use when*
    is not triggered; the skill with fewer dependencies; ask the user only if two choices change the product.
-7. **Record** the plan in `.agent/ACTIVE_SKILLS.md` (section -> role -> skill -> one-line reason).
-8. **Install just-in-time**, per section:
+7. **Record and validate the plan** before installing, using `node .agent/.skills-source/scripts/plan.mjs --platform <p> --section "<name>" --skills <a,b> --reason "<why>" --target .`. This writes the section's skill allocation to `.agent/ACTIVE_SKILLS.md`; the installer rejects missing or mismatched plans.
+8. **Install just-in-time**, per planned section:
    `node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" [--ui-design] --target .`
    For a web UI design section, append `--ui-design` so the installer enforces the required role mix.
 9. **Read only** the installed `SKILL.md` for the current section. Do not read other skills.
