@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createSkillLock } from "./skill-lock.mjs";
+import { realPath, toPosixRelative } from "./path-utils.mjs";
 
 const execGit = (directory, args, encoding = "utf8") => execFileSync("git", ["-C", directory, ...args], {
   encoding,
@@ -30,9 +31,9 @@ export function readGitRevision(target) {
 
 export function findChangedSourceOutsideScopes({ target, agentDir, plannedRevision, paths }) {
   if (!plannedRevision) return null;
-  const repoRoot = fs.realpathSync.native(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
-  const targetPath = path.relative(repoRoot, fs.realpathSync.native(target)).replaceAll(path.sep, "/");
-  const agentPath = path.relative(repoRoot, fs.realpathSync.native(agentDir)).replaceAll(path.sep, "/");
+  const repoRoot = realPath(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
+  const targetPath = toPosixRelative(repoRoot, target);
+  const agentPath = toPosixRelative(repoRoot, agentDir);
   const excluded = (file) => agentPath && (file === agentPath || file.startsWith(`${agentPath}/`));
   const repoScopes = normalizeEvidencePaths(paths, target).map((scope) => scope === "." ? "" : scope);
   const inScope = (file) => repoScopes.some((scope) => !scope || file === scope || file.startsWith(`${scope}/`));
@@ -67,11 +68,11 @@ export function collectSectionEvidence({ target, agentDir, summary, checks = [],
   let revision = null;
   let sourceSha256 = null;
   try {
-    const repoRoot = fs.realpathSync.native(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
+    const repoRoot = realPath(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
     revision = execGit(repoRoot, ["rev-parse", "HEAD"]).trim();
-    const agentPath = path.relative(repoRoot, fs.realpathSync.native(agentDir)).replaceAll(path.sep, "/");
+    const agentPath = toPosixRelative(repoRoot, agentDir);
     const excluded = (file) => agentPath && (file === agentPath || file.startsWith(`${agentPath}/`));
-    const targetPath = path.relative(repoRoot, fs.realpathSync.native(target)).replaceAll(path.sep, "/");
+    const targetPath = toPosixRelative(repoRoot, target);
     const repoScopes = scopedPaths.map((scope) => [targetPath, scope === "." ? "" : scope].filter(Boolean).join("/"));
     const inScope = (file) => repoScopes.some((scope) => !scope || file === scope || file.startsWith(`${scope}/`));
     const tracked = execGit(repoRoot, ["ls-files", "-z"], "buffer").toString("utf8").split("\0").filter(Boolean);
