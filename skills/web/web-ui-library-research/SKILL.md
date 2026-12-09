@@ -4,6 +4,7 @@ description: Find and evaluate web component or page-template libraries for a UI
 platform: web
 sections: [ui, components, layout, landing, dashboard, forms]
 tags: [ui-library, component-library, templates, research, web-design]
+roles: [ui-library]
 requires: []
 ---
 

@@ -4,6 +4,7 @@ description: Scroll-scrubbed video driven bidirectionally by GSAP ScrollTrigger,
 platform: web
 sections: [hero, showcase, storytelling, product-reveal]
 tags: [gsap, scrolltrigger, ffmpeg, video, scroll, all-intra]
+roles: [animator]
 requires: []
 ---
 

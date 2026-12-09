@@ -82,6 +82,7 @@ export function loadSkills() {
         file,
         meta,
         requires: Array.isArray(meta.requires) ? meta.requires : [],
+        roles: Array.isArray(meta.roles) ? meta.roles : [],
         sections: Array.isArray(meta.sections) ? meta.sections : [],
         tags: Array.isArray(meta.tags) ? meta.tags : [],
       });

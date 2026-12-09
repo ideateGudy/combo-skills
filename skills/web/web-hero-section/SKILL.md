@@ -4,6 +4,7 @@ description: Compose the first viewport of a website - headline hierarchy, one p
 platform: web
 sections: [hero, above-the-fold]
 tags: [hero, layout, copy, lcp]
+roles: [designer]
 requires: []
 ---
 

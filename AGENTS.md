@@ -30,7 +30,7 @@ These rules are binding on **every chat message** in this repository—never ski
 ## Section loop
 ```
 PLAN     list sections -> pick skills (SKILLS.md) -> write .agent/ACTIVE_SKILLS.md
-INSTALL  node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" --target .
+INSTALL  node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" [--ui-design] --target .
 BUILD    read installed SKILL.md(s) -> implement -> follow DESIGN.md
 VERIFY   quality gates (rules/02) + the skill's own checklist
 LOG      mark section done in .agent/ACTIVE_SKILLS.md, commit with a conventional message

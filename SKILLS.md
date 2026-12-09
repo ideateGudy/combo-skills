@@ -40,7 +40,8 @@ renderer. Mobile gesture libs in web projects.
    is not triggered; the skill with fewer dependencies; ask the user only if two choices change the product.
 7. **Record** the plan in `.agent/ACTIVE_SKILLS.md` (section -> role -> skill -> one-line reason).
 8. **Install just-in-time**, per section:
-   `node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" --target .`
+   `node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" [--ui-design] --target .`
+   For a web UI design section, append `--ui-design` so the installer enforces the required role mix.
 9. **Read only** the installed `SKILL.md` for the current section. Do not read other skills.
 10. **Verify** with the skill's checklist plus `.agent/rules/02-quality-gates.md`.
 11. **Remove** a skill that turned out unnecessary: `install.mjs --remove <name> --target .`
@@ -78,6 +79,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-interface-sound | ui, audio, feedback, micro-interactions, settings | subtle procedural UI feedback sounds (clicks, toggles, success/error) with mute respect | music apps or synths |
 | web-ui-library-research | ui, components, layout, landing, dashboard, forms | finding and evaluating component libraries or page-template catalogs, then adapting patterns to the project | animation implementation or backend |
 | web-motionsites-builder | ui, hero, landing, marketing, portfolio | reference-led cinematic marketing pages, heroes, and portfolios | dashboards, generic app UI, or when no strong visual-reference direction is wanted |
+| web-production-release | deployment, ci, release | preparing web apps for production deployment with environment, headers, monitoring, and rollback checks | native mobile or desktop releases |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |
@@ -92,6 +94,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | mobile-react-native-patterns | ui, navigation, state, offline-sync | Expo Router params + Zod, TanStack Query, FlashList/FlatList, `expo-secure-store` | web DOM or Flutter |
 | mobile-android-compose | ui, navigation, state, performance | native Android screens built with Jetpack Compose and lifecycle-aware state | React Native, Expo, or Flutter projects |
 | mobile-ui-pattern-research | ui, navigation, forms, settings | evaluating native component libraries and patterns for the chosen mobile stack | web or desktop projects |
+| mobile-release-engineering | release, ci, signing, deployment | preparing Expo, Flutter, or Android apps for store submission and staged rollout | web or desktop releases |
 
 ### desktop
 | Skill | Use for sections | Pick when | Don't use when |
@@ -153,6 +156,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 
 ## 4. Skill authoring rules
 - `SKILL.md` has frontmatter: `name`, `description`, `platform`, `sections`, `tags`, `requires`.
+- Optional `roles` metadata marks web UI skills as `designer`, `animator`, or `ui-library`; `--ui-design` validates this allocation.
 - `description` is written as a trigger: what it does and when to use it. Under 300 characters.
 - Body under 400 lines. Put scripts in `scripts/`, code templates in `templates/`.
 - Every skill ends with a **Checklist** the agent can verify.

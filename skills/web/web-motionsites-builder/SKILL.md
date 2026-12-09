@@ -4,6 +4,7 @@ description: Design cinematic marketing websites, landing pages, and hero sectio
 platform: web
 sections: [ui, hero, landing, marketing, portfolio]
 tags: [web-design, landing-pages, cinematic, visual-reference, media]
+roles: [designer]
 requires: [shared-design-tokens]
 ---
 

@@ -12,7 +12,7 @@ const USAGE = `skillstack installer
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--keep]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
   node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
-  Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files)`;
+  Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --ui-design (enforce web designer/animator/library roles)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files)`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
@@ -35,6 +35,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--no-update") o.noUpdate = true;
   else if (a === "--prune") o.prune = true;
   else if (a === "--keep") o.keep = true;
+  else if (a === "--ui-design") o.uiDesign = true;
   else if (a === "--uninstall") o.uninstall = true;
   else if (a === "--list") o.list = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
@@ -191,6 +192,14 @@ function resolve(names) {
 if (o.skills.length) {
   const list = resolve(o.skills);
   if (list.length > 5) die(`section skill limit exceeded: ${list.length} skills including dependencies; maximum is 5.`);
+  if (o.uiDesign) {
+    if (o.platform !== "web") die("--ui-design currently applies to web sections only.");
+    const roles = list.flatMap((skill) => skill.roles);
+    const counts = Object.fromEntries(["designer", "animator", "ui-library"].map((role) => [role, roles.filter((value) => value === role).length]));
+    if (counts.designer !== 1 || counts.animator !== 1 || counts["ui-library"] < 1) {
+      die(`web UI design requires exactly one designer and animator, plus at least one UI library skill (got ${counts.designer} designer, ${counts.animator} animator, ${counts["ui-library"]} library).`);
+    }
+  }
   const keepNames = new Set(["combo-skills", "shared-superpowers-brainstorming", "shared-superpowers-writing-plans", ...list.map((s) => s.name)]);
   const section = o.section || "-";
   const activeText = fs.existsSync(activeFile) ? fs.readFileSync(activeFile, "utf8") : "";
