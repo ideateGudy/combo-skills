@@ -348,6 +348,25 @@
       "path": "skills/mobile/mobile-60fps-ui"
     },
     {
+      "name": "mobile-android-compose",
+      "platform": "mobile",
+      "description": "Build or improve native Android UI with Jetpack Compose, including lifecycle-aware state, navigation, accessibility, and recomposition performance.",
+      "sections": [
+        "ui",
+        "navigation",
+        "state",
+        "performance"
+      ],
+      "tags": [
+        "android",
+        "compose",
+        "kotlin",
+        "native"
+      ],
+      "requires": [],
+      "path": "skills/mobile/mobile-android-compose"
+    },
+    {
       "name": "mobile-expo-scaffold",
       "platform": "mobile",
       "description": "Scaffold a React Native app with Expo, Expo Router, TypeScript and EAS. Use once at the start of a mobile project. Not for existing apps or bare native projects.",
@@ -639,27 +658,6 @@
       "path": "skills/shared/shared-git-workflow"
     },
     {
-      "name": "shared-preproject-planning",
-      "platform": "shared",
-      "description": "Pre-project architecture, specialist-lens selection, and evidence-backed workflow distilled from wshobson/agents, Understand-Anything, and Gravitas. Use before starting a project or decomposing a large codebase. Not for trivial 1-file edits.",
-      "sections": [
-        "planning",
-        "architecture",
-        "workflow",
-        "onboarding"
-      ],
-      "tags": [
-        "planning",
-        "agents",
-        "workflows",
-        "architecture",
-        "wshobson",
-        "gravitas"
-      ],
-      "requires": [],
-      "path": "skills/shared/shared-preproject-planning"
-    },
-    {
       "name": "shared-project-audit",
       "platform": "shared",
       "description": "Analyze and audit an existing codebase for architecture, performance, security, accessibility, and DESIGN.md compliance. Triggered by /analyse, /analyze, or /audit on existing projects before making changes.",
@@ -741,7 +739,8 @@
         "rebuild"
       ],
       "requires": [
-        "shared-preproject-planning"
+        "shared-superpowers-brainstorming",
+        "shared-superpowers-writing-plans"
       ],
       "path": "skills/shared/shared-reverse-and-rebuild"
     },
@@ -852,6 +851,42 @@
       ],
       "requires": [],
       "path": "skills/shared/shared-subagent-review"
+    },
+    {
+      "name": "shared-superpowers-brainstorming",
+      "platform": "shared",
+      "description": "Shape a new objective into a clear, proportionate approach by checking context, surfacing consequential unknowns, and recording the intended outcome before implementation.",
+      "sections": [
+        "planning",
+        "discovery",
+        "design"
+      ],
+      "tags": [
+        "planning",
+        "discovery",
+        "superpowers"
+      ],
+      "requires": [],
+      "path": "skills/shared/shared-superpowers-brainstorming"
+    },
+    {
+      "name": "shared-superpowers-writing-plans",
+      "platform": "shared",
+      "description": "Turn a clear multi-step specification into a file-by-file implementation plan with small tasks and observable checks before implementation.",
+      "sections": [
+        "planning",
+        "implementation",
+        "workflow"
+      ],
+      "tags": [
+        "planning",
+        "implementation",
+        "superpowers"
+      ],
+      "requires": [
+        "shared-superpowers-brainstorming"
+      ],
+      "path": "skills/shared/shared-superpowers-writing-plans"
     },
     {
       "name": "shared-tdd-workflow",
@@ -1194,7 +1229,7 @@
     {
       "name": "web-motion-ui-craft",
       "platform": "web",
-      "description": "Website UI, micro-animations, and component library selection (shadcn/ui, Magic UI, Aceternity, Motion Primitives, uiverse.io, ui.watermelon.sh) inspired by uberdesigner.ai and motionsites.ai. Use when designing web UI/motion. Not for mobile/backend.",
+      "description": "Design and implement purposeful web micro-animations, transitions, and motion hierarchy. Use for web UI animation; not for choosing component libraries or for mobile/backend.",
       "sections": [
         "hero",
         "ui",
@@ -1205,9 +1240,7 @@
       "tags": [
         "ui",
         "motion",
-        "shadcn",
-        "uiverse",
-        "watermelon",
+        "transitions",
         "micro-animations",
         "inspiration"
       ],
@@ -1215,6 +1248,29 @@
         "shared-design-tokens"
       ],
       "path": "skills/web/web-motion-ui-craft"
+    },
+    {
+      "name": "web-motionsites-builder",
+      "platform": "web",
+      "description": "Design cinematic marketing websites, landing pages, and hero sections from a strong visual reference, then adapt the structure and media to the project. Use for reference-led web design, not generic app UI.",
+      "sections": [
+        "ui",
+        "hero",
+        "landing",
+        "marketing",
+        "portfolio"
+      ],
+      "tags": [
+        "web-design",
+        "landing-pages",
+        "cinematic",
+        "visual-reference",
+        "media"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "path": "skills/web/web-motionsites-builder"
     },
     {
       "name": "web-nextjs",
