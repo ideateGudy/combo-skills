@@ -74,8 +74,7 @@ if (!fs.existsSync(activePath)) add("warning", `missing ${harness.dir}/ACTIVE_SK
 else {
   const activeText = fs.readFileSync(activePath, "utf8");
   const sectionPlans = readSectionPlans(activeText);
-  const hasDoneSections = sectionPlans.some((plan) => plan.status === "done");
-  const currentSectionEvidence = hasDoneSections ? collectSectionEvidence({ target, agentDir, summary: "" }) : null;
+  const currentEvidenceByScope = new Map();
   const seenSections = new Set();
   for (const plan of sectionPlans) {
     if (seenSections.has(plan.section)) add("error", `duplicate section plan "${plan.section}"`, `section:${plan.section}`);
@@ -84,9 +83,17 @@ else {
     if (plan.status === "done") {
       if (!plan.verification) add("error", `section "${plan.section}" is marked done without a verification summary`, `section:${plan.section}`);
       if (!plan.checks.length || plan.checks.some((check) => check.outcome !== "passed")) add("error", `section "${plan.section}" has missing or failed verification checks`, `section:${plan.section}:checks`);
+      if (!plan.paths.length) add("error", `section "${plan.section}" has no verification paths; rerun verification with one or more --path scopes`, `section:${plan.section}:paths`);
       if (!plan.skillLockSha256 || !Number.isFinite(Date.parse(plan.verifiedAt))) {
         add("error", `section "${plan.section}" has incomplete or legacy evidence; rerun verification and record it again`, `section:${plan.section}`);
-      } else if (plan.skillLockSha256 !== currentSectionEvidence?.skillLockSha256) {
+      }
+      const scopeKey = JSON.stringify(plan.paths);
+      if (!currentEvidenceByScope.has(scopeKey)) {
+        try { currentEvidenceByScope.set(scopeKey, collectSectionEvidence({ target, agentDir, summary: "", paths: plan.paths })); }
+        catch { currentEvidenceByScope.set(scopeKey, null); }
+      }
+      const currentSectionEvidence = currentEvidenceByScope.get(scopeKey);
+      if (plan.skillLockSha256 && plan.skillLockSha256 !== currentSectionEvidence?.skillLockSha256) {
         add("error", `section "${plan.section}" verification evidence is stale; the skill lock changed`, `section:${plan.section}:stale`);
       } else if (!plan.revision || !plan.sourceSha256 || !currentSectionEvidence?.revision || !currentSectionEvidence?.sourceSha256) {
         add("warning", `section "${plan.section}" evidence cannot be checked because the target is not a readable git checkout`, `section:${plan.section}:source`);
