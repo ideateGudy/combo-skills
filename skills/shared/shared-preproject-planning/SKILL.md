@@ -32,13 +32,13 @@ Distilled from [wshobson/agents](https://github.com/wshobson/agents) (Domain Ski
    - *Frontend/UI*: `DESIGN.md` + `web-tailwindcss` / `web-motion-ui-craft` / `mobile-60fps-ui`
    - *Backend/Data*: `backend-nestjs` / `backend-express` + `backend-postgresql` / `backend-mongodb`
    - *Security/Audit*: `shared-project-audit` + `shared-skill-security`
-   - Never mix unrelated lenses or load more than 1–2 skills per section.
-5. **Write `.agent/ACTIVE_SKILLS.md` first**: list every section, its 1–2 skills, and a one-line reason before installing anything.
+   - Never mix unrelated lenses. Use the required 3–5 designer/animator/UI-library mix for web UI design sections; use 1–2 skills per other section where possible.
+5. **Write `.agent/ACTIVE_SKILLS.md` first**: list every section, each skill's role, and a one-line reason before installing anything; use the 3–5 role mix for web UI design sections.
 6. **Evidence-backed "done"**: never claim a section is complete without observed `typecheck`, `lint`, `test`, and `build` output.
 
 ## Checklist
 - [ ] `.agent/.skills-source` pulled to latest before installing skills
 - [ ] Fresh project: 3-round discovery interview completed and 1-screen summary confirmed
 - [ ] `DESIGN.md` Brief and `docs/decisions.md` (if applicable) filled before coding
-- [ ] Sections and 1–2 skills per section logged in `.agent/ACTIVE_SKILLS.md`
+- [ ] Sections and the correct skill count/roles per section logged in `.agent/ACTIVE_SKILLS.md`
 - [ ] Zero unrelated skills loaded into the active section
