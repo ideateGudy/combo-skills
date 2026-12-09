@@ -28,7 +28,7 @@ Instead of flooding the agent's context with hundreds of skills at once, the age
 
 1. Identifies the **platform** (`web`, `mobile`, `desktop`, `backend`).
 2. Breaks the app into **sections** (`hero`, `auth`, `api`, `offline-sync`, `packaging`, ...).
-3. Installs **only 1–2 skills per section** (with `--prune` to auto-remove finished sections).
+3. Installs **only the relevant skills per section** (with `--prune` to auto-remove finished sections); web UI design uses the required 3–5 designer/animator/library mix.
 4. Builds and verifies under `DESIGN.md`, `SKILLS.md`, and `rules/`.
 
 > **AI AGENT?** If you were handed this repository URL, read [`INSTALL_FOR_AGENTS.md`](./INSTALL_FOR_AGENTS.md) first.
@@ -74,7 +74,7 @@ Once `--baseline` is installed, `/combo-skills` routes these subcommands:
 | `/combo-skills audit [full project \| <section>]` | Architecture, security, performance, a11y, and `DESIGN.md` audit + fix plan |
 | `/combo-skills design [full project \| <section>]` | Fill/update `DESIGN.md` and upgrade UI/UX, tokens, and architecture |
 | `/combo-skills reverse <url-or-app> [stack]` | Inspect shipped behavior with REA, decompose into tasks, and rebuild |
-| `/combo-skills build <description>` | Plan sections, install 1–2 skills per section, build, test, and verify |
+| `/combo-skills build <description>` | Plan sections, install the required skills per section, build, test, and verify |
 | `/combo-skills verify [<section>]` | 6-phase verification gate (build, typecheck, lint, tests, `audit.mjs`, diff) |
 | `/combo-skills review [<section>]` | Fresh-context isolated review (code, security, architect, DB, silent-failure, PR-test) |
 | `/combo-skills handoff` | Save/resume structured cross-session state in `.agent/HANDOFF.md` |

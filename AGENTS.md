@@ -16,8 +16,9 @@ These rules are binding on **every chat message** in this repository—never ski
 - **One platform per project** (web, mobile or desktop). Skills from other platforms are forbidden
   unless the user approved `--allow-cross` and it is recorded in `.agent/ACTIVE_SKILLS.md`.
 - **Section by section.** Decompose the app into sections, build one at a time, verify, then continue.
-- **Minimal loading.** At most 3 skills per section (prefer 1-2). Do not open, read or apply any skill that is
-  not listed in `.agent/ACTIVE_SKILLS.md` for the current section.
+- **Minimal loading.** At most 5 skills per section (prefer 1-2 outside UI design). For web UI design sections,
+  use the 3-5 role mix defined in `SKILLS.md`. Do not open, read or apply any skill that is not listed in
+  `.agent/ACTIVE_SKILLS.md` for the current section.
 - **No skill fits? Say so,** continue with rules only. Never improvise by borrowing a skill from another platform.
 - **Plan before install, install before build.** Record the plan in `.agent/ACTIVE_SKILLS.md`.
 - **Always use the latest skill version.** Run `git -C .agent/.skills-source pull` before installing skills in any project.
