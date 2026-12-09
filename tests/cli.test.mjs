@@ -76,11 +76,15 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     runNode(["scripts/install.mjs", "--platform", "web", "--skills", "web-e2e-playwright", "--section", "e2e", "--target", tmp]);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
     runNode(["scripts/install.mjs", "--platform", "web", "--skills", "web-auth-security", "--section", "auth", "--prune", "--target", tmp]);
-    assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-auth-security")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "combo-skills")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-brainstorming")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-writing-plans")));
+    runNode(["scripts/install.mjs", "--platform", "web", "--skills", "web-browser-qa", "--section", "e2e", "--target", tmp]);
+    assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-browser-qa")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-auth-security")));
 
     runNode(["scripts/install.mjs", "--uninstall", "--target", tmp]);
     assert.ok(!fs.existsSync(path.join(tmp, ".agent")));

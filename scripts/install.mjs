@@ -180,18 +180,33 @@ function resolve(names) {
 if (o.skills.length) {
   const list = resolve(o.skills);
   const keepNames = new Set(["combo-skills", "shared-superpowers-brainstorming", "shared-superpowers-writing-plans", ...list.map((s) => s.name)]);
-  if (!o.keep && fs.existsSync(path.join(agentDir, "skills"))) {
-    for (const existing of fs.readdirSync(path.join(agentDir, "skills"))) {
-      if (keepNames.has(existing)) continue;
-      const dir = path.join(agentDir, "skills", existing);
-      if (!o.dry) fs.rmSync(dir, { recursive: true, force: true });
-      log(`prune skill    ${activeAgentDir}/skills/${existing}`);
+  const section = o.section || "-";
+  const activeText = fs.existsSync(activeFile) ? fs.readFileSync(activeFile, "utf8") : "";
+  const activeRows = activeText.split(/\r?\n/).map((line) => {
+    const match = line.match(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/);
+    return match ? { line, name: match[1].trim(), section: match[2].trim() } : null;
+  }).filter(Boolean);
+  const otherSectionNames = new Set(activeRows.filter((row) => row.section !== section).map((row) => row.name));
+  const currentSectionNames = new Set(activeRows.filter((row) => row.section === section).map((row) => row.name));
+  const staleNames = [...currentSectionNames].filter((name) => !keepNames.has(name));
+  if (!o.keep) {
+    for (const name of staleNames) {
+      if (otherSectionNames.has(name)) continue;
+      const dir = path.join(agentDir, "skills", name);
+      if (fs.existsSync(dir)) {
+        if (!o.dry) fs.rmSync(dir, { recursive: true, force: true });
+        log(`prune skill    ${activeAgentDir}/skills/${name} (section: ${section})`);
+      }
     }
-    if (fs.existsSync(activeFile) && !o.dry) {
-      const kept = fs.readFileSync(activeFile, "utf8").split("\n")
-        .filter((l) => !l.startsWith("| ") || l.startsWith("| Skill |") || keepNames.has(l.split("|")[1]?.trim()));
-      fs.writeFileSync(activeFile, kept.join("\n"));
-    }
+  }
+  if (fs.existsSync(activeFile) && !o.dry && !o.keep) {
+    const kept = activeText.split(/\r?\n/).filter((line) => {
+      const match = line.match(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/);
+      if (!match || match[1].trim() === "Skill") return true;
+      return !(match[2].trim() === section && staleNames.includes(match[1].trim()));
+    });
+    // Drop stale assignment rows even when a skill remains installed for another section.
+    fs.writeFileSync(activeFile, kept.join("\n"));
   }
   const date = new Date().toISOString().slice(0, 10);
   const rows = [];
@@ -206,8 +221,11 @@ if (o.skills.length) {
     let text = fs.existsSync(activeFile)
       ? fs.readFileSync(activeFile, "utf8")
       : `# ACTIVE_SKILLS\n\nPlatform: ${o.platform}\n\n## Installed\n| Skill | Section | Installed |\n|---|---|---|\n`;
-    const names = list.map((s) => s.name);
-    const lines = text.split("\n").filter((l) => !names.some((n) => l.startsWith(`| ${n} |`)));
+    const names = new Set(list.map((s) => s.name));
+    const lines = text.split("\n").filter((line) => {
+      const match = line.match(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/);
+      return !match || !(names.has(match[1].trim()) && match[2].trim() === section);
+    });
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
     fs.writeFileSync(activeFile, lines.concat(rows).join("\n") + "\n");
   }
