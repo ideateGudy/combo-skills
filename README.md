@@ -5,9 +5,9 @@
 **Section-scoped, zero-dependency skill library for AI coding agents**
 
 [![Validate](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml)
-![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
+![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Skills](https://img.shields.io/badge/skills-79-blue)
+![Skills](https://img.shields.io/badge/skills-80-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Antigravity](https://img.shields.io/badge/Antigravity-agy-4285F4?logo=google&logoColor=white)
@@ -77,7 +77,7 @@ Once `--baseline` is installed, `/combo-skills` routes these subcommands:
 | `/combo-skills reverse <url-or-app> [stack]` | Inspect shipped behavior with REA, decompose into tasks, and rebuild |
 | `/combo-skills build <description>` | Brainstorm and write a plan before implementation, then build and verify section by section |
 | `/combo-skills plan <section> --skills <a,b> --reason <why>` | Record a section plan before installing the selected skills |
-| `/combo-skills section <name> --status building\|verifying\|done` | Track implementation and verification evidence for a planned section |
+| `/combo-skills section <name> --status building\|verifying\|done` | Track implementation and source-bound verification evidence for a planned section |
 | `/combo-skills release [<section>]` | Configure and execute declared release gates, then save sanitized check results |
 | `/combo-skills verify [<section>]` | 6-phase verification gate (build, typecheck, lint, tests, `audit.mjs`, diff) |
 | `/combo-skills review [<section>]` | Fresh-context isolated review (code, security, architect, DB, silent-failure, PR-test) |
@@ -107,7 +107,7 @@ Pass `--agent <name>` to `install.mjs`, `doctor.mjs`, or `learn.mjs` to target a
 
 ---
 
-## CLI Reference (Zero Dependencies, Node >= 18)
+## CLI Reference (Zero Dependencies, Node >= 22)
 
 ```bash
 # List skills
@@ -132,7 +132,7 @@ node scripts/install.mjs --uninstall [--agent claude] --target ../my-app
 node scripts/audit.mjs --target ../my-app [--staged] [--strict]
 
 # Workspace health check (baseline files, DESIGN.md brief, ACTIVE_SKILLS.md parity, package manager)
-node scripts/doctor.mjs --target ../my-app [--agent claude] [--json]
+node scripts/doctor.mjs --target ../my-app [--agent claude] [--json] [--strict]
 
 # Preview and execute configured release gates (deployment and rollback require explicit flags)
 node scripts/release.mjs --target ../my-app --dry-run
@@ -143,7 +143,7 @@ node scripts/release.mjs --target ../my-app --environment production --evidence 
 # Advance a section through build and verification; done requires an evidence reference
 node scripts/section.mjs --section auth --status building --target ../my-app
 node scripts/section.mjs --section auth --status verifying --target ../my-app
-node scripts/section.mjs --section auth --status done --evidence "npm test and npm run build passed" --target ../my-app
+node scripts/section.mjs --section auth --status done --evidence "Auth verification complete" --check tests=passed --check build=passed --target ../my-app
 
 # Record & promote error lessons
 node scripts/learn.mjs --error "<what broke>" --fix "<what fixed it>" [--skill <name>] --target ../my-app
@@ -153,11 +153,17 @@ node scripts/validate.mjs
 
 # Run automated test suite (node:test)
 npm test
+
+# Smoke-test the release runner against a real manager CLI and nested workspace
+npm run test:package-manager -- npm
+npm run test:package-manager -- pnpm
+npm run test:package-manager -- yarn
+npm run test:package-manager -- bun
 ```
 
 Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies; preview the exact file actions first with `--baseline --force --dry-run`. Installs pin the catalog revision in `ACTIVE_SKILLS.md` and SHA-256 hashes of installed skills in `SKILL_LOCK.json`; `doctor.mjs` detects drift. Record a section plan with `plan.mjs` before installing its skills. Baseline setup adds `.agent/RELEASE_CHECKS.json`; configure it from real project scripts and CI, preview with `release.mjs --dry-run`, then run checks and review `.agent/RELEASE_REPORT.json`.
 
-Sections move through `planned → installed → building → verifying → done`; `section.mjs` records the latter three states, and `done` requires evidence. `doctor.mjs` checks the evidence and planned skill presence. Release checks classify local commands, deployments, rollbacks, and manual gates. Deployment and rollback checks require `--environment staging|production` and their matching `--include-*` flag. Required manual gates need `--evidence <check-id>=<reference>`. Saved reports include git revision/dirty state and SHA-256 hashes for the profile and skill lock.
+Sections move through `planned → installed → building → verifying → done`; `section.mjs` records the latter three states. Completing a section requires a verification summary and one or more `--check <name>=passed` entries, then records the git revision, worktree fingerprint, installed-skill/lock fingerprint, and timestamp. `doctor.mjs` marks evidence stale if source files or installed skills change. `doctor --strict` exits 1 on errors and 2 on warnings; default mode keeps warning-only workspaces non-failing. Release checks classify local commands, deployments, rollbacks, and manual gates. A required live gate skipped inside the selected environment blocks readiness; checks for other environments remain visibly unselected. Deployment and rollback checks also require their matching `--include-*` flag. Required manual gates need `--evidence <check-id>=<reference>`. Saved reports include git revision/dirty state and SHA-256 hashes for the profile and skill lock.
 
 > **Auto-Update**: `install.mjs` automatically runs `git -C <source> pull --ff-only` before `--baseline` or `--skills` installs (pass `--no-update` to skip).
 

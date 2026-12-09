@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { HARNESSES, ROOT, detectPackageManager, loadSkills, parseFrontmatter, resolveHarness } from "../scripts/lib.mjs";
 import { inspectCatalog } from "../scripts/catalog.mjs";
-import { collectReleaseProvenance, resolveReleaseCommand, runReleaseChecks } from "../scripts/release-runner.mjs";
+import { collectReleaseProvenance, resolveReleaseCommand, runReleaseChecks, validatePackageScript } from "../scripts/release-runner.mjs";
 import { readSectionPlans, setSectionPlanStatus } from "../scripts/section-plan.mjs";
+import { collectSectionEvidence, isSectionEvidenceCurrent } from "../scripts/section-evidence.mjs";
 import { evaluateHookPayload } from "../scripts/antigravity-hook.mjs";
 import { handleMcpRequest } from "../scripts/mcp.mjs";
 
@@ -51,6 +52,46 @@ test("detectPackageManager detects lockfiles and packageManager field", () => {
     assert.equal(detectPackageManager(tmp), "pnpm");
     fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ packageManager: "bun@1.1.0" }));
     assert.equal(detectPackageManager(tmp), "bun");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("section evidence binds verification to git source and the skill lock", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-section-evidence-"));
+  try {
+    const git = (...args) => execFileSync("git", ["-C", tmp, ...args], { stdio: "ignore" });
+    git("init", "--quiet");
+    git("config", "user.name", "Combo Skills Test");
+    git("config", "user.email", "test@example.invalid");
+    git("config", "commit.gpgsign", "false");
+    fs.writeFileSync(path.join(tmp, "source.mjs"), "export const value = 1;\n");
+    git("add", "source.mjs");
+    git("commit", "--quiet", "-m", "fixture");
+    const agentDir = path.join(tmp, ".agent");
+    fs.mkdirSync(agentDir);
+    fs.writeFileSync(path.join(agentDir, "SKILL_LOCK.json"), "{\"version\":1}\n");
+    const skillFile = path.join(agentDir, "skills", "example", "SKILL.md");
+    fs.mkdirSync(path.dirname(skillFile), { recursive: true });
+    fs.writeFileSync(skillFile, "skill version one\n");
+    const evidence = collectSectionEvidence({ target: tmp, agentDir, summary: "tests passed" });
+    fs.writeFileSync(path.join(agentDir, "ACTIVE_SKILLS.md"), "Section progress is logged here.\n");
+    assert.ok(isSectionEvidenceCurrent(evidence, collectSectionEvidence({ target: tmp, agentDir, summary: "" })));
+    fs.writeFileSync(skillFile, "skill version two\n");
+    assert.equal(isSectionEvidenceCurrent(evidence, collectSectionEvidence({ target: tmp, agentDir, summary: "" })), false);
+    fs.writeFileSync(skillFile, "skill version one\n");
+    fs.writeFileSync(path.join(tmp, "source.mjs"), "export const value = 2;\n");
+    assert.equal(isSectionEvidenceCurrent(evidence, collectSectionEvidence({ target: tmp, agentDir, summary: "" })), false);
+    fs.writeFileSync(path.join(tmp, "source.mjs"), "export const value = 1;\n");
+    fs.writeFileSync(path.join(agentDir, "SKILL_LOCK.json"), "{\"version\":2}\n");
+    assert.equal(isSectionEvidenceCurrent(evidence, collectSectionEvidence({ target: tmp, agentDir, summary: "" })), false);
+    fs.writeFileSync(path.join(tmp, "source.mjs"), "export const value = 3;\n");
+    const beforeCommit = collectSectionEvidence({ target: tmp, agentDir, summary: "verified" });
+    git("add", "source.mjs");
+    git("commit", "--quiet", "-m", "same verified source");
+    const afterCommit = collectSectionEvidence({ target: tmp, agentDir, summary: "" });
+    assert.notEqual(beforeCommit.revision, afterCommit.revision);
+    assert.ok(isSectionEvidenceCurrent(beforeCommit, afterCommit));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -127,12 +168,25 @@ test("release runner validates and executes configured checks without a shell", 
     const nested = path.join(tmp, "packages", "nested", "tooling");
     fs.mkdirSync(nested, { recursive: true });
     fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ workspaces: ["packages/**"] }));
-    fs.writeFileSync(path.join(nested, "package.json"), JSON.stringify({ name: "@test/tooling", scripts: { lint: "node build.mjs" } }));
+    fs.writeFileSync(path.join(nested, "package.json"), JSON.stringify({ name: "@test/tooling", scripts: { build: "node build.mjs", lint: "node build.mjs" } }));
     fs.writeFileSync(path.join(nested, "build.mjs"), "process.exitCode = 0;\n");
     const nestedCheck = runReleaseChecks({ version: 1, releaseTarget: "staging", checks: [
       { id: "nested-lint", required: true, command: ["npm", "run", "lint", "--workspace", "@test/tooling"] },
     ] }, { target: tmp, showOutput: false });
     assert.equal(nestedCheck.checks[0].status, "passed");
+    const workspaceRoot = JSON.parse(fs.readFileSync(path.join(tmp, "package.json"), "utf8"));
+    validatePackageScript("pnpm", ["--filter", "@test/*", "run", "build"], tmp, workspaceRoot);
+    validatePackageScript("pnpm", ["--filter", "@test/*", "build"], tmp, workspaceRoot);
+    validatePackageScript("pnpm", ["-r", "run", "build"], tmp, workspaceRoot);
+    validatePackageScript("yarn", ["workspace", "@test/ui", "run", "build"], tmp, workspaceRoot);
+    validatePackageScript("yarn", ["workspace", "@test/ui", "build"], tmp, workspaceRoot);
+    validatePackageScript("bun", ["run", "--filter", "@test/*", "build"], tmp, workspaceRoot);
+    validatePackageScript("bun", ["--filter", "@test/*", "build"], tmp, workspaceRoot);
+    validatePackageScript("bun", ["--workspaces", "run", "build"], tmp, workspaceRoot);
+    validatePackageScript("npm", ["run", "--workspace", "@test/ui", "build"], tmp, workspaceRoot);
+    validatePackageScript("npm", ["run", "build", "--workspaces"], tmp, workspaceRoot);
+    validatePackageScript("pnpm", ["--filter", "*", "--filter", "!@test/ui", "run", "lint"], tmp, workspaceRoot);
+    assert.throws(() => validatePackageScript("bun", ["--filter", "@missing/*", "build"], tmp, workspaceRoot), /matches no package/);
 
     fs.writeFileSync(path.join(tmp, "deploy.mjs"), "process.exitCode = 0;\n");
     const gated = { version: 1, releaseTarget: "staging", checks: [
@@ -142,6 +196,7 @@ test("release runner validates and executes configured checks without a shell", 
     const defaultReport = runReleaseChecks(gated, { target: tmp, showOutput: false });
     assert.equal(defaultReport.status, "passed_with_skips");
     assert.deepEqual(defaultReport.checks.map((check) => check.status), ["skipped", "skipped"]);
+    assert.match(defaultReport.checks[0].reason, /environment staging not selected/);
     const deploymentReport = runReleaseChecks(gated, { target: tmp, environment: "staging", includeDeployments: true, showOutput: false });
     assert.equal(deploymentReport.checks[0].status, "passed");
     assert.equal(deploymentReport.checks[1].status, "skipped");
@@ -175,6 +230,14 @@ test("release runner validates and executes configured checks without a shell", 
     const dryReport = JSON.parse(runRawNode(["scripts/release.mjs", "--target", tmp, "--json", "--dry-run"]));
     assert.equal(dryReport.status, "planned");
     assert.equal(fs.readFileSync(path.join(agentDir, "RELEASE_REPORT.json"), "utf8"), savedReport);
+    fs.writeFileSync(path.join(agentDir, "RELEASE_CHECKS.json"), JSON.stringify({
+      version: 1,
+      releaseTarget: "staging",
+      checks: [{ id: "deploy", kind: "deployment", environment: "staging", required: true, command: [process.execPath, "deploy.mjs"] }],
+    }));
+    const blockedCli = spawnSync(process.execPath, ["scripts/release.mjs", "--target", tmp, "--environment", "staging", "--json"], { cwd: ROOT, encoding: "utf8" });
+    assert.equal(blockedCli.status, 1);
+    assert.equal(JSON.parse(blockedCli.stdout).status, "blocked");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -266,6 +329,10 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.equal(report.status, "needs_attention");
     assert.ok(report.checks.some((check) => check.id === "catalog-revision" && check.status === "ok"));
     assert.ok(report.checks.some((check) => check.id === "release-check:build" && check.status === "warning"));
+    let strictReport;
+    try { runRawNode(["scripts/doctor.mjs", "--target", tmp, "--json", "--strict"]); }
+    catch (error) { strictReport = JSON.parse(error.stdout); assert.equal(error.status, 2); }
+    assert.equal(strictReport.status, "needs_attention");
 
     runNode(["scripts/install.mjs", "--remove", "backend-api-design", "--target", tmp]);
     assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "backend-api-design")));
@@ -323,6 +390,7 @@ test("doctor JSON reports configured workspace readiness without claiming releas
     assert.equal(report.ready, true);
     assert.ok(report.checks.every((check) => ["ok", "warning", "error"].includes(check.status)));
     assert.equal(report.summary.error, 0);
+    assert.equal(spawnSync(process.execPath, ["scripts/doctor.mjs", "--target", tmp, "--json", "--strict"], { cwd: ROOT }).status, 0);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -411,19 +479,37 @@ test("all supported agent harnesses complete baseline, plan, install, doctor, an
       runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "building", "--agent", agentName, "--target", tmp]);
       runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "verifying", "--agent", agentName, "--target", tmp]);
       assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--agent", agentName, "--target", tmp]));
+      assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Checks attempted", "--check", "tests=failed", "--agent", agentName, "--target", tmp]));
       fs.writeFileSync(activeFile, setSectionPlanStatus(fs.readFileSync(activeFile, "utf8"), "smoke", "done"));
       let incomplete;
       try { runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]); }
-      catch (error) { incomplete = JSON.parse(error.stdout); }
+      catch (error) { assert.equal(error.status, 1); incomplete = JSON.parse(error.stdout); }
       assert.ok(incomplete.checks.some((check) => check.id === "section:smoke" && check.status === "error"));
-      runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "tests and audit passed", "--agent", agentName, "--target", tmp]);
-      assert.equal(readSectionPlans(fs.readFileSync(activeFile, "utf8"))[0].evidence, "tests and audit passed");
+      runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Section checks completed", "--check", "tests=passed", "--check", "audit=passed", "--agent", agentName, "--target", tmp]);
+      const completedPlan = readSectionPlans(fs.readFileSync(activeFile, "utf8"))[0];
+      assert.equal(completedPlan.verification, "Section checks completed");
+      assert.deepEqual(completedPlan.checks, [{ name: "tests", outcome: "passed" }, { name: "audit", outcome: "passed" }]);
       const report = JSON.parse(runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]));
       assert.equal(report.summary.error, 0, `${agentName} doctor errors`);
+      assert.ok(report.checks.some((check) => check.id === "section:smoke:source" && check.status === "warning"));
+      let strictWarning;
+      try { runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json", "--strict"]); }
+      catch (error) { assert.equal(error.status, 2); strictWarning = JSON.parse(error.stdout); }
+      assert.equal(strictWarning.status, "needs_attention");
       assert.ok(report.checks.some((check) => check.id === "skill-lock" && check.status === "ok"), `${agentName} skill hashes`);
       if (agentName === "antigravity") {
+        const lockPath = path.join(activeDir, "SKILL_LOCK.json");
+        const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+        lock.catalogRevision = `${lock.catalogRevision}-changed`;
+        fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
+        let staleEvidence;
+        try { runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]); }
+        catch (error) { assert.equal(error.status, 1); staleEvidence = JSON.parse(error.stdout); }
+        assert.ok(staleEvidence.checks.some((check) => check.id === "section:smoke:stale" && check.status === "error"));
         fs.appendFileSync(path.join(activeDir, "skills", "shared-testing", "SKILL.md"), "\nLocal modification\n");
-        const drift = JSON.parse(runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]));
+        let drift;
+        try { runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]); }
+        catch (error) { drift = JSON.parse(error.stdout); }
         assert.ok(drift.checks.some((check) => check.id === "skill-lock:shared-testing" && check.status === "warning"));
       }
       runNode(["scripts/install.mjs", "--uninstall", "--agent", agentName, "--target", tmp]);

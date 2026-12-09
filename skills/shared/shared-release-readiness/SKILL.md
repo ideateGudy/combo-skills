@@ -25,7 +25,7 @@ Use `.agent/RELEASE_CHECKS.json` as the project's release gate configuration. Th
 4. Classify checks with `kind`: `command` for local checks, `deployment` for staging/production deployment commands, `rollback` for rollback commands, and `manual` for evidence gates with an empty command. Set `environment` to `local`, `staging`, `production`, or `any`. Deployment and rollback commands are skipped unless the matching environment and `--include-deployments` or `--include-rollbacks` flag are supplied.
 5. Supply each required manual evidence reference with `--evidence <check-id>=<artifact-or-record-url>`. Do not include credentials or secret query values. A missing or unsafe reference fails the required manual check.
 6. Inspect the report's git revision, dirty state, release-profile hash, and skill-lock hash alongside the individual check results. A skipped, missing, or unobserved required check remains a readiness gap even if local checks pass.
-5. Keep release readiness separate from workspace setup health. Passing local checks alone does not prove a deployment or rollback succeeded.
+7. Keep release readiness separate from workspace setup health. Passing local checks alone does not prove a deployment or rollback succeeded. A required live gate skipped by missing opt-in while its environment is selected blocks readiness; checks for other environments remain visibly unselected.
 
 ## Checklist
 - [ ] Release target matches the project's real delivery channel
@@ -34,3 +34,4 @@ Use `.agent/RELEASE_CHECKS.json` as the project's release gate configuration. Th
 - [ ] Every required check has current evidence before a release claim
 - [ ] Deployment and rollback evidence is reported separately from local checks
 - [ ] Release report provenance points to the reviewed source and configuration
+- [ ] Required checks for the selected environment were not skipped
