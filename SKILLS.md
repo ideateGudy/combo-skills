@@ -139,6 +139,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-reverse-and-rebuild | planning, architecture, reverse-engineering, build | inspecting a pasted link/app/video with REA (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`), breaking into executable tasks, and rebuilding in a chosen stack | greenfield project with no reference |
 | shared-tdd-workflow | testing, feature, bugfix | RED-GREEN-REFACTOR cycle, 80%+ coverage, regression tests before fixes | throwaway prototypes |
 | shared-verification-loop | verification, ci, release | 6-phase gate (build, typecheck, lint, tests, audit.mjs, diff review) before claiming done | rapid mid-edit checks |
+| shared-release-readiness | release, deployment, ci, operations | configure and verify project-specific release gates from `.agent/RELEASE_CHECKS.json` | only local section verification |
 | shared-build-error-resolver | debugging, build, ci | minimal-diff resolution of TypeScript, bundler, and dependency build errors | feature work or refactors |
 | shared-security-review | security, auth, api | OWASP Top 10, secret hygiene, input validation, auth/authz, dependency audit | static UI copy |
 | shared-subagent-review | review, architecture, quality | fresh-context isolated reviewer prompts (code, security, architect, database) | trivial 1-line edits |

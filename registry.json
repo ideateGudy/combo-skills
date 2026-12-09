@@ -818,6 +818,29 @@
       "path": "skills/shared/shared-redesign-and-refactor"
     },
     {
+      "name": "shared-release-readiness",
+      "platform": "shared",
+      "description": "Configure and verify project-specific release gates from declared build, test, security, deployment, and rollback checks without guessing commands or claiming unsupported readiness.",
+      "sections": [
+        "release",
+        "deployment",
+        "ci",
+        "operations"
+      ],
+      "tags": [
+        "release",
+        "deployment",
+        "ci",
+        "readiness",
+        "rollback"
+      ],
+      "requires": [
+        "shared-verification-loop"
+      ],
+      "roles": [],
+      "path": "skills/shared/shared-release-readiness"
+    },
+    {
       "name": "shared-reverse-and-rebuild",
       "platform": "shared",
       "description": "Investigate a pasted link, app, video, or marketing funnel using the right REA tool (rea, craft-anything, rea-video, reverse-engineer-marketing), decompose findings into executable tasks, and rebuild in your preferred stack.",
