@@ -4,7 +4,7 @@
 
 **Section-scoped, zero-dependency skill library for AI coding agents**
 
-[![Validate](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml)
+[![Quality gates](https://github.com/ideateGudy/combo-skills/actions/workflows/quality.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/quality.yml)
 ![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Skills](https://img.shields.io/badge/skills-80-blue)
