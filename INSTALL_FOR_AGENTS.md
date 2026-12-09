@@ -40,6 +40,8 @@ node .agent/.skills-source/scripts/install.mjs --platform <platform> --skills <a
 - **New project**: build one section at a time using only the skills installed for that section.
 - **Existing project**: run `/analyse [full project | <section>]` or `/audit [full project | <section>]` (`shared-project-audit`) first to map the codebase and log a fix plan in `.agent/ACTIVE_SKILLS.md`, then use `/design [full project | <section>]` (`shared-redesign-and-refactor`) and section skills to upgrade one section at a time (or across every section sequentially with `full project`).
 
-Run the quality gates (`.agent/rules/02-quality-gates.md`) using commands discovered from the target project's manifests and CI; do not assume a particular package manager or stack. Run the catalog audit and doctor when installed. The installer prints the catalog revision it used; use `--no-update` to intentionally stay on the current local revision.
+For every web UI design section, select the designer/animator/UI-library roles together; role-tagged skill selections enforce this automatically, and `--ui-design` makes the requirement explicit. Baseline setup also installs `.agent/RELEASE_CHECKS.json`; tailor it from real project scripts and CI before release work. Run `/combo-skills release` to follow the configured gates.
+
+Run the quality gates (`.agent/rules/02-quality-gates.md`) using commands discovered from the target project's manifests and CI; do not assume a particular package manager or stack. Run the catalog audit and doctor when installed (`doctor.mjs --json` emits machine-readable workspace readiness). The installer pins the catalog revision and dirty state in `ACTIVE_SKILLS.md`; use `--no-update` to intentionally stay on the current local revision. Preview baseline overwrites with `--baseline --force --dry-run`.
 
 Never install the whole library. Never use skills from another platform.

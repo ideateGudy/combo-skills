@@ -63,8 +63,13 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-brainstorming", "SKILL.md")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-writing-plans", "SKILL.md")));
     assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /shared-superpowers-writing-plans/);
+    assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /Catalog revision: [^\n]+/);
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "RELEASE_CHECKS.json")));
     const workflowRule = path.join(tmp, ".agent", "rules", "00-workflow.md");
     fs.writeFileSync(workflowRule, "# Local workflow\n");
+    const preview = runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--force", "--dry-run", "--target", tmp]);
+    assert.match(preview, /would overwrite\s+\.agent[\\/]rules[\\/]00-workflow\.md/);
+    assert.equal(fs.readFileSync(workflowRule, "utf8"), "# Local workflow\n");
     runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--target", tmp]);
     assert.equal(fs.readFileSync(workflowRule, "utf8"), "# Local workflow\n");
     runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--force", "--target", tmp]);
@@ -99,6 +104,11 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
 
     const docOut = runNode(["scripts/doctor.mjs", "--target", tmp]);
     assert.match(docOut, /0 error\(s\)/);
+    const report = JSON.parse(runNode(["scripts/doctor.mjs", "--target", tmp, "--json"]));
+    assert.equal(report.version, 1);
+    assert.equal(report.status, "needs_attention");
+    assert.ok(report.checks.some((check) => check.id === "catalog-revision" && check.status === "ok"));
+    assert.ok(report.checks.some((check) => check.id === "release-check:build" && check.status === "warning"));
 
     runNode(["scripts/install.mjs", "--remove", "backend-api-design", "--target", tmp]);
     assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "backend-api-design")));
@@ -138,6 +148,29 @@ test("baseline writes platform-specific rules for every platform", () => {
   }
 });
 
+test("doctor JSON reports configured workspace readiness without claiming release evidence", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-doctor-json-"));
+  try {
+    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--target", tmp]);
+    const releaseProfile = {
+      version: 1,
+      releaseTarget: "staging",
+      checks: [
+        { id: "build", required: true, command: ["npm", "run", "build"] },
+        { id: "tests", required: true, command: ["npm", "test"] },
+      ],
+    };
+    fs.writeFileSync(path.join(tmp, ".agent", "RELEASE_CHECKS.json"), JSON.stringify(releaseProfile, null, 2));
+    const report = JSON.parse(runNode(["scripts/doctor.mjs", "--target", tmp, "--json"]));
+    assert.equal(report.status, "ready");
+    assert.equal(report.ready, true);
+    assert.ok(report.checks.every((check) => ["ok", "warning", "error"].includes(check.status)));
+    assert.equal(report.summary.error, 0);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("UI design role enforcement is limited to web projects", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-ui-role-"));
   try {
@@ -145,6 +178,22 @@ test("UI design role enforcement is limited to web projects", () => {
       "scripts/install.mjs", "--platform", "mobile", "--ui-design",
       "--skills", "mobile-60fps-ui", "--section", "home", "--no-update", "--target", tmp,
     ]), /--ui-design currently applies to web sections only/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("role-tagged web skills automatically enforce the UI designer, animator, and library mix", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-ui-auto-"));
+  try {
+    assert.throws(() => runNode([
+      "scripts/install.mjs", "--platform", "web", "--skills", "web-hero-section", "--section", "hero", "--no-update", "--target", tmp,
+    ]), /web UI design requires exactly one designer and animator/);
+    const out = runNode([
+      "scripts/install.mjs", "--platform", "web", "--skills", "web-hero-section,web-motion-ui-craft,web-ui-library-research", "--section", "hero", "--no-update", "--target", tmp,
+    ]);
+    assert.match(out, /Installed \d+ skill\(s\)/);
+    assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /Catalog revision: [^\n]+/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

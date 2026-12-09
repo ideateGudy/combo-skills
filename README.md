@@ -115,6 +115,10 @@ node scripts/install.mjs --platform web --baseline [--agent claude] [--hooks] [-
 # Install skills for a section (prunes only superseded skills assigned to that same section; pass --keep to retain them)
 node scripts/install.mjs --platform web --skills web-react,shared-testing --section ui [--keep] --target ../my-app
 
+# Web UI design sections require one designer, one animator, and a UI library skill.
+# Role-tagged selections enforce the mix automatically; --ui-design makes it explicit.
+node scripts/install.mjs --platform web --skills web-hero-section,web-motion-ui-craft,web-ui-library-research --section hero --ui-design --target ../my-app
+
 # Remove specific skills or uninstall completely
 node scripts/install.mjs --remove web-seo-metadata --target ../my-app
 node scripts/install.mjs --uninstall [--agent claude] --target ../my-app
@@ -123,7 +127,7 @@ node scripts/install.mjs --uninstall [--agent claude] --target ../my-app
 node scripts/audit.mjs --target ../my-app [--staged] [--strict]
 
 # Workspace health check (baseline files, DESIGN.md brief, ACTIVE_SKILLS.md parity, package manager)
-node scripts/doctor.mjs --target ../my-app [--agent claude]
+node scripts/doctor.mjs --target ../my-app [--agent claude] [--json]
 
 # Record & promote error lessons
 node scripts/learn.mjs --error "<what broke>" --fix "<what fixed it>" [--skill <name>] --target ../my-app
@@ -135,7 +139,7 @@ node scripts/validate.mjs
 npm test
 ```
 
-Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies. Install updates print the catalog commit revision; pass `--no-update` to install from the current local revision.
+Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies; preview the exact file actions first with `--baseline --force --dry-run`. Installs pin the catalog revision and whether its working tree was modified in `ACTIVE_SKILLS.md`; pass `--no-update` to install from the current local revision. Baseline setup adds `.agent/RELEASE_CHECKS.json`; configure it from real project scripts and CI, then use `/combo-skills release` to run the declared release gates.
 
 > **Auto-Update**: `install.mjs` automatically runs `git -C <source> pull --ff-only` before `--baseline` or `--skills` installs (pass `--no-update` to skip).
 

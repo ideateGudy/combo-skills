@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "releaseTarget": "",
+  "checks": [
+    { "id": "build", "required": true, "command": [] },
+    { "id": "typecheck", "required": true, "command": [] },
+    { "id": "lint", "required": true, "command": [] },
+    { "id": "tests", "required": true, "command": [] },
+    { "id": "security", "required": true, "command": [] },
+    { "id": "deployment-smoke", "required": false, "command": [] },
+    { "id": "rollback", "required": false, "command": [] }
+  ]
+}

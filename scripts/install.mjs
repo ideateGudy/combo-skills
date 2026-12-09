@@ -12,7 +12,7 @@ const USAGE = `skillstack installer
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--keep]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
   node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
-  Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --ui-design (enforce web designer/animator/library roles)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files)`;
+  Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --ui-design (explicitly enforce web designer/animator/library roles; also automatic when role skills are selected)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files; pair with --dry-run to preview)`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
@@ -54,10 +54,11 @@ const log = (m) => console.log((o.dry ? "[dry-run] " : "") + m);
 
 function mkdir(p) { if (!o.dry) fs.mkdirSync(p, { recursive: true }); }
 function copyFile(src, dst, { overwrite }) {
-  if (fs.existsSync(dst) && !overwrite) { log(`skip (exists)  ${path.relative(target, dst)}`); return; }
+  const exists = fs.existsSync(dst);
+  if (exists && !overwrite) { log(`${o.dry ? "preserve" : "skip (exists)"}       ${path.relative(target, dst)}`); return; }
   mkdir(path.dirname(dst));
   if (!o.dry) fs.copyFileSync(src, dst);
-  log(`write          ${path.relative(target, dst)}`);
+  log(`${o.dry ? (exists ? "would overwrite" : "would create") : "write"}  ${path.relative(target, dst)}`);
 }
 
 // ---------- list ----------
@@ -107,11 +108,12 @@ if (o.remove.length) {
 if (!o.baseline && !o.skills.length && !o.hooks) die("nothing to do.\n\n" + USAGE);
 if ((o.baseline || o.skills.length) && (!o.platform || !PLATFORMS.includes(o.platform))) die(`--platform must be one of: ${PLATFORMS.join(", ")}`);
 
-if ((o.baseline || o.skills.length) && !o.dry && fs.existsSync(path.join(ROOT, ".git"))) {
+let catalogRecord = "unknown";
+if ((o.baseline || o.skills.length) && fs.existsSync(path.join(ROOT, ".git"))) {
   let beforeRevision = "unknown";
   try {
-    beforeRevision = execFileSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
-    if (!o.noUpdate) {
+    beforeRevision = execFileSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+    if (!o.noUpdate && !o.dry) {
       const pullOut = execFileSync("git", ["-C", ROOT, "pull", "--ff-only"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
       if (pullOut && !/Already up to date/i.test(pullOut)) log(`update         ${pullOut.split(/\r?\n/)[0]}`);
     }
@@ -119,10 +121,17 @@ if ((o.baseline || o.skills.length) && !o.dry && fs.existsSync(path.join(ROOT, "
     console.warn(`warning: catalog update failed; continuing with local revision ${beforeRevision}: ${error.message.split(/\r?\n/)[0]}`);
   }
   try {
-    const revision = execFileSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+    const revision = execFileSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
     const dirty = execFileSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
-    console.log(`Catalog revision: ${revision}${dirty ? " (working tree modified)" : ""}${o.noUpdate ? " (update skipped)" : ""}`);
+    catalogRecord = `${revision}; local changes: ${dirty ? "yes" : "no"}; update: ${o.noUpdate || o.dry ? "skipped" : "attempted"}`;
+    console.log(`Catalog revision: ${catalogRecord}`);
   } catch { console.log(`Catalog revision: ${beforeRevision}`); }
+}
+
+function recordCatalogRevision(text) {
+  const line = `Catalog revision: ${catalogRecord}`;
+  if (/^Catalog revision: .+$/m.test(text)) return text.replace(/^Catalog revision: .+$/m, line);
+  return text.replace(/^(Platform: .+)$/m, `$1\n${line}`);
 }
 
 // ---------- baseline ----------
@@ -131,6 +140,7 @@ if (o.baseline) {
   copyFile(path.join(ROOT, "GEMINI.md"), path.join(target, "GEMINI.md"), { overwrite: !!o.force });
   copyFile(path.join(ROOT, "DESIGN.md"), path.join(target, "DESIGN.md"), { overwrite: false });
   copyFile(path.join(ROOT, "SKILLS.md"), path.join(target, "SKILLS.md"), { overwrite: !!o.force });
+  copyFile(path.join(ROOT, "templates", "RELEASE_CHECKS.json"), path.join(agentDir, "RELEASE_CHECKS.json"), { overwrite: !!o.force });
   for (const f of fs.readdirSync(path.join(ROOT, "rules"))) {
     copyFile(path.join(ROOT, "rules", f), path.join(agentDir, "rules", f), { overwrite: !!o.force });
   }
@@ -160,13 +170,13 @@ if (o.baseline) {
   log(`ensure         .gitignore contains ${line}`);
   if (!fs.existsSync(activeFile) && !o.dry) {
     mkdir(agentDir);
-    fs.writeFileSync(activeFile, `# ACTIVE_SKILLS\n\nPlatform: ${o.platform}\n\n## Plan (section -> skills -> reason)\n| Planning | shared-superpowers-brainstorming, shared-superpowers-writing-plans | Required to plan before implementation |\n\n## Installed\n| Skill | Section | Installed |\n|---|---|---|\n| shared-superpowers-brainstorming | planning | baseline |\n| shared-superpowers-writing-plans | planning | baseline |\n`);
+    fs.writeFileSync(activeFile, recordCatalogRevision(`# ACTIVE_SKILLS\n\nPlatform: ${o.platform}\n\n## Plan (section -> skills -> reason)\n| Planning | shared-superpowers-brainstorming, shared-superpowers-writing-plans | Required to plan before implementation |\n\n## Installed\n| Skill | Section | Installed |\n|---|---|---|\n| shared-superpowers-brainstorming | planning | baseline |\n| shared-superpowers-writing-plans | planning | baseline |\n`));
   } else if (fs.existsSync(activeFile) && !o.dry) {
     let active = fs.readFileSync(activeFile, "utf8");
     for (const skill of ["shared-superpowers-brainstorming", "shared-superpowers-writing-plans"]) {
       if (!active.includes(`| ${skill} |`)) active += `| ${skill} | planning | baseline |\n`;
     }
-    fs.writeFileSync(activeFile, active);
+    fs.writeFileSync(activeFile, recordCatalogRevision(active));
   }
 }
 
@@ -192,7 +202,8 @@ function resolve(names) {
 if (o.skills.length) {
   const list = resolve(o.skills);
   if (list.length > 5) die(`section skill limit exceeded: ${list.length} skills including dependencies; maximum is 5.`);
-  if (o.uiDesign) {
+  const usesWebUiRole = o.platform === "web" && list.some((skill) => skill.roles.length > 0);
+  if (o.uiDesign || usesWebUiRole) {
     if (o.platform !== "web") die("--ui-design currently applies to web sections only.");
     const roles = list.flatMap((skill) => skill.roles);
     const counts = Object.fromEntries(["designer", "animator", "ui-library"].map((role) => [role, roles.filter((value) => value === role).length]));
@@ -248,7 +259,7 @@ if (o.skills.length) {
       return !match || !(names.has(match[1].trim()) && match[2].trim() === section);
     });
     while (lines.length && lines[lines.length - 1] === "") lines.pop();
-    fs.writeFileSync(activeFile, lines.concat(rows).join("\n") + "\n");
+    fs.writeFileSync(activeFile, recordCatalogRevision(lines.concat(rows).join("\n") + "\n"));
   }
   console.log(`\nInstalled ${list.length} skill(s). Read ONLY: ${list.map((s) => `${activeAgentDir}/skills/${s.name}/SKILL.md`).join(", ")}`);
 }

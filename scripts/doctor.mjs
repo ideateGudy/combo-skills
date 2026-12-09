@@ -5,16 +5,18 @@ import { HARNESSES, detectPackageManager, resolveHarness } from "./lib.mjs";
 
 const USAGE = `combo-skills workspace doctor (zero dependencies)
 
-  node scripts/doctor.mjs [--target <dir>] [--agent ${Object.keys(HARNESSES).join("|")}]`;
+  node scripts/doctor.mjs [--target <dir>] [--agent ${Object.keys(HARNESSES).join("|")}] [--json]`;
 
 const argv = process.argv.slice(2);
 let target = process.cwd();
 let agent = "antigravity";
+let json = false;
 
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--target") target = path.resolve(argv[++i] || ".");
   else if (a === "--agent") agent = (argv[++i] || "antigravity").toLowerCase();
+  else if (a === "--json") json = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
   else { console.error(`error: unknown argument ${a}\n\n${USAGE}`); process.exit(1); }
 }
@@ -23,15 +25,13 @@ const harness = resolveHarness(agent);
 if (!harness) { console.error(`error: --agent must be one of ${Object.keys(HARNESSES).join(", ")}`); process.exit(1); }
 
 const agentDir = path.join(target, harness.dir);
-const errors = [];
-const warns = [];
-const ok = [];
-
+const checks = [];
+const add = (status, message, id) => checks.push({ id, status, message });
 const checkFile = (rel, required = true) => {
-  const full = path.join(target, rel);
-  if (fs.existsSync(full)) ok.push(`present: ${rel}`);
-  else if (required) errors.push(`missing required file: ${rel} (run install.mjs --baseline)`);
-  else warns.push(`optional file missing: ${rel}`);
+  if (fs.existsSync(path.join(target, rel))) add("ok", `present: ${rel}`, `file:${rel}`);
+  else add(required ? "error" : "warning", required
+    ? `missing required file: ${rel} (run install.mjs --baseline)`
+    : `optional file missing: ${rel}`, `file:${rel}`);
 };
 
 checkFile("AGENTS.md");
@@ -43,16 +43,15 @@ const designPath = path.join(target, "DESIGN.md");
 if (fs.existsSync(designPath)) {
   const design = fs.readFileSync(designPath, "utf8");
   if (/\[fill\s+in|TODO|TBD\]/i.test(design)) {
-    warns.push("DESIGN.md still contains template placeholders — fill the Design Brief before building UI");
-  }
+    add("warning", "DESIGN.md still contains template placeholders — fill the Design Brief before building UI", "design-brief");
+  } else add("ok", "DESIGN.md template placeholders not detected", "design-brief");
 }
 
 const rulesDir = path.join(agentDir, "rules");
-if (!fs.existsSync(rulesDir)) {
-  errors.push(`missing ${harness.dir}/rules/ directory`);
-} else {
+if (!fs.existsSync(rulesDir)) add("error", `missing ${harness.dir}/rules/ directory`, "rules");
+else {
   const rules = fs.readdirSync(rulesDir);
-  ok.push(`${rules.length} rule file(s) in ${harness.dir}/rules/`);
+  add("ok", `${rules.length} rule file(s) in ${harness.dir}/rules/`, "rules");
 }
 
 const skillsDir = path.join(agentDir, "skills");
@@ -61,39 +60,75 @@ const installed = fs.existsSync(skillsDir)
   : [];
 if (installed.includes("combo-skills")) {
   for (const required of ["shared-superpowers-brainstorming", "shared-superpowers-writing-plans"]) {
-    if (!installed.includes(required)) warns.push(`required planning skill missing: ${required} (rerun install.mjs --platform <p> --baseline)`);
+    if (!installed.includes(required)) add("warning", `required planning skill missing: ${required} (rerun install.mjs --platform <p> --baseline)`, `skill:${required}`);
   }
 }
 
 const activePath = path.join(agentDir, "ACTIVE_SKILLS.md");
-if (!fs.existsSync(activePath)) {
-  warns.push(`missing ${harness.dir}/ACTIVE_SKILLS.md`);
-} else {
+if (!fs.existsSync(activePath)) add("warning", `missing ${harness.dir}/ACTIVE_SKILLS.md`, "active-skills");
+else {
   const activeText = fs.readFileSync(activePath, "utf8");
-  for (const s of installed) {
-    if (s !== "combo-skills" && !activeText.includes(`| ${s} |`)) {
-      warns.push(`${harness.dir}/skills/${s} is installed but not logged in ACTIVE_SKILLS.md`);
+  for (const skill of installed) {
+    if (skill !== "combo-skills" && !activeText.includes(`| ${skill} |`)) {
+      add("warning", `${harness.dir}/skills/${skill} is installed but not logged in ACTIVE_SKILLS.md`, `active-skill:${skill}`);
     }
   }
-  const nonHub = installed.filter((s) => s !== "combo-skills");
-  if (nonHub.length > 6) {
-    warns.push(`${nonHub.length} active skills installed (budget <= 6; prune finished sections with --remove)`);
+  if (!/^Catalog revision: [^\r\n]+$/m.test(activeText)) add("warning", "catalog revision is not pinned in ACTIVE_SKILLS.md; reinstall from the catalog to record it", "catalog-revision");
+  else add("ok", activeText.match(/^Catalog revision: ([^\r\n]+)$/m)[1], "catalog-revision");
+  const nonHub = installed.filter((skill) => skill !== "combo-skills");
+  if (nonHub.length > 6) add("warning", `${nonHub.length} active skills installed (budget <= 6; prune finished sections with --remove)`, "skill-budget");
+  add("ok", `${installed.length} skill(s) installed in ${harness.dir}/skills/`, "installed-skills");
+}
+
+const releaseConfigPath = path.join(agentDir, "RELEASE_CHECKS.json");
+if (!fs.existsSync(releaseConfigPath)) add("warning", `missing ${harness.dir}/RELEASE_CHECKS.json; configure project-specific release gates before release`, "release-profile");
+else {
+  try {
+    const profile = JSON.parse(fs.readFileSync(releaseConfigPath, "utf8"));
+    if (profile.version !== 1 || !Array.isArray(profile.checks)) {
+      add("error", `${harness.dir}/RELEASE_CHECKS.json must have version 1 and a checks array`, "release-profile");
+    } else {
+      add("ok", `release profile parsed (${profile.checks.length} configured check(s))`, "release-profile");
+      if (typeof profile.releaseTarget !== "string" || profile.releaseTarget.trim() === "") {
+        add("warning", "releaseTarget is empty; set the actual deployment or distribution target", "release-target");
+      }
+      const seenCheckIds = new Set();
+      for (const [index, check] of profile.checks.entries()) {
+        if (!check || typeof check.id !== "string" || typeof check.required !== "boolean" || !Array.isArray(check.command) || !check.command.every((part) => typeof part === "string")) {
+          add("error", `release check #${index + 1} must include string id, boolean required, and string-array command`, `release-check:${index + 1}`);
+        } else if (check.id.trim() === "" || seenCheckIds.has(check.id)) {
+          add("error", `release check #${index + 1} has an empty or duplicate id`, `release-check:${index + 1}`);
+        } else if (check.command.length > 0 && check.command[0].trim() === "") {
+          add("error", `release check "${check.id}" has an empty executable`, `release-check:${check.id}`);
+        } else if (check.required && check.command.length === 0) {
+          add("warning", `required release check "${check.id}" has no command; document manual evidence or configure a real command`, `release-check:${check.id}`);
+        }
+        if (check && typeof check.id === "string") seenCheckIds.add(check.id);
+      }
+    }
+  } catch (error) {
+    add("error", `${harness.dir}/RELEASE_CHECKS.json is invalid JSON: ${error.message}`, "release-profile");
   }
-  ok.push(`${installed.length} skill(s) installed in ${harness.dir}/skills/`);
 }
 
 if (fs.existsSync(path.join(target, ".git"))) {
   const hook = path.join(target, ".git", "hooks", "pre-commit");
-  if (fs.existsSync(hook)) ok.push("git pre-commit audit hook installed");
-  else warns.push("no .git/hooks/pre-commit hook (run install.mjs --hooks to enable secret/log checks)");
+  if (fs.existsSync(hook)) add("ok", "git pre-commit audit hook installed", "git-hook");
+  else add("warning", "no .git/hooks/pre-commit hook (run install.mjs --hooks to enable secret/log checks)", "git-hook");
 }
-
 if (fs.existsSync(path.join(target, "package.json"))) {
-  ok.push(`package manager: ${detectPackageManager(target)}`);
+  add("ok", `package manager: ${detectPackageManager(target)}`, "package-manager");
 }
 
-ok.forEach((m) => console.log("ok:    " + m));
-warns.forEach((m) => console.warn("warn:  " + m));
-errors.forEach((m) => console.error("error: " + m));
-console.log(`\nDoctor summary (${agent}): ${errors.length} error(s), ${warns.length} warning(s).`);
-process.exit(errors.length ? 1 : 0);
+const counts = Object.fromEntries(["ok", "warning", "error"].map((status) => [status, checks.filter((check) => check.status === status).length]));
+const status = counts.error ? "blocked" : counts.warning ? "needs_attention" : "ready";
+if (json) {
+  console.log(JSON.stringify({ version: 1, status, ready: status === "ready", target, agent, checks, summary: counts }, null, 2));
+} else {
+  for (const check of checks) {
+    const label = check.status === "ok" ? "ok:   " : `${check.status}:`;
+    (check.status === "error" ? console.error : check.status === "warning" ? console.warn : console.log)(`${label} ${check.message}`);
+  }
+  console.log(`\nDoctor summary (${agent}): ${counts.error} error(s), ${counts.warning} warning(s). Workspace status: ${status}.`);
+}
+process.exit(counts.error ? 1 : 0);
