@@ -20,15 +20,27 @@ renderer. Mobile gesture libs in web projects.
 2. **Decompose** the request into sections (e.g. `hero`, `navigation`, `pricing`, `auth`, `settings`,
    `offline-sync`, `packaging`). Sections are units you can build and verify independently.
 3. **Match** each section to the registry below using the *Use for sections* and *Pick when* columns.
-4. **Budget**: max 3 skills per section, prefer 1-2. Max ~6 skills active in a whole project at the start.
-5. **Tie-breakers** (in order): the more specific skill wins over the general one; the skill whose *Don't use when*
+4. **Budget**: max 5 skills per section. For a web UI design section, select 3-5 distinct skills together:
+   exactly one **designer** skill, exactly one **animator** skill, and at least one **UI library** skill
+   (a skill focused on finding/adapting component or page-template libraries). Add up to two supporting
+   implementation skills only when needed. Count required/dependency skills in the 3-5 total, without
+   double-counting a dependency shared by multiple skills. These are separate roles: a skill cannot fill
+   two required slots.
+   Outside web UI design, prefer 1-2 skills. Max ~6 skills active in a whole project at the start.
+5. **Web UI design roles**: choose a designer from `web-unslop`, `web-hero-section`, or
+   `web-responsive-layout`; an animator from `web-motion-ui-craft`, `web-gsap-scrolltrigger`, or
+   `web-scroll-scrubbed-video`; and a library skill from `web-ui-library-research`. Match each to the
+   section's scope and the skill's "Don't use when" guidance. Do not count one skill in multiple roles.
+   Example: a website hero can use `web-hero-section` (designer), `web-motion-ui-craft` (animator),
+   and `web-ui-library-research` (library).
+6. **Tie-breakers** (in order): the more specific skill wins over the general one; the skill whose *Don't use when*
    is not triggered; the skill with fewer dependencies; ask the user only if two choices change the product.
-6. **Record** the plan in `.agent/ACTIVE_SKILLS.md` (section -> skills -> one-line reason).
-7. **Install just-in-time**, per section:
+7. **Record** the plan in `.agent/ACTIVE_SKILLS.md` (section -> role -> skill -> one-line reason).
+8. **Install just-in-time**, per section:
    `node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <a,b> --section "<name>" --target .`
-8. **Read only** the installed `SKILL.md` for the current section. Do not read other skills.
-9. **Verify** with the skill's checklist plus `.agent/rules/02-quality-gates.md`.
-10. **Remove** a skill that turned out unnecessary: `install.mjs --remove <name> --target .`
+9. **Read only** the installed `SKILL.md` for the current section. Do not read other skills.
+10. **Verify** with the skill's checklist plus `.agent/rules/02-quality-gates.md`.
+11. **Remove** a skill that turned out unnecessary: `install.mjs --remove <name> --target .`
 
 If nothing matches, state "no skill matched" and use the rules only.
 
@@ -61,6 +73,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-tonejs-audio | audio, synth, sequencer, studio, player | interactive browser music apps, synthesizers, sequencers, and Transport scheduling with Tone.js | simple one-shot UI clicks |
 | web-sound-design | audio, sound-design, synth, sfx, presets | translating plain-English sound descriptions into procedural Web Audio API / Tone.js patches | static MP3/WAV playback |
 | web-interface-sound | ui, audio, feedback, micro-interactions, settings | subtle procedural UI feedback sounds (clicks, toggles, success/error) with mute respect | music apps or synths |
+| web-ui-library-research | ui, components, layout, landing, dashboard, forms | finding and evaluating component libraries or page-template catalogs, then adapting patterns to the project | animation implementation or backend |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |
