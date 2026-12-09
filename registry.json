@@ -323,6 +323,25 @@
       "path": "skills/desktop/desktop-tauri-shell"
     },
     {
+      "name": "desktop-ui-patterns",
+      "platform": "desktop",
+      "description": "Design native-feeling desktop application interfaces, information-dense layouts, keyboard workflows, menus, panels, and window states for Tauri or Electron.",
+      "sections": [
+        "ui",
+        "navigation",
+        "app-shell",
+        "settings"
+      ],
+      "tags": [
+        "desktop",
+        "ui",
+        "patterns",
+        "accessibility"
+      ],
+      "requires": [],
+      "path": "skills/desktop/desktop-ui-patterns"
+    },
+    {
       "name": "mobile-60fps-ui",
       "platform": "mobile",
       "description": "Clean mobile UI, feedback states, and 60fps motion design inspired by 60fps.design (with optional 60fps MCP server integration). Pair with shared-design-tokens and mobile-flutter-dart or mobile-reanimated-gestures.",
@@ -506,6 +525,25 @@
       ],
       "requires": [],
       "path": "skills/mobile/mobile-reanimated-gestures"
+    },
+    {
+      "name": "mobile-ui-pattern-research",
+      "platform": "mobile",
+      "description": "Find and assess native mobile UI kits, component libraries, and platform patterns for the project's chosen React Native, Flutter, or Android stack.",
+      "sections": [
+        "ui",
+        "navigation",
+        "forms",
+        "settings"
+      ],
+      "tags": [
+        "mobile",
+        "ui",
+        "components",
+        "research"
+      ],
+      "requires": [],
+      "path": "skills/mobile/mobile-ui-pattern-research"
     },
     {
       "name": "combo-skills",

@@ -13,5 +13,6 @@ assets/              fonts, images, video
 ```
 
 **Allowed skills**: `mobile-*`, `shared-*`.
+For native UI work, select the matching stack skill (`mobile-react-native-patterns`, `mobile-flutter-dart`, or `mobile-android-compose`). Add `mobile-ui-pattern-research` when comparing native component libraries or established platform patterns.
 **Forbidden**: DOM libraries (GSAP, Lenis, ScrollTrigger), CSS-only techniques, `window`/`document` APIs, web-only packages.
 **Targets**: 60fps, cold start < 2s on mid-range devices, touch targets >= 44pt/48dp, tested on iOS + Android.

@@ -20,19 +20,18 @@ Ported from `affaan-m/ECC` (`verification-loop`). Replace "looks good" assumptio
 - Rapid mid-edit iteration (run targeted single-file checks instead)
 
 ## Steps
-1. **Phase 1 — Build**: Run the production build (`npm run build` / `pnpm build`). Stop and fix if broken.
-2. **Phase 2 — Typecheck**: Run `npx tsc --noEmit` (or `dart analyze`). Zero type errors allowed.
-3. **Phase 3 — Lint**: Run the project linter (`npm run lint` / `eslint`). Resolve errors and new warnings.
-4. **Phase 4 — Test suite**: Run the full relevant test suite and confirm 0 failures and no skipped assertions.
-5. **Phase 5 — Security & hygiene scan**: Run `node .agent/.skills-source/scripts/audit.mjs --target .` to catch leaked secrets, Trojan Source characters, or leftover `console.log`/`debugger` statements.
+1. **Phase 1 — Discover commands**: Inspect project manifests, CI workflows, and documented developer commands. Use existing scripts and the repository's package manager; never assume npm, TypeScript, or a particular build target.
+2. **Phase 2 — Build**: Run the production build or packaging command for the detected stack (for example, configured JS package scripts, `flutter build`, `cargo build`, or documented Python build tooling). Stop and fix if broken.
+3. **Phase 3 — Static checks**: Run only checks configured for the project, such as TypeScript, Dart, Rust, Python type checks, or linters. Report checks that do not exist rather than inventing commands.
+4. **Phase 4 — Test suite**: Run the relevant configured tests and confirm failures and skipped tests are reported accurately.
+5. **Phase 5 — Security & hygiene scan**: Run the installed catalog audit when present; also run project-specific dependency/security checks if configured.
 6. **Phase 6 — Diff audit**: Inspect `git status` and `git diff --stat` to confirm no unintended files, `.env` edits, or dead code slipped in.
 
-## Code / commands
+## Command examples (confirm against project configuration before use)
 ```bash
-npm run build
-npx tsc --noEmit
-npm run lint
-npm test
+flutter build <target>
+cargo build --release
+python -m pytest
 node .agent/.skills-source/scripts/audit.mjs --target .
 git diff --stat
 ```

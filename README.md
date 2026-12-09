@@ -7,7 +7,7 @@
 [![Validate](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/validate.yml)
 ![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Skills](https://img.shields.io/badge/skills-75-blue)
+![Skills](https://img.shields.io/badge/skills-77-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Antigravity](https://img.shields.io/badge/Antigravity-agy-4285F4?logo=google&logoColor=white)
@@ -112,7 +112,7 @@ node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
 # Install baseline rules, pointer file, and optional hooks (--hooks)
 node scripts/install.mjs --platform web --baseline [--agent claude] [--hooks] [--force] [--target ../my-app]
 
-# Install skills for a section (auto-prunes previous section skills by default; pass --keep to retain them)
+# Install skills for a section (prunes only superseded skills assigned to that same section; pass --keep to retain them)
 node scripts/install.mjs --platform web --skills web-react,shared-testing --section ui [--keep] --target ../my-app
 
 # Remove specific skills or uninstall completely
@@ -134,6 +134,8 @@ node scripts/validate.mjs
 # Run automated test suite (node:test)
 npm test
 ```
+
+Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies. Install updates print the catalog commit revision; pass `--no-update` to install from the current local revision.
 
 > **Auto-Update**: `install.mjs` automatically runs `git -C <source> pull --ff-only` before `--baseline` or `--skills` installs (pass `--no-update` to skip).
 
@@ -185,12 +187,12 @@ node scripts/mcp.mjs
 AGENTS.md              operating contract (copied into target project)
 GEMINI.md              pointer to AGENTS.md
 DESIGN.md              design law + design brief template (never overwritten)
-SKILLS.md              selection protocol + registry of all 75 skills
+SKILLS.md              selection protocol + registry of all 77 skills
 INSTALL_FOR_AGENTS.md  onboarding steps for AI agents
 rules/                 engineering rules (00-workflow through 09-context-and-token-budget)
 platforms/             web.md / mobile.md / desktop.md / backend.md
 hooks/                 antigravity-hooks.json (PreToolUse + PostToolUse)
-skills/<platform>/     75 section-scoped SKILL.md files (web, mobile, desktop, backend, shared)
+skills/<platform>/     77 section-scoped SKILL.md files (web, mobile, desktop, backend, shared)
 scripts/               install.mjs, validate.mjs, audit.mjs, doctor.mjs, learn.mjs, mcp.mjs, antigravity-hook.mjs, lib.mjs
 tests/                 zero-dependency node:test suite
 templates/             SKILL.template.md
@@ -222,5 +224,5 @@ Using `combo-skills` instead of a full agent operating system like [`affaan-m/EC
 2. **Subagent Context Isolation**: Single-context execution by default rather than ECC's 72 scoped subagents with restricted tool permissions. *Mitigated* via `shared-subagent-review` fresh-context reviewer prompts.
 3. **Cross-Session Memory & Continuous Learning**: No background memory daemon (`ecc memory`) or automated `continuous-learning-v2` git-history extractor. *Mitigated* via `shared-session-handoff` (`.agent/HANDOFF.md`) and `scripts/learn.mjs` (`.agent/LESSONS.md` + `## Pitfalls` promotion).
 4. **Security Auditing**: Does not bundle ECC's full AgentShield adversarial pipeline. *Mitigated* via zero-dep `scripts/audit.mjs` (secrets, Trojan Source/bidi Unicode, personal paths, debug logs) and `shared-skill-security`.
-5. **Catalog Size**: Curated 75-skill catalog rather than ECC's 328 skills / 99 commands across Go, Rust, Java, Django, Laravel, and ML/PyTorch. *Intentional trade-off* to keep context lean.
+5. **Catalog Size**: Curated 77-skill catalog rather than ECC's 328 skills / 99 commands across Go, Rust, Java, Django, Laravel, and ML/PyTorch. *Intentional trade-off* to keep context lean.
 6. **Multi-Harness Ecosystem & Token Routing**: No automatic model-tier routing or compaction triggers. *Mitigated* via `--agent` support across 9 harnesses and `rules/09-context-and-token-budget.md`.

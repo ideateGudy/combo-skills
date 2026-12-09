@@ -53,16 +53,28 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-inst-"));
   try {
     fs.mkdirSync(path.join(tmp, ".git"));
-    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--hooks", "--target", tmp]);
+    const baselineOut = runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--hooks", "--target", tmp]);
+    assert.match(baselineOut, /Catalog revision:/);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "hooks", "hooks.json")));
     assert.ok(fs.existsSync(path.join(tmp, ".git", "hooks", "pre-commit")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-brainstorming", "SKILL.md")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-writing-plans", "SKILL.md")));
     assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /shared-superpowers-writing-plans/);
+    const workflowRule = path.join(tmp, ".agent", "rules", "00-workflow.md");
+    fs.writeFileSync(workflowRule, "# Local workflow\n");
+    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--target", tmp]);
+    assert.equal(fs.readFileSync(workflowRule, "utf8"), "# Local workflow\n");
+    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--force", "--target", tmp]);
+    assert.notEqual(fs.readFileSync(workflowRule, "utf8"), "# Local workflow\n");
 
     assert.throws(() =>
       runNode(["scripts/install.mjs", "--platform", "web", "--skills", "backend-api-design", "--section", "api", "--target", tmp]),
     );
+    assert.throws(() => runNode([
+      "scripts/install.mjs", "--platform", "web",
+      "--skills", "web-hero-section,web-gsap-scrolltrigger,web-ui-library-research,web-unslop,web-responsive-layout,web-react",
+      "--section", "crowded", "--target", tmp,
+    ]), /section skill limit exceeded/);
 
     runNode(["scripts/install.mjs", "--platform", "web", "--skills", "backend-api-design", "--section", "api", "--allow-cross", "backend", "--target", tmp]);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "backend-api-design", "SKILL.md")));
