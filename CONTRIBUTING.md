@@ -17,6 +17,10 @@ node scripts/audit.mjs --target . --strict
 npm test
 ```
 
+Tests are grouped by feature in `tests/*.test.mjs`; keep shared process helpers in `tests/helpers.mjs`.
+The test runner executes files serially because validation updates the generated registry while the audit
+checks the repository tree.
+
 ## Commit Style
 Use Conventional Commits:
 - `feat(skills): ...`
