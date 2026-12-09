@@ -1151,6 +1151,27 @@
       "path": "skills/web/web-image-optimization"
     },
     {
+      "name": "web-interface-sound",
+      "platform": "web",
+      "description": "Design and implement subtle, procedural UI feedback sounds (clicks, toggles, success/error chimes) using the Web Audio API. Covers singleton AudioContext, user-mute/reduced-motion respect, ultra-short envelopes, and zero-asset bundling. Not for music apps or multi-track synthesis.",
+      "sections": [
+        "ui",
+        "audio",
+        "feedback",
+        "micro-interactions",
+        "settings"
+      ],
+      "tags": [
+        "web-audio",
+        "ui-sound",
+        "micro-interactions",
+        "feedback",
+        "a11y"
+      ],
+      "requires": [],
+      "path": "skills/web/web-interface-sound"
+    },
+    {
       "name": "web-logo-design",
       "platform": "web",
       "description": "Design and build a clean, scalable inline SVG logo (and favicon) for frontend projects that don't have one. Covers brief, 3 distinct concepts, black-first geometry, 16px legibility, and light/dark tone=\"auto\". Not for raster-only illustration.",
@@ -1314,6 +1335,28 @@
       "path": "skills/web/web-smooth-scroll-lenis"
     },
     {
+      "name": "web-sound-design",
+      "platform": "web",
+      "description": "Translate plain-English sound descriptions into procedural Web Audio API or Tone.js synthesis patches (oscillators, ADSR envelopes, filters, noise, and LFO modulation). Use when designing custom synth voices, game SFX, or audio presets in the browser. Not for static MP3/WAV file playback.",
+      "sections": [
+        "audio",
+        "sound-design",
+        "synth",
+        "sfx",
+        "presets"
+      ],
+      "tags": [
+        "web-audio",
+        "sound-design",
+        "synthesis",
+        "adsr",
+        "filter",
+        "sfx"
+      ],
+      "requires": [],
+      "path": "skills/web/web-sound-design"
+    },
+    {
       "name": "web-tailwindcss",
       "platform": "web",
       "description": "Configure and use Tailwind CSS v4 (CSS-first @import \"tailwindcss\", @theme design tokens, @tailwindcss/vite or @tailwindcss/postcss). Use when styling web apps with Tailwind. Not for React Native or Flutter.",
@@ -1334,29 +1377,6 @@
         "shared-design-tokens"
       ],
       "path": "skills/web/web-tailwindcss"
-    },
-    {
-      "name": "web-unslop",
-      "platform": "web",
-      "description": "Turn generic AI-looking UI into a deliberate, designed interface by stripping slop (purple gradients, glows, emoji labels, shouty copy, uneven spacing) and fixing craft pass-by-pass. Use when building or polishing web UI. Not for backend APIs.",
-      "sections": [
-        "ui",
-        "polish",
-        "hero",
-        "dashboard",
-        "landing"
-      ],
-      "tags": [
-        "design",
-        "polish",
-        "anti-slop",
-        "typography",
-        "spacing"
-      ],
-      "requires": [
-        "shared-design-tokens"
-      ],
-      "path": "skills/web/web-unslop"
     },
     {
       "name": "web-tonejs-audio",
@@ -1381,47 +1401,49 @@
       "path": "skills/web/web-tonejs-audio"
     },
     {
-      "name": "web-sound-design",
+      "name": "web-ui-library-research",
       "platform": "web",
-      "description": "Translate plain-English sound descriptions into procedural Web Audio API or Tone.js synthesis patches (oscillators, ADSR envelopes, filters, noise, and LFO modulation). Use when designing custom synth voices, game SFX, or audio presets in the browser. Not for static MP3/WAV file playback.",
-      "sections": [
-        "audio",
-        "sound-design",
-        "synth",
-        "sfx",
-        "presets"
-      ],
-      "tags": [
-        "web-audio",
-        "sound-design",
-        "synthesis",
-        "adsr",
-        "filter",
-        "sfx"
-      ],
-      "requires": [],
-      "path": "skills/web/web-sound-design"
-    },
-    {
-      "name": "web-interface-sound",
-      "platform": "web",
-      "description": "Design and implement subtle, procedural UI feedback sounds (clicks, toggles, success/error chimes) using the Web Audio API. Covers singleton AudioContext, user-mute/reduced-motion respect, ultra-short envelopes, and zero-asset bundling. Not for music apps or multi-track synthesis.",
+      "description": "Find and evaluate web component or page-template libraries for a UI section, then adapt selected patterns to the project's stack, design tokens, accessibility needs, and license constraints. Not for animation implementation.",
       "sections": [
         "ui",
-        "audio",
-        "feedback",
-        "micro-interactions",
-        "settings"
+        "components",
+        "layout",
+        "landing",
+        "dashboard",
+        "forms"
       ],
       "tags": [
-        "web-audio",
-        "ui-sound",
-        "micro-interactions",
-        "feedback",
-        "a11y"
+        "ui-library",
+        "component-library",
+        "templates",
+        "research",
+        "web-design"
       ],
       "requires": [],
-      "path": "skills/web/web-interface-sound"
+      "path": "skills/web/web-ui-library-research"
+    },
+    {
+      "name": "web-unslop",
+      "platform": "web",
+      "description": "Turn generic AI-looking UI into a deliberate, designed interface by stripping slop (purple gradients, glows, emoji labels, shouty copy, uneven spacing) and fixing craft pass-by-pass. Use when building or polishing web UI. Not for backend APIs.",
+      "sections": [
+        "ui",
+        "polish",
+        "hero",
+        "dashboard",
+        "landing"
+      ],
+      "tags": [
+        "design",
+        "polish",
+        "anti-slop",
+        "typography",
+        "spacing"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "path": "skills/web/web-unslop"
     }
   ]
 }
