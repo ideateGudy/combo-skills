@@ -77,6 +77,7 @@ Once `--baseline` is installed, `/combo-skills` routes these subcommands:
 | `/combo-skills reverse <url-or-app> [stack]` | Inspect shipped behavior with REA, decompose into tasks, and rebuild |
 | `/combo-skills build <description>` | Brainstorm and write a plan before implementation, then build and verify section by section |
 | `/combo-skills plan <section> --skills <a,b> --reason <why>` | Record a section plan before installing the selected skills |
+| `/combo-skills section <name> --status building\|verifying\|done` | Track implementation and verification evidence for a planned section |
 | `/combo-skills release [<section>]` | Configure and execute declared release gates, then save sanitized check results |
 | `/combo-skills verify [<section>]` | 6-phase verification gate (build, typecheck, lint, tests, `audit.mjs`, diff) |
 | `/combo-skills review [<section>]` | Fresh-context isolated review (code, security, architect, DB, silent-failure, PR-test) |
@@ -133,9 +134,16 @@ node scripts/audit.mjs --target ../my-app [--staged] [--strict]
 # Workspace health check (baseline files, DESIGN.md brief, ACTIVE_SKILLS.md parity, package manager)
 node scripts/doctor.mjs --target ../my-app [--agent claude] [--json]
 
-# Preview and execute configured release gates (execution writes a sanitized report)
+# Preview and execute configured release gates (deployment and rollback require explicit flags)
 node scripts/release.mjs --target ../my-app --dry-run
 node scripts/release.mjs --target ../my-app --json
+node scripts/release.mjs --target ../my-app --environment staging --include-deployments
+node scripts/release.mjs --target ../my-app --environment production --evidence release-approval=https://tracker.example/releases/123
+
+# Advance a section through build and verification; done requires an evidence reference
+node scripts/section.mjs --section auth --status building --target ../my-app
+node scripts/section.mjs --section auth --status verifying --target ../my-app
+node scripts/section.mjs --section auth --status done --evidence "npm test and npm run build passed" --target ../my-app
 
 # Record & promote error lessons
 node scripts/learn.mjs --error "<what broke>" --fix "<what fixed it>" [--skill <name>] --target ../my-app
@@ -148,6 +156,8 @@ npm test
 ```
 
 Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies; preview the exact file actions first with `--baseline --force --dry-run`. Installs pin the catalog revision in `ACTIVE_SKILLS.md` and SHA-256 hashes of installed skills in `SKILL_LOCK.json`; `doctor.mjs` detects drift. Record a section plan with `plan.mjs` before installing its skills. Baseline setup adds `.agent/RELEASE_CHECKS.json`; configure it from real project scripts and CI, preview with `release.mjs --dry-run`, then run checks and review `.agent/RELEASE_REPORT.json`.
+
+Sections move through `planned → installed → building → verifying → done`; `section.mjs` records the latter three states, and `done` requires evidence. `doctor.mjs` checks the evidence and planned skill presence. Release checks classify local commands, deployments, rollbacks, and manual gates. Deployment and rollback checks require `--environment staging|production` and their matching `--include-*` flag. Required manual gates need `--evidence <check-id>=<reference>`. Saved reports include git revision/dirty state and SHA-256 hashes for the profile and skill lock.
 
 > **Auto-Update**: `install.mjs` automatically runs `git -C <source> pull --ff-only` before `--baseline` or `--skills` installs (pass `--no-update` to skip).
 

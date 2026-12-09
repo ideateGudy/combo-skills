@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { HARNESSES, detectPackageManager, resolveHarness } from "./lib.mjs";
 import { createSkillLock } from "./skill-lock.mjs";
+import { readSectionPlans } from "./section-plan.mjs";
 
 const USAGE = `combo-skills workspace doctor (zero dependencies)
 
@@ -69,6 +70,19 @@ const activePath = path.join(agentDir, "ACTIVE_SKILLS.md");
 if (!fs.existsSync(activePath)) add("warning", `missing ${harness.dir}/ACTIVE_SKILLS.md`, "active-skills");
 else {
   const activeText = fs.readFileSync(activePath, "utf8");
+  const sectionPlans = readSectionPlans(activeText);
+  const seenSections = new Set();
+  for (const plan of sectionPlans) {
+    if (seenSections.has(plan.section)) add("error", `duplicate section plan "${plan.section}"`, `section:${plan.section}`);
+    seenSections.add(plan.section);
+    if (!["planned", "installed", "building", "verifying", "done"].includes(plan.status)) add("error", `section "${plan.section}" has invalid status "${plan.status}"`, `section:${plan.section}`);
+    if (plan.status === "done") {
+      if (!plan.evidence) add("error", `section "${plan.section}" is marked done without verification evidence`, `section:${plan.section}`);
+      const missing = plan.skills.filter((skill) => !installed.includes(skill));
+      if (missing.length) add("error", `section "${plan.section}" is done but required skill(s) are not installed: ${missing.join(", ")}`, `section:${plan.section}`);
+    }
+  }
+  if (sectionPlans.length) add("ok", `${sectionPlans.length} section plan(s) checked`, "section-plans");
   for (const skill of installed) {
     if (skill !== "combo-skills" && !activeText.includes(`| ${skill} |`)) {
       add("warning", `${harness.dir}/skills/${skill} is installed but not logged in ACTIVE_SKILLS.md`, `active-skill:${skill}`);
@@ -129,8 +143,15 @@ else {
           add("error", `release check #${index + 1} has an empty or duplicate id`, `release-check:${index + 1}`);
         } else if (check.command.length > 0 && check.command[0].trim() === "") {
           add("error", `release check "${check.id}" has an empty executable`, `release-check:${check.id}`);
-        } else if (check.required && check.command.length === 0) {
-          add("warning", `required release check "${check.id}" has no command; document manual evidence or configure a real command`, `release-check:${check.id}`);
+        } else {
+          const kind = check.kind || "command";
+          const environment = check.environment || "local";
+          if (!["command", "deployment", "rollback", "manual"].includes(kind)) add("error", `release check "${check.id}" has invalid kind "${kind}"`, `release-check:${check.id}`);
+          if (!["local", "staging", "production", "any"].includes(environment)) add("error", `release check "${check.id}" has invalid environment "${environment}"`, `release-check:${check.id}`);
+          if (kind === "manual" && check.command.length) add("error", `manual release check "${check.id}" must not have a command`, `release-check:${check.id}`);
+          if (kind === "deployment" && !["staging", "production"].includes(environment)) add("error", `deployment check "${check.id}" must target staging or production`, `release-check:${check.id}`);
+          if (kind === "rollback" && !["staging", "production"].includes(environment)) add("error", `rollback check "${check.id}" must target staging or production`, `release-check:${check.id}`);
+          if (check.required && check.command.length === 0 && kind !== "manual") add("warning", `required release check "${check.id}" has no command; configure a real command`, `release-check:${check.id}`);
         }
         if (check && typeof check.id === "string") seenCheckIds.add(check.id);
       }

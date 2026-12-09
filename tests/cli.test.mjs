@@ -6,7 +6,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { HARNESSES, ROOT, detectPackageManager, loadSkills, parseFrontmatter, resolveHarness } from "../scripts/lib.mjs";
 import { inspectCatalog } from "../scripts/catalog.mjs";
-import { runReleaseChecks } from "../scripts/release-runner.mjs";
+import { collectReleaseProvenance, resolveReleaseCommand, runReleaseChecks } from "../scripts/release-runner.mjs";
+import { readSectionPlans, setSectionPlanStatus } from "../scripts/section-plan.mjs";
 import { evaluateHookPayload } from "../scripts/antigravity-hook.mjs";
 import { handleMcpRequest } from "../scripts/mcp.mjs";
 
@@ -111,8 +112,58 @@ test("release runner validates and executes configured checks without a shell", 
     }, { target: tmp, showOutput: false });
     assert.equal(missingPackageScript.checks[0].status, "invalid");
 
+    const workspace = path.join(tmp, "packages", "ui");
+    fs.mkdirSync(workspace, { recursive: true });
+    fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ workspaces: ["packages/*"] }));
+    fs.writeFileSync(path.join(workspace, "package.json"), JSON.stringify({ name: "@test/ui", scripts: { build: "node build.mjs" } }));
+    fs.writeFileSync(path.join(workspace, "build.mjs"), "process.exitCode = 0;\n");
+    const workspaceCheck = runReleaseChecks({
+      version: 1,
+      releaseTarget: "staging",
+      checks: [{ id: "workspace-build", required: true, command: ["npm", "run", "build", "--workspace", "@test/ui"] }],
+    }, { target: tmp, showOutput: false });
+    assert.equal(workspaceCheck.checks[0].status, "passed");
+    assert.throws(() => resolveReleaseCommand(["npm", "run", "test", "--workspace", "@test/ui"], tmp), /missing from workspace/);
+    const nested = path.join(tmp, "packages", "nested", "tooling");
+    fs.mkdirSync(nested, { recursive: true });
+    fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ workspaces: ["packages/**"] }));
+    fs.writeFileSync(path.join(nested, "package.json"), JSON.stringify({ name: "@test/tooling", scripts: { lint: "node build.mjs" } }));
+    fs.writeFileSync(path.join(nested, "build.mjs"), "process.exitCode = 0;\n");
+    const nestedCheck = runReleaseChecks({ version: 1, releaseTarget: "staging", checks: [
+      { id: "nested-lint", required: true, command: ["npm", "run", "lint", "--workspace", "@test/tooling"] },
+    ] }, { target: tmp, showOutput: false });
+    assert.equal(nestedCheck.checks[0].status, "passed");
+
+    fs.writeFileSync(path.join(tmp, "deploy.mjs"), "process.exitCode = 0;\n");
+    const gated = { version: 1, releaseTarget: "staging", checks: [
+      { id: "deploy", kind: "deployment", environment: "staging", required: true, command: [process.execPath, "deploy.mjs"] },
+      { id: "rollback", kind: "rollback", environment: "staging", required: false, command: [process.execPath, "deploy.mjs"] },
+    ] };
+    const defaultReport = runReleaseChecks(gated, { target: tmp, showOutput: false });
+    assert.equal(defaultReport.status, "passed_with_skips");
+    assert.deepEqual(defaultReport.checks.map((check) => check.status), ["skipped", "skipped"]);
+    const deploymentReport = runReleaseChecks(gated, { target: tmp, environment: "staging", includeDeployments: true, showOutput: false });
+    assert.equal(deploymentReport.checks[0].status, "passed");
+    assert.equal(deploymentReport.checks[1].status, "skipped");
+    const rollbackReport = runReleaseChecks(gated, { target: tmp, environment: "staging", includeDeployments: true, includeRollbacks: true, showOutput: false });
+    assert.equal(rollbackReport.checks[1].status, "passed");
+    assert.equal(runReleaseChecks(gated, { target: tmp, environment: "staging", showOutput: false }).status, "blocked");
+    assert.throws(() => runReleaseChecks({ ...gated, checks: [{ ...gated.checks[0], environment: "local" }] }, { target: tmp }), /must target staging or production/);
+
+    const manual = { version: 1, releaseTarget: "production", checks: [{ id: "approval", kind: "manual", environment: "production", required: true, command: [] }] };
+    assert.equal(runReleaseChecks(manual, { target: tmp, environment: "production", showOutput: false }).status, "failed");
+    const evidenced = runReleaseChecks(manual, { target: tmp, environment: "production", evidence: new Map([["approval", "https://tracker.example/releases/123"]]), showOutput: false });
+    assert.equal(evidenced.checks[0].status, "evidence_recorded");
+    assert.equal(runReleaseChecks(manual, { target: tmp, environment: "production", evidence: new Map([["approval", "https://tracker.example/?token=secret"]]), showOutput: false }).status, "failed");
+    assert.equal(runReleaseChecks(manual, { target: tmp, environment: "production", evidence: new Map([["approval", "https://tracker.example/?access_token=secret"]]), showOutput: false }).status, "failed");
+
     const agentDir = path.join(tmp, ".agent");
-    fs.mkdirSync(agentDir);
+    fs.mkdirSync(agentDir, { recursive: true });
+    fs.writeFileSync(path.join(agentDir, "SKILL_LOCK.json"), "{}\n");
+    const provenance = collectReleaseProvenance({ target: tmp, agentDir, profileBytes: Buffer.from(JSON.stringify(manual)) });
+    assert.match(provenance.profileSha256, /^[a-f0-9]{64}$/);
+    assert.match(provenance.skillLockSha256, /^[a-f0-9]{64}$/);
+
     fs.writeFileSync(path.join(agentDir, "RELEASE_CHECKS.json"), JSON.stringify({
       version: 1,
       releaseTarget: "staging",
@@ -355,7 +406,18 @@ test("all supported agent harnesses complete baseline, plan, install, doctor, an
       assert.ok(fs.existsSync(path.join(activeDir, "SKILL_LOCK.json")), `${agentName} skill lock`);
       runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "smoke", "--skills", "shared-testing", "--reason", "Harness lifecycle coverage", "--agent", agentName, "--target", tmp]);
       runRawNode(["scripts/install.mjs", "--platform", "web", "--skills", "shared-testing", "--section", "smoke", "--agent", agentName, "--no-update", "--target", tmp]);
-      assert.match(fs.readFileSync(path.join(activeDir, "ACTIVE_SKILLS.md"), "utf8"), /\| smoke \| web \| shared-testing \| Harness lifecycle coverage \| installed \|/);
+      const activeFile = path.join(activeDir, "ACTIVE_SKILLS.md");
+      assert.match(fs.readFileSync(activeFile, "utf8"), /\| smoke \| web \| shared-testing \| Harness lifecycle coverage \| installed \|\s+\|/);
+      runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "building", "--agent", agentName, "--target", tmp]);
+      runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "verifying", "--agent", agentName, "--target", tmp]);
+      assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--agent", agentName, "--target", tmp]));
+      fs.writeFileSync(activeFile, setSectionPlanStatus(fs.readFileSync(activeFile, "utf8"), "smoke", "done"));
+      let incomplete;
+      try { runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]); }
+      catch (error) { incomplete = JSON.parse(error.stdout); }
+      assert.ok(incomplete.checks.some((check) => check.id === "section:smoke" && check.status === "error"));
+      runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "tests and audit passed", "--agent", agentName, "--target", tmp]);
+      assert.equal(readSectionPlans(fs.readFileSync(activeFile, "utf8"))[0].evidence, "tests and audit passed");
       const report = JSON.parse(runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]));
       assert.equal(report.summary.error, 0, `${agentName} doctor errors`);
       assert.ok(report.checks.some((check) => check.id === "skill-lock" && check.status === "ok"), `${agentName} skill hashes`);

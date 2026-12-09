@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { detectPackageManager } from "./lib.mjs";
 
 const PACKAGE_MANAGER_CLI = {
@@ -12,6 +14,8 @@ const PACKAGE_MANAGER_CLI = {
 };
 const MAX_BUFFER = 10 * 1024 * 1024;
 const TIMEOUT_MS = 30 * 60 * 1000;
+const CHECK_KINDS = new Set(["command", "deployment", "rollback", "manual"]);
+const ENVIRONMENTS = new Set(["local", "staging", "production", "any"]);
 
 export function validateReleaseProfile(profile) {
   if (!profile || profile.version !== 1 || typeof profile.releaseTarget !== "string" || !profile.releaseTarget.trim() || !Array.isArray(profile.checks)) {
@@ -24,6 +28,13 @@ export function validateReleaseProfile(profile) {
     }
     if (ids.has(check.id)) throw new Error(`duplicate release check id "${check.id}"`);
     ids.add(check.id);
+    const kind = check.kind || "command";
+    const environment = check.environment || "local";
+    if (!CHECK_KINDS.has(kind)) throw new Error(`release check "${check.id}" has unsupported kind "${kind}"`);
+    if (!ENVIRONMENTS.has(environment)) throw new Error(`release check "${check.id}" has unsupported environment "${environment}"`);
+    if (kind === "rollback" && !["staging", "production"].includes(environment)) throw new Error(`rollback check "${check.id}" must target staging or production`);
+    if (kind === "deployment" && !["staging", "production"].includes(environment)) throw new Error(`deployment check "${check.id}" must target staging or production`);
+    if (kind === "manual" && check.command.length) throw new Error(`manual check "${check.id}" must not include a command`);
     if (check.command.some((part) => part.includes("\0"))) throw new Error(`release check "${check.id}" contains a null byte`);
     if (check.command.length && !check.command[0].trim()) throw new Error(`release check "${check.id}" has an empty executable`);
   }
@@ -59,6 +70,115 @@ function resolvePackageManagerCli(manager) {
   return candidates.find((candidate) => fs.existsSync(candidate)) || null;
 }
 
+function getWorkspacePatterns(target, rootPackage) {
+  const workspaces = Array.isArray(rootPackage.workspaces) ? rootPackage.workspaces : rootPackage.workspaces?.packages;
+  if (Array.isArray(workspaces)) return workspaces;
+  const pnpmFile = path.join(target, "pnpm-workspace.yaml");
+  if (!fs.existsSync(pnpmFile)) return [];
+  const yaml = fs.readFileSync(pnpmFile, "utf8");
+  const section = yaml.match(/^packages:\s*\r?\n((?:\s+-\s*[^\r\n]+\r?\n?)*)/m)?.[1] || "";
+  return [...section.matchAll(/^\s+-\s*(?:"([^"]+)"|'([^']+)'|([^#\s]+))/gm)].map((match) => match[1] || match[2] || match[3]);
+}
+
+function expandWorkspacePattern(target, pattern) {
+  const normalized = pattern.replaceAll("\\", "/").replace(/^\.\//, "").replace(/\/$/, "");
+  if (!normalized || normalized.split("/").includes("..")) return [];
+  const segments = normalized.split("/");
+  const found = [];
+  const visit = (directory, index) => {
+    if (index === segments.length) {
+      if (fs.existsSync(path.join(directory, "package.json"))) found.push(directory);
+      return;
+    }
+    const segment = segments[index];
+    if (segment === "**") {
+      visit(directory, index + 1);
+      if (!fs.existsSync(directory)) return;
+      for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (entry.isDirectory() && !entry.isSymbolicLink() && !["node_modules", ".git", ".agent", ".codex", ".claude"].includes(entry.name)) {
+          visit(path.join(directory, entry.name), index);
+        }
+      }
+      return;
+    }
+    const wildcard = segment.includes("*") || segment.includes("?");
+    const escaped = segment.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+    const expression = new RegExp(`^${escaped.replaceAll("*", ".*").replaceAll("?", ".")}$`);
+    if (!wildcard) {
+      const next = path.join(directory, segment);
+      if (fs.existsSync(next) && fs.statSync(next).isDirectory()) visit(next, index + 1);
+      return;
+    }
+    if (!fs.existsSync(directory)) return;
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      if (entry.isDirectory() && !entry.isSymbolicLink() && expression.test(entry.name) && !["node_modules", ".git", ".agent", ".codex", ".claude"].includes(entry.name)) {
+        visit(path.join(directory, entry.name), index + 1);
+      }
+    }
+  };
+  visit(target, 0);
+  return found;
+}
+
+function readWorkspacePackages(target, rootPackage) {
+  const patterns = getWorkspacePatterns(target, rootPackage);
+  const included = new Set(patterns.filter((pattern) => !pattern.startsWith("!")).flatMap((pattern) => expandWorkspacePattern(target, pattern)));
+  const excluded = new Set(patterns.filter((pattern) => pattern.startsWith("!")).flatMap((pattern) => expandWorkspacePattern(target, pattern.slice(1))));
+  const directories = [...included].filter((directory) => !excluded.has(directory));
+  return directories.flatMap((directory) => {
+    try {
+      const manifest = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
+      return [{ directory, relativePath: path.relative(target, directory).replaceAll(path.sep, "/"), manifest }];
+    } catch { return []; }
+  });
+}
+
+function workspaceSelectors(manager, args) {
+  const selectors = [];
+  if (manager === "yarn") {
+    if (args[0] === "workspace" && args[1]) selectors.push(args[1]);
+    return selectors;
+  }
+  const flags = manager === "npm" ? ["--workspace", "-w"] : ["--filter", "-F"];
+  for (let index = 0; index < args.length; index++) {
+    const argument = args[index];
+    if (flags.includes(argument) && args[index + 1]) selectors.push(args[++index]);
+    else {
+      const flag = flags.find((candidate) => argument.startsWith(`${candidate}=`));
+      if (flag) selectors.push(argument.slice(flag.length + 1));
+    }
+  }
+  return selectors;
+}
+
+function configuredScriptName(manager, args) {
+  if (manager === "yarn" && args[0] === "workspace") return args[2] === "run" ? args[3] : args[2];
+  const runIndex = args.indexOf("run");
+  if (runIndex >= 0) return args[runIndex + 1];
+  if (manager !== "bun" && args[0] === "test") return "test";
+  return null;
+}
+
+function validatePackageScript(manager, args, target, rootPackage) {
+  const scriptName = configuredScriptName(manager, args);
+  if (!scriptName) return;
+  const selectors = workspaceSelectors(manager, args);
+  if (!selectors.length) {
+    if (!Object.hasOwn(rootPackage.scripts || {}, scriptName)) throw new Error(`package script "${scriptName}" is not defined in the root package.json; specify a workspace if it belongs to a package`);
+    return;
+  }
+  const workspaces = readWorkspacePackages(target, rootPackage);
+  const selected = selectors.map((selector) => {
+    const packageSelector = selector.replace(/^\.\.\./, "").replace(/\.\.\.$/, "");
+    const matches = workspaces.filter((workspace) => workspace.manifest.name === packageSelector || workspace.relativePath === packageSelector);
+    if (!matches.length) throw new Error(`workspace "${selector}" is not declared in the root workspace configuration`);
+    return matches;
+  }).flat();
+  const unique = [...new Map(selected.map((workspace) => [workspace.directory, workspace])).values()];
+  const missing = unique.filter((workspace) => !Object.hasOwn(workspace.manifest.scripts || {}, scriptName));
+  if (missing.length) throw new Error(`package script "${scriptName}" is missing from workspace(s): ${missing.map((workspace) => workspace.relativePath).join(", ")}`);
+}
+
 export function resolveReleaseCommand(command, target) {
   const [executable, ...args] = command;
   if (["cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "sh", "bash", "zsh"].includes(path.basename(executable).toLowerCase())) {
@@ -73,10 +193,7 @@ export function resolveReleaseCommand(command, target) {
     let packageJson;
     try { packageJson = JSON.parse(fs.readFileSync(packageFile, "utf8")); }
     catch { throw new Error(`${manager} release commands require a valid package.json`); }
-    const scriptName = args[0] === "run" ? args[1] : manager !== "bun" && args[0] === "test" ? "test" : null;
-    if (scriptName && !Object.hasOwn(packageJson.scripts || {}, scriptName)) {
-      throw new Error(`package script "${scriptName}" is not defined in package.json`);
-    }
+    validatePackageScript(manager, args, target, packageJson);
     if (process.platform === "win32" && manager !== "bun") {
       const cli = resolvePackageManagerCli(manager);
       if (!cli) throw new Error(`could not resolve ${manager}'s JavaScript CLI on Windows; use a directly executable command or check the package manager installation`);
@@ -96,16 +213,45 @@ export function resolveReleaseCommand(command, target) {
   return { executable: resolved, args };
 }
 
-function runOne(check, target, dryRun, showOutput = true) {
+function skipReason(check, { environment, includeDeployments, includeRollbacks }) {
+  const checkEnvironment = check.environment || "local";
+  if (checkEnvironment !== "any" && checkEnvironment !== environment) return `environment ${checkEnvironment} not selected`;
+  if (check.kind === "deployment" && !includeDeployments) return "deployment command requires --include-deployments";
+  if (check.kind === "rollback" && !includeRollbacks) return "rollback command requires --include-rollbacks";
+  return null;
+}
+
+function normalizeEvidence(reference) {
+  if (typeof reference !== "string") return null;
+  const normalized = reference.trim();
+  if (!normalized || normalized.length > 500 || /[\u0000-\u001f\u007f]/.test(normalized)) return null;
+  if (/(?:^|[?&;\s])(?:access[_-]?token|refresh[_-]?token|token|secret|password|api[_-]?key|signature|credential|authorization)=/i.test(normalized)) return null;
+  try {
+    const url = new URL(normalized);
+    if (url.username || url.password) return null;
+  } catch { /* Evidence may be a human-readable test or ticket reference. */ }
+  return normalized;
+}
+
+function runOne(check, target, options) {
   const started = Date.now();
-  const base = { id: check.id, required: check.required };
+  const kind = check.kind || "command";
+  const environment = check.environment || "local";
+  const base = { id: check.id, kind, environment, required: check.required };
+  const reason = skipReason({ ...check, kind }, options);
+  if (reason) return { ...base, status: "skipped", reason, durationMs: 0 };
+  if (kind === "manual") {
+    const evidence = normalizeEvidence(options.evidence.get(check.id));
+    if (evidence) return { ...base, status: "evidence_recorded", evidenceRef: evidence, durationMs: 0 };
+    return { ...base, status: check.required ? "missing_evidence" : "skipped", reason: "manual evidence was not supplied", durationMs: 0 };
+  }
   if (!check.command.length) {
-    return { ...base, status: check.required ? "unconfigured" : "skipped", durationMs: 0 };
+    return { ...base, status: check.required ? "unconfigured" : "skipped", reason: "no command configured", durationMs: 0 };
   }
   let command;
   try { command = resolveReleaseCommand(check.command, target); }
   catch (error) { return { ...base, status: "invalid", durationMs: 0, error: error.message }; }
-  if (dryRun) return { ...base, status: "planned", durationMs: 0 };
+  if (options.dryRun) return { ...base, status: "planned", durationMs: 0 };
   const child = spawnSync(command.executable, command.args, {
     cwd: target,
     encoding: "utf8",
@@ -114,8 +260,8 @@ function runOne(check, target, dryRun, showOutput = true) {
     shell: false,
     stdio: "pipe",
   });
-  if (showOutput && child.stdout) process.stdout.write(child.stdout);
-  if (showOutput && child.stderr) process.stderr.write(child.stderr);
+  if (options.showOutput && child.stdout) process.stdout.write(child.stdout);
+  if (options.showOutput && child.stderr) process.stderr.write(child.stderr);
   const durationMs = Date.now() - started;
   if (child.error) {
     const status = child.error.code === "ETIMEDOUT" ? "timed_out" : "failed";
@@ -124,19 +270,51 @@ function runOne(check, target, dryRun, showOutput = true) {
   return { ...base, status: child.status === 0 ? "passed" : "failed", exitCode: child.status, durationMs };
 }
 
-export function runReleaseChecks(profile, { target, dryRun = false, platform = os.platform(), showOutput = true } = {}) {
+export function collectReleaseProvenance({ target, agentDir, profileBytes }) {
+  let revision = null;
+  let dirty = null;
+  try {
+    revision = execFileSync("git", ["-C", target, "rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+    dirty = Boolean(execFileSync("git", ["-C", target, "status", "--porcelain"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim());
+  } catch { /* a non-git target has no source revision */ }
+  const skillLock = path.join(agentDir, "SKILL_LOCK.json");
+  const skillLockSha256 = fs.existsSync(skillLock) ? crypto.createHash("sha256").update(fs.readFileSync(skillLock)).digest("hex") : null;
+  const profileSha256 = crypto.createHash("sha256").update(profileBytes).digest("hex");
+  return { revision, dirty, profileSha256, skillLockSha256 };
+}
+
+export function runReleaseChecks(profile, {
+  target,
+  dryRun = false,
+  environment = "local",
+  includeDeployments = false,
+  includeRollbacks = false,
+  evidence = new Map(),
+  provenance = {},
+  platform = os.platform(),
+  showOutput = true,
+} = {}) {
   validateReleaseProfile(profile);
+  if (!ENVIRONMENTS.has(environment) || environment === "any") throw new Error("execution environment must be local, staging, or production");
+  if (evidence && !(evidence instanceof Map)) throw new Error("evidence must be a Map of check IDs to references");
   const startedAt = new Date().toISOString();
-  const checks = profile.checks.map((check) => runOne(check, target, dryRun, showOutput));
-  const requiredFailure = checks.some((check) => check.required && !["passed", "planned"].includes(check.status));
-  const optionalIssue = checks.some((check) => !check.required && !["passed", "planned"].includes(check.status));
-  const status = requiredFailure ? "failed" : dryRun ? "planned" : optionalIssue ? "passed_with_warnings" : "passed";
+  const options = { target, dryRun, environment, includeDeployments, includeRollbacks, evidence, showOutput };
+  const checks = profile.checks.map((check) => runOne(check, target, options));
+  const completed = new Set(["passed", "planned", "evidence_recorded", "skipped"]);
+  const requiredFailure = checks.some((check) => check.required && !completed.has(check.status));
+  const requiredOptInMissing = checks.some((check) => check.required && check.status === "skipped" && /requires --include-(?:deployments|rollbacks)/.test(check.reason || ""));
+  const optionalIssue = checks.some((check) => !check.required && !completed.has(check.status));
+  const anySkipped = checks.some((check) => check.status === "skipped");
+  const status = requiredFailure ? "failed" : requiredOptInMissing ? "blocked" : dryRun ? "planned" : optionalIssue ? "passed_with_warnings" : anySkipped ? "passed_with_skips" : "passed";
   return {
     version: 1,
     releaseTarget: profile.releaseTarget,
+    environment,
     platform,
     startedAt,
+    finishedAt: new Date().toISOString(),
     status,
+    provenance,
     checks,
   };
 }
