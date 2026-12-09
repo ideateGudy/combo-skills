@@ -70,7 +70,10 @@ if (!dryRun) {
 }
 if (json) console.log(JSON.stringify(report, null, 2));
 else {
-  for (const check of report.checks) console.log(`${check.status.padEnd(16)} ${check.id}${check.error ? `: ${check.error}` : ""}`);
+  for (const check of report.checks) {
+    const detail = check.error || check.reason;
+    console.log(`${check.status.padEnd(16)} ${check.id}${detail ? `: ${detail}` : ""}`);
+  }
   console.log(`Release report: ${report.status}${dryRun ? " (dry run; no report file written)" : ` (${path.relative(target, path.join(agentDir, "RELEASE_REPORT.json"))})`}`);
 }
 process.exit(["failed", "blocked"].includes(report.status) ? 1 : 0);

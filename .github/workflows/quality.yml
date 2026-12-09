@@ -5,14 +5,34 @@ on:
   pull_request:
 
 jobs:
+  package-manager-smoke:
+    name: ${{ matrix.manager }} nested workspace
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        manager: [npm, pnpm, yarn, bun]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Install package manager
+        if: matrix.manager != 'npm' && matrix.manager != 'bun'
+        run: npm install --global "${{ matrix.manager }}@latest"
+      - uses: oven-sh/setup-bun@v2
+        if: matrix.manager == 'bun'
+      - name: Run release command against nested workspace
+        run: node scripts/package-manager-smoke.mjs "${{ matrix.manager }}"
+
   validate-test-audit:
     name: Node ${{ matrix.node }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        node: [18, 20, 22, 24]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24, 26]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

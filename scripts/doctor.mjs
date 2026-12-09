@@ -4,21 +4,24 @@ import path from "node:path";
 import { HARNESSES, detectPackageManager, resolveHarness } from "./lib.mjs";
 import { createSkillLock } from "./skill-lock.mjs";
 import { readSectionPlans } from "./section-plan.mjs";
+import { collectSectionEvidence, isSectionEvidenceCurrent } from "./section-evidence.mjs";
 
 const USAGE = `combo-skills workspace doctor (zero dependencies)
 
-  node scripts/doctor.mjs [--target <dir>] [--agent ${Object.keys(HARNESSES).join("|")}] [--json]`;
+  node scripts/doctor.mjs [--target <dir>] [--agent ${Object.keys(HARNESSES).join("|")}] [--json] [--strict]`;
 
 const argv = process.argv.slice(2);
 let target = process.cwd();
 let agent = "antigravity";
 let json = false;
+let strict = false;
 
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--target") target = path.resolve(argv[++i] || ".");
   else if (a === "--agent") agent = (argv[++i] || "antigravity").toLowerCase();
   else if (a === "--json") json = true;
+  else if (a === "--strict") strict = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
   else { console.error(`error: unknown argument ${a}\n\n${USAGE}`); process.exit(1); }
 }
@@ -71,13 +74,25 @@ if (!fs.existsSync(activePath)) add("warning", `missing ${harness.dir}/ACTIVE_SK
 else {
   const activeText = fs.readFileSync(activePath, "utf8");
   const sectionPlans = readSectionPlans(activeText);
+  const hasDoneSections = sectionPlans.some((plan) => plan.status === "done");
+  const currentSectionEvidence = hasDoneSections ? collectSectionEvidence({ target, agentDir, summary: "" }) : null;
   const seenSections = new Set();
   for (const plan of sectionPlans) {
     if (seenSections.has(plan.section)) add("error", `duplicate section plan "${plan.section}"`, `section:${plan.section}`);
     seenSections.add(plan.section);
     if (!["planned", "installed", "building", "verifying", "done"].includes(plan.status)) add("error", `section "${plan.section}" has invalid status "${plan.status}"`, `section:${plan.section}`);
     if (plan.status === "done") {
-      if (!plan.evidence) add("error", `section "${plan.section}" is marked done without verification evidence`, `section:${plan.section}`);
+      if (!plan.verification) add("error", `section "${plan.section}" is marked done without a verification summary`, `section:${plan.section}`);
+      if (!plan.checks.length || plan.checks.some((check) => check.outcome !== "passed")) add("error", `section "${plan.section}" has missing or failed verification checks`, `section:${plan.section}:checks`);
+      if (!plan.skillLockSha256 || !Number.isFinite(Date.parse(plan.verifiedAt))) {
+        add("error", `section "${plan.section}" has incomplete or legacy evidence; rerun verification and record it again`, `section:${plan.section}`);
+      } else if (plan.skillLockSha256 !== currentSectionEvidence?.skillLockSha256) {
+        add("error", `section "${plan.section}" verification evidence is stale; the skill lock changed`, `section:${plan.section}:stale`);
+      } else if (!plan.revision || !plan.sourceSha256 || !currentSectionEvidence?.revision || !currentSectionEvidence?.sourceSha256) {
+        add("warning", `section "${plan.section}" evidence cannot be checked because the target is not a readable git checkout`, `section:${plan.section}:source`);
+      } else if (!isSectionEvidenceCurrent(plan, currentSectionEvidence)) {
+        add("error", `section "${plan.section}" verification evidence is stale; source or skill-lock contents changed`, `section:${plan.section}:stale`);
+      }
       const missing = plan.skills.filter((skill) => !installed.includes(skill));
       if (missing.length) add("error", `section "${plan.section}" is done but required skill(s) are not installed: ${missing.join(", ")}`, `section:${plan.section}`);
     }
@@ -181,4 +196,4 @@ if (json) {
   }
   console.log(`\nDoctor summary (${agent}): ${counts.error} error(s), ${counts.warning} warning(s). Workspace status: ${status}.`);
 }
-process.exit(counts.error ? 1 : 0);
+process.exit(counts.error ? 1 : strict && counts.warning ? 2 : 0);

@@ -12,6 +12,9 @@ const PACKAGE_MANAGER_CLI = {
   pnpm: [["pnpm", "bin", "pnpm.cjs"], ["corepack", "dist", "pnpm.js"]],
   yarn: [["yarn", "bin", "yarn.js"], ["corepack", "dist", "yarn.js"]],
 };
+const PACKAGE_MANAGER_BINARIES = {
+  pnpm: [["pnpm", "pnpm.exe"]],
+};
 const MAX_BUFFER = 10 * 1024 * 1024;
 const TIMEOUT_MS = 30 * 60 * 1000;
 const CHECK_KINDS = new Set(["command", "deployment", "rollback", "manual"]);
@@ -66,6 +69,14 @@ function resolvePackageManagerCli(manager) {
       for (const relativePath of relativePaths) candidates.push(path.join(directory, "node_modules", ...relativePath));
     }
     for (const relativePath of relativePaths) candidates.push(path.join(path.dirname(process.execPath), "node_modules", ...relativePath));
+  }
+  return candidates.find((candidate) => fs.existsSync(candidate)) || null;
+}
+
+function resolvePackageManagerBinary(manager) {
+  const candidates = [];
+  for (const directory of (process.env.PATH || "").split(path.delimiter)) {
+    for (const relativePath of PACKAGE_MANAGER_BINARIES[manager] || []) candidates.push(path.join(directory, "node_modules", ...relativePath));
   }
   return candidates.find((candidate) => fs.existsSync(candidate)) || null;
 }
@@ -139,6 +150,8 @@ function workspaceSelectors(manager, args) {
     if (args[0] === "workspace" && args[1]) selectors.push(args[1]);
     return selectors;
   }
+  if ((manager === "pnpm" && args.some((argument) => ["-r", "--recursive"].includes(argument)))
+    || (["npm", "bun"].includes(manager) && args.includes("--workspaces"))) selectors.push("*");
   const flags = manager === "npm" ? ["--workspace", "-w"] : ["--filter", "-F"];
   for (let index = 0; index < args.length; index++) {
     const argument = args[index];
@@ -153,13 +166,32 @@ function workspaceSelectors(manager, args) {
 
 function configuredScriptName(manager, args) {
   if (manager === "yarn" && args[0] === "workspace") return args[2] === "run" ? args[3] : args[2];
-  const runIndex = args.indexOf("run");
-  if (runIndex >= 0) return args[runIndex + 1];
+  if (manager === "yarn") return args[0] === "run" ? args[1] : args[0]?.startsWith("-") ? null : args[0];
   if (manager !== "bun" && args[0] === "test") return "test";
+  const runIndex = args.indexOf("run");
+  if (runIndex < 0 && !["pnpm", "bun"].includes(manager)) return null;
+  const valueFlags = new Set(["--workspace", "-w", "--filter", "-F", "--cwd", "--config", "--env-file"]);
+  for (let index = runIndex < 0 ? 0 : runIndex + 1; index < args.length; index++) {
+    const argument = args[index];
+    if (valueFlags.has(argument)) { index++; continue; }
+    if (argument.startsWith("-") || argument.includes("=") && argument.startsWith("--")) continue;
+    return argument;
+  }
   return null;
 }
 
-function validatePackageScript(manager, args, target, rootPackage) {
+function normalizedSelector(selector) {
+  return selector.replace(/^\{(.+)\}$/, "$1").replace(/^\.\//, "").replace(/^\.\.\./, "").replace(/\.\.\.$/, "").replace(/^\^/, "");
+}
+
+function matchesWorkspacePattern(pattern, candidate) {
+  const normalized = normalizedSelector(pattern);
+  if (!normalized) return false;
+  const escaped = normalized.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${escaped.replaceAll("*", ".*").replaceAll("?", ".")}$`).test(candidate);
+}
+
+export function validatePackageScript(manager, args, target, rootPackage) {
   const scriptName = configuredScriptName(manager, args);
   if (!scriptName) return;
   const selectors = workspaceSelectors(manager, args);
@@ -168,13 +200,17 @@ function validatePackageScript(manager, args, target, rootPackage) {
     return;
   }
   const workspaces = readWorkspacePackages(target, rootPackage);
-  const selected = selectors.map((selector) => {
-    const packageSelector = selector.replace(/^\.\.\./, "").replace(/\.\.\.$/, "");
-    const matches = workspaces.filter((workspace) => workspace.manifest.name === packageSelector || workspace.relativePath === packageSelector);
-    if (!matches.length) throw new Error(`workspace "${selector}" is not declared in the root workspace configuration`);
-    return matches;
-  }).flat();
-  const unique = [...new Map(selected.map((workspace) => [workspace.directory, workspace])).values()];
+  const positiveSelectors = selectors.filter((selector) => !selector.startsWith("!"));
+  const negativeSelectors = selectors.filter((selector) => selector.startsWith("!")).map((selector) => selector.slice(1));
+  const matchesSelector = (selector, workspace) => matchesWorkspacePattern(selector, workspace.manifest.name || "")
+    || matchesWorkspacePattern(selector, workspace.relativePath);
+  for (const selector of selectors) {
+    const pattern = selector.startsWith("!") ? selector.slice(1) : selector;
+    if (!workspaces.some((workspace) => matchesSelector(pattern, workspace))) throw new Error(`workspace selector "${selector}" matches no package declared in the root workspace configuration`);
+  }
+  const unique = workspaces.filter((workspace) => (positiveSelectors.length === 0 || positiveSelectors.some((selector) => matchesSelector(selector, workspace)))
+    && !negativeSelectors.some((selector) => matchesSelector(selector, workspace)));
+  if (!unique.length) throw new Error("workspace selectors selected no declared packages");
   const missing = unique.filter((workspace) => !Object.hasOwn(workspace.manifest.scripts || {}, scriptName));
   if (missing.length) throw new Error(`package script "${scriptName}" is missing from workspace(s): ${missing.map((workspace) => workspace.relativePath).join(", ")}`);
 }
@@ -195,9 +231,11 @@ export function resolveReleaseCommand(command, target) {
     catch { throw new Error(`${manager} release commands require a valid package.json`); }
     validatePackageScript(manager, args, target, packageJson);
     if (process.platform === "win32" && manager !== "bun") {
+      const binary = resolvePackageManagerBinary(manager);
+      if (binary) return { executable: binary, args };
       const cli = resolvePackageManagerCli(manager);
-      if (!cli) throw new Error(`could not resolve ${manager}'s JavaScript CLI on Windows; use a directly executable command or check the package manager installation`);
-      return { executable: process.execPath, args: [cli, ...args] };
+      if (cli) return { executable: process.execPath, args: [cli, ...args] };
+      throw new Error(`could not resolve ${manager}'s executable on Windows; use a directly executable command or check the package manager installation`);
     }
   }
   const resolved = findOnPath(executable);
@@ -255,7 +293,7 @@ function runOne(check, target, options) {
   const child = spawnSync(command.executable, command.args, {
     cwd: target,
     encoding: "utf8",
-    timeout: TIMEOUT_MS,
+    timeout: options.timeoutMs,
     maxBuffer: MAX_BUFFER,
     shell: false,
     stdio: "pipe",
@@ -293,19 +331,21 @@ export function runReleaseChecks(profile, {
   provenance = {},
   platform = os.platform(),
   showOutput = true,
+  timeoutMs = TIMEOUT_MS,
 } = {}) {
   validateReleaseProfile(profile);
   if (!ENVIRONMENTS.has(environment) || environment === "any") throw new Error("execution environment must be local, staging, or production");
   if (evidence && !(evidence instanceof Map)) throw new Error("evidence must be a Map of check IDs to references");
   const startedAt = new Date().toISOString();
-  const options = { target, dryRun, environment, includeDeployments, includeRollbacks, evidence, showOutput };
+  const options = { target, dryRun, environment, includeDeployments, includeRollbacks, evidence, showOutput, timeoutMs };
   const checks = profile.checks.map((check) => runOne(check, target, options));
   const completed = new Set(["passed", "planned", "evidence_recorded", "skipped"]);
   const requiredFailure = checks.some((check) => check.required && !completed.has(check.status));
-  const requiredOptInMissing = checks.some((check) => check.required && check.status === "skipped" && /requires --include-(?:deployments|rollbacks)/.test(check.reason || ""));
+  const requiredGateOptInMissing = checks.some((check) => check.required && check.status === "skipped"
+    && /requires --include-(?:deployments|rollbacks)/.test(check.reason || ""));
   const optionalIssue = checks.some((check) => !check.required && !completed.has(check.status));
   const anySkipped = checks.some((check) => check.status === "skipped");
-  const status = requiredFailure ? "failed" : requiredOptInMissing ? "blocked" : dryRun ? "planned" : optionalIssue ? "passed_with_warnings" : anySkipped ? "passed_with_skips" : "passed";
+  const status = requiredFailure ? "failed" : requiredGateOptInMissing ? "blocked" : dryRun ? "planned" : optionalIssue ? "passed_with_warnings" : anySkipped ? "passed_with_skips" : "passed";
   return {
     version: 1,
     releaseTarget: profile.releaseTarget,
