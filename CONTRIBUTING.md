@@ -18,8 +18,13 @@ npm test
 ```
 
 Tests are grouped by feature in `tests/*.test.mjs`; keep shared process helpers in `tests/helpers.mjs`.
-The test runner executes files serially because validation updates the generated registry while the audit
-checks the repository tree.
+The test files run concurrently and must keep writable fixtures inside unique temporary directories.
+`npm run validate` and `npm run audit -- --strict` remain separate quality gates so registry generation
+and whole-repository scanning do not race with feature tests.
+
+The package-manager matrix in `.github/workflows/quality.yml` uses exact versions for npm, pnpm, Yarn Classic,
+and Bun. Update the matrix version and its expected version smoke check together; keep updates deliberate and
+verify the release pages and compatibility with the Node version used by that job.
 
 ## Commit Style
 Use Conventional Commits:

@@ -6,8 +6,9 @@ import { spawnSync } from "node:child_process";
 import { resolveReleaseCommand, runReleaseChecks } from "./release-runner.mjs";
 
 const manager = process.argv[2];
-if (!["npm", "pnpm", "yarn", "bun"].includes(manager)) {
-  console.error("Usage: node scripts/package-manager-smoke.mjs <npm|pnpm|yarn|bun>");
+const expectedVersion = process.argv[3];
+if (!["npm", "pnpm", "yarn", "bun"].includes(manager) || !/^\d+\.\d+\.\d+$/.test(expectedVersion || "")) {
+  console.error("Usage: node scripts/package-manager-smoke.mjs <npm|pnpm|yarn|bun> <exact-version>");
   process.exit(2);
 }
 const target = fs.mkdtempSync(path.join(os.tmpdir(), `skillstack-${manager}-`));
@@ -27,34 +28,38 @@ try {
   fs.writeFileSync(path.join(workspace, "verify.mjs"), "process.exitCode = 0;\n");
 
   const versionCommand = resolveReleaseCommand([manager, "--version"], target);
-  console.log(`Detected ${manager}; reading its version.`);
+  console.log(`Detected ${manager}; checking its pinned version.`);
   const managerVersion = spawnSync(versionCommand.executable, versionCommand.args, { encoding: "utf8", shell: false });
   if (managerVersion.error || managerVersion.status !== 0) {
     console.error(`Cannot execute ${manager}: ${managerVersion.error?.message || managerVersion.stderr}`);
     process.exitCode = 2;
   } else {
-    if (manager !== "pnpm") {
-      const rootPackage = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8"));
-      rootPackage.packageManager = `${manager}@${managerVersion.stdout.trim()}`;
-      fs.writeFileSync(path.join(target, "package.json"), JSON.stringify(rootPackage, null, 2));
-    }
-    console.log(`Running ${manager} ${managerVersion.stdout.trim()} nested workspace script.`);
-
-    const commands = {
-      npm: ["npm", "run", "build", "--workspace", "@skillstack/ui"],
-      pnpm: ["pnpm", "--filter", "@skillstack/ui", "run", "build"],
-      yarn: ["yarn", "workspace", "@skillstack/ui", "run", "build"],
-      bun: ["bun", "run", "--filter", "@skillstack/ui", "build"],
-    };
-    const report = runReleaseChecks({
-      version: 1,
-      releaseTarget: "local workspace smoke test",
-      checks: [{ id: `${manager}-workspace-build`, required: true, command: commands[manager] }],
-    }, { target, showOutput: true, timeoutMs: 10000 });
-    if (report.status !== "passed") {
-      console.error(JSON.stringify(report, null, 2));
+    const detectedVersion = managerVersion.stdout.trim().replace(/^v/, "");
+    if (detectedVersion !== expectedVersion) {
+      console.error(`Expected ${manager} ${expectedVersion}, found ${detectedVersion}`);
       process.exitCode = 1;
-    } else console.log(`${manager} nested workspace release check passed`);
+    } else {
+      const rootPackage = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8"));
+      rootPackage.packageManager = `${manager}@${detectedVersion}`;
+      fs.writeFileSync(path.join(target, "package.json"), JSON.stringify(rootPackage, null, 2));
+      console.log(`Running ${manager} ${detectedVersion} nested workspace script.`);
+
+      const commands = {
+        npm: ["npm", "run", "build", "--workspace", "@skillstack/ui"],
+        pnpm: ["pnpm", "--filter", "@skillstack/ui", "run", "build"],
+        yarn: ["yarn", "workspace", "@skillstack/ui", "run", "build"],
+        bun: ["bun", "run", "--filter", "@skillstack/ui", "build"],
+      };
+      const report = runReleaseChecks({
+        version: 1,
+        releaseTarget: "local workspace smoke test",
+        checks: [{ id: `${manager}-workspace-build`, required: true, command: commands[manager] }],
+      }, { target, showOutput: true, timeoutMs: 10000 });
+      if (report.status !== "passed") {
+        console.error(JSON.stringify(report, null, 2));
+        process.exitCode = 1;
+      } else console.log(`${manager} nested workspace release check passed`);
+    }
   }
 } finally {
   fs.rmSync(target, { recursive: true, force: true });
