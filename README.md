@@ -56,7 +56,7 @@ Use https://github.com/ideateGudy/combo-skills and run /combo-skills analyse
 # Install
 git clone --depth 1 https://github.com/ideateGudy/combo-skills.git .agent/.skills-source
 node .agent/.skills-source/scripts/install.mjs --platform web --baseline --hooks --target .
-node .agent/.skills-source/scripts/plan.mjs --platform web --section app --skills web-nextjs,shared-typescript --reason "Build the initial app shell" --target .
+node .agent/.skills-source/scripts/plan.mjs --platform web --section app --skills web-nextjs,shared-typescript --reason "Build the initial app shell" --path src/app --path src/components --target .
 node .agent/.skills-source/scripts/install.mjs --platform web --skills web-nextjs,shared-typescript --section "app" --target .
 
 # Uninstall (removes Combo Skills managed files and hook; preserves project-owned files)
@@ -117,7 +117,7 @@ node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
 node scripts/install.mjs --platform web --baseline [--agent claude] [--hooks] [--force] [--target ../my-app]
 
 # Install skills for a section (prunes only superseded skills assigned to that same section; pass --keep to retain them)
-node scripts/plan.mjs --platform web --section ui --skills web-react,shared-testing --reason "Build the shared UI layer" --target ../my-app
+node scripts/plan.mjs --platform web --section ui --skills web-react,shared-testing --reason "Build the shared UI layer" --path src/components --path tests/ui --target ../my-app
 node scripts/install.mjs --platform web --skills web-react,shared-testing --section ui [--keep] --target ../my-app
 
 # Web UI design sections require one designer, one animator, and a UI library skill.
@@ -143,7 +143,7 @@ node scripts/release.mjs --target ../my-app --environment production --evidence 
 # Advance a section through build and verification; done requires an evidence reference
 node scripts/section.mjs --section auth --status building --target ../my-app
 node scripts/section.mjs --section auth --status verifying --target ../my-app
-node scripts/section.mjs --section auth --status done --evidence "Auth verification complete" --check tests=passed --check build=passed --path src/app/auth --path tests/auth.test.ts --target ../my-app
+node scripts/section.mjs --section auth --status done --evidence "Auth verification complete" --check tests --check build --target ../my-app
 
 # Record & promote error lessons
 node scripts/learn.mjs --error "<what broke>" --fix "<what fixed it>" [--skill <name>] --target ../my-app
@@ -155,15 +155,17 @@ node scripts/validate.mjs
 npm test
 
 # Smoke-test the release runner against a real manager CLI and nested workspace
-npm run test:package-manager -- npm
-npm run test:package-manager -- pnpm
-npm run test:package-manager -- yarn
-npm run test:package-manager -- bun
+npm run test:package-manager -- npm 12.2.3
+npm run test:package-manager -- pnpm 12.28.0
+npm run test:package-manager -- yarn 1.22.22
+npm run test:package-manager -- bun 1.4.5
 ```
 
 Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies; preview the exact file actions first with `--baseline --force --dry-run`. Installs pin the catalog revision in `ACTIVE_SKILLS.md` and SHA-256 hashes of installed skills in `SKILL_LOCK.json`; `doctor.mjs` detects drift. Record a section plan with `plan.mjs` before installing its skills. Baseline setup adds `.agent/RELEASE_CHECKS.json`; configure it from real project scripts and CI, preview with `release.mjs --dry-run`, then run checks and review `.agent/RELEASE_REPORT.json`.
 
-Sections move through `planned → installed → building → verifying → done`; `section.mjs` records the latter three states. Completing a section requires a verification summary, one or more `--check <name>=passed` entries, and one or more `--path <relative-path>` scopes. Use `--path .` for a project-wide check. Evidence hashes only the scoped source paths, so a change in another section does not invalidate it; changes inside the verified paths or installed skills do. The record also stores the git revision and timestamp. `doctor --strict` exits 1 on errors and 2 on warnings; default mode keeps warning-only workspaces non-failing. Release checks classify local commands, deployments, rollbacks, and manual gates. A required live gate skipped inside the selected environment blocks readiness; checks for other environments remain visibly unselected. Deployment and rollback checks also require their matching `--include-*` flag. Required manual gates need `--evidence <check-id>=<reference>`. Saved reports include git revision/dirty state and SHA-256 hashes for the profile and skill lock.
+Sections move through `planned → installed → building → verifying → done`; `section.mjs` records the latter three states. Plan each section with one or more `--path <relative-path>` scopes (`--path .` means the whole project). At completion, source changes since the planned git revision must fit within the scopes recorded across planned sections. Completion requires a verification summary and one or more `--check <configured-id>` values from `.agent/RELEASE_CHECKS.json`; only local command gates can run as section checks. The CLI executes them and records exit code, duration, and a SHA-256 fingerprint of each command configuration. `doctor` rejects missing, fabricated, or reconfigured results. Evidence hashes the section's own source paths, so later changes in another section do not make its source evidence stale; changes inside its paths or installed skills do. The record also stores the git revision and timestamp. `doctor --strict` exits 1 on errors and 2 on warnings; default mode keeps warning-only workspaces non-failing. Release checks classify local commands, deployments, rollbacks, and manual gates. A required live gate skipped inside the selected environment blocks readiness; checks for other environments remain visibly unselected. Deployment and rollback checks also require their matching `--include-*` flag. Required manual gates need `--evidence <check-id>=<reference>`. Saved reports include git revision/dirty state and SHA-256 hashes for the profile and skill lock.
+
+The package-manager smoke matrix pins npm 12.2.3, pnpm 12.28.0, Yarn Classic 1.22.22, and Bun 1.4.5 in `.github/workflows/quality.yml`; the smoke script verifies the installed version before exercising a nested workspace. Update these versions deliberately in the workflow matrix and keep the pinned version and expected version argument in sync. CI installs npm/pnpm/Yarn from exact npm versions and installs Bun through the pinned `setup-bun` input.
 
 > **Auto-Update**: `install.mjs` automatically runs `git -C <source> pull --ff-only` before `--baseline` or `--skills` installs (pass `--no-update` to skip).
 

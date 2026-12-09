@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { HARNESSES, resolveHarness } from "../scripts/lib.mjs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { HARNESSES, ROOT, resolveHarness } from "../scripts/lib.mjs";
 import { readSectionPlans, setSectionPlanStatus } from "../scripts/section-plan.mjs";
 import { runNode, runRawNode } from "./helpers.mjs";
 
@@ -23,7 +24,7 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.throws(() => runRawNode([
       "scripts/install.mjs", "--platform", "web", "--skills", "shared-testing", "--section", "unplanned", "--no-update", "--target", tmp,
     ]), /no matching recorded plan/);
-    runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "mismatched", "--skills", "shared-testing", "--reason", "Plan mismatch fixture", "--target", tmp]);
+    runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "mismatched", "--skills", "shared-testing", "--reason", "Plan mismatch fixture", "--path", ".", "--target", tmp]);
     assert.throws(() => runRawNode([
       "scripts/install.mjs", "--platform", "web", "--skills", "shared-api-client", "--section", "mismatched", "--no-update", "--target", tmp,
     ]), /no matching recorded plan/);
@@ -126,6 +127,39 @@ test("UI design role enforcement is limited to web projects", () => {
   }
 });
 
+test("section completion rejects changed source outside all planned section scopes", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-section-scope-"));
+  try {
+    const git = (...args) => execFileSync("git", ["-C", tmp, ...args], { stdio: "ignore" });
+    git("init", "--quiet");
+    git("config", "user.name", "Combo Skills Test");
+    git("config", "user.email", "test@example.invalid");
+    git("config", "commit.gpgsign", "false");
+    fs.mkdirSync(path.join(tmp, "src", "feature"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "src", "feature", "view.mjs"), "export const value = 1;\n");
+    git("add", "src");
+    git("commit", "--quiet", "-m", "fixture");
+    runRawNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--target", tmp]);
+    runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "feature", "--skills", "shared-testing", "--reason", "Scope enforcement fixture", "--path", "src/feature", "--target", tmp]);
+    runRawNode(["scripts/install.mjs", "--platform", "web", "--skills", "shared-testing", "--section", "feature", "--no-update", "--target", tmp]);
+    const profilePath = path.join(tmp, ".agent", "RELEASE_CHECKS.json");
+    fs.writeFileSync(profilePath, JSON.stringify({
+      version: 1,
+      releaseTarget: "scope fixture",
+      checks: [{ id: "tests", kind: "command", environment: "local", required: true, command: ["node", "-e", "process.exit(0)"] }],
+    }));
+    runRawNode(["scripts/section.mjs", "--section", "feature", "--status", "building", "--target", tmp]);
+    runRawNode(["scripts/section.mjs", "--section", "feature", "--status", "verifying", "--target", tmp]);
+    fs.mkdirSync(path.join(tmp, "src", "unassigned"), { recursive: true });
+    fs.writeFileSync(path.join(tmp, "src", "unassigned", "view.mjs"), "export const value = 2;\n");
+    const result = spawnSync(process.execPath, ["scripts/section.mjs", "--section", "feature", "--status", "done", "--evidence", "Scope test", "--check", "tests", "--target", tmp], { cwd: ROOT, encoding: "utf8" });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /changed source since planning is outside this section's scope: .*src\/unassigned\/view\.mjs/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("role-tagged web skills automatically enforce the UI designer, animator, and library mix", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-ui-auto-"));
   try {
@@ -164,7 +198,16 @@ test("all supported agent harnesses complete baseline, plan, install, doctor, an
       const activeDir = path.join(tmp, agent.dir);
       assert.ok(fs.existsSync(path.join(activeDir, "rules", "00-workflow.md")), `${agentName} baseline rules`);
       assert.ok(fs.existsSync(path.join(activeDir, "SKILL_LOCK.json")), `${agentName} skill lock`);
-      runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "smoke", "--skills", "shared-testing", "--reason", "Harness lifecycle coverage", "--agent", agentName, "--target", tmp]);
+      runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "smoke", "--skills", "shared-testing", "--reason", "Harness lifecycle coverage", "--path", "src/smoke", "--agent", agentName, "--target", tmp]);
+      const releaseProfilePath = path.join(activeDir, "RELEASE_CHECKS.json");
+      fs.writeFileSync(releaseProfilePath, JSON.stringify({
+        version: 1,
+        releaseTarget: "test fixture",
+        checks: [
+          { id: "tests", kind: "command", environment: "local", required: true, command: ["node", "-e", "process.exit(0)"] },
+          { id: "audit", kind: "command", environment: "local", required: true, command: ["node", "-e", "process.exit(1)"] },
+        ],
+      }, null, 2));
       runRawNode(["scripts/install.mjs", "--platform", "web", "--skills", "shared-testing", "--section", "smoke", "--agent", agentName, "--no-update", "--target", tmp]);
       const activeFile = path.join(activeDir, "ACTIVE_SKILLS.md");
       assert.match(fs.readFileSync(activeFile, "utf8"), /\| smoke \| web \| shared-testing \| Harness lifecycle coverage \| installed \|\s+\|/);
@@ -172,17 +215,29 @@ test("all supported agent harnesses complete baseline, plan, install, doctor, an
       runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "verifying", "--agent", agentName, "--target", tmp]);
       assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--agent", agentName, "--target", tmp]));
       assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Checks attempted", "--check", "tests=failed", "--agent", agentName, "--target", tmp]));
-      assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Checks attempted", "--check", "tests=passed", "--path", "../outside", "--agent", agentName, "--target", tmp]));
+      assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Checks attempted", "--check", "tests", "--path", "../outside", "--agent", agentName, "--target", tmp]));
       fs.writeFileSync(activeFile, setSectionPlanStatus(fs.readFileSync(activeFile, "utf8"), "smoke", "done"));
       let incomplete;
       try { runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]); }
       catch (error) { assert.equal(error.status, 1); incomplete = JSON.parse(error.stdout); }
       assert.ok(incomplete.checks.some((check) => check.id === "section:smoke" && check.status === "error"));
       fs.mkdirSync(path.join(tmp, "src", "smoke"), { recursive: true });
-      runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Section checks completed", "--check", "tests=passed", "--check", "audit=passed", "--path", "src/smoke", "--agent", agentName, "--target", tmp]);
+      assert.throws(() => runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Checks attempted", "--check", "tests", "--check", "audit", "--agent", agentName, "--target", tmp]));
+      fs.writeFileSync(releaseProfilePath, JSON.stringify({
+        version: 1,
+        releaseTarget: "test fixture",
+        checks: [
+          { id: "tests", kind: "command", environment: "local", required: true, command: ["node", "-e", "process.exit(0)"] },
+          { id: "audit", kind: "command", environment: "local", required: true, command: ["node", "-e", "process.exit(0)"] },
+        ],
+      }, null, 2));
+      runRawNode(["scripts/section.mjs", "--section", "smoke", "--status", "done", "--evidence", "Section checks completed", "--check", "tests", "--check", "audit", "--agent", agentName, "--target", tmp]);
       const completedPlan = readSectionPlans(fs.readFileSync(activeFile, "utf8"))[0];
       assert.equal(completedPlan.verification, "Section checks completed");
-      assert.deepEqual(completedPlan.checks, [{ name: "tests", outcome: "passed" }, { name: "audit", outcome: "passed" }]);
+      assert.deepEqual(completedPlan.checks.map(({ name, outcome, exitCode }) => ({ name, outcome, exitCode })), [
+        { name: "tests", outcome: "passed", exitCode: 0 },
+        { name: "audit", outcome: "passed", exitCode: 0 },
+      ]);
       assert.deepEqual(completedPlan.paths, ["src/smoke"]);
       const report = JSON.parse(runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]));
       assert.equal(report.summary.error, 0, `${agentName} doctor errors`);

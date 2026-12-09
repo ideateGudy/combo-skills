@@ -18,7 +18,7 @@ export const runNode = (args, opts = {}) => {
     if (!fs.existsSync(activeFile)) {
       runRawNode(["scripts/install.mjs", "--platform", platform, "--baseline", "--no-update", "--target", target, "--agent", agent], opts);
     }
-    const planArgs = ["scripts/plan.mjs", "--platform", platform, "--section", value("--section"), "--skills", value("--skills"), "--reason", "CLI test plan", "--target", target, "--agent", agent];
+    const planArgs = ["scripts/plan.mjs", "--platform", platform, "--section", value("--section"), "--skills", value("--skills"), "--reason", "CLI test plan", "--path", ".", "--target", target, "--agent", agent];
     for (let i = 0; i < args.length; i++) {
       if (args[i] === "--allow-cross") planArgs.push("--allow-cross", args[i + 1]);
     }

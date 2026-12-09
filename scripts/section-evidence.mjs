@@ -12,6 +12,39 @@ const execGit = (directory, args, encoding = "utf8") => execFileSync("git", ["-C
   maxBuffer: 100 * 1024 * 1024,
 });
 
+export function sectionCheckFingerprint(check) {
+  return crypto.createHash("sha256").update(JSON.stringify({
+    id: check.id,
+    kind: check.kind || "command",
+    environment: check.environment || "local",
+    command: check.command,
+  })).digest("hex");
+}
+
+export function readGitRevision(target) {
+  try {
+    const repoRoot = execGit(target, ["rev-parse", "--show-toplevel"]).trim();
+    return execGit(repoRoot, ["rev-parse", "HEAD"]).trim();
+  } catch { return null; }
+}
+
+export function findChangedSourceOutsideScopes({ target, agentDir, plannedRevision, paths }) {
+  if (!plannedRevision) return null;
+  const repoRoot = execGit(target, ["rev-parse", "--show-toplevel"]).trim();
+  const targetPath = path.relative(repoRoot, target).replaceAll(path.sep, "/");
+  const agentPath = path.relative(repoRoot, agentDir).replaceAll(path.sep, "/");
+  const excluded = (file) => agentPath && (file === agentPath || file.startsWith(`${agentPath}/`));
+  const repoScopes = normalizeEvidencePaths(paths, target).map((scope) => scope === "." ? "" : scope);
+  const inScope = (file) => repoScopes.some((scope) => !scope || file === scope || file.startsWith(`${scope}/`));
+  const fromPlan = execGit(repoRoot, ["diff", "--name-only", "-z", plannedRevision, "--"], "buffer").toString("utf8").split("\0").filter(Boolean);
+  const untracked = execGit(repoRoot, ["ls-files", "--others", "--exclude-standard", "-z"], "buffer").toString("utf8").split("\0").filter(Boolean);
+  const targetFiles = [...new Set([...fromPlan, ...untracked])]
+    .filter((file) => !excluded(file) && (targetPath ? file.startsWith(`${targetPath}/`) : true))
+    .map((file) => targetPath ? file.slice(targetPath.length + 1) : file)
+    .filter(Boolean);
+  return targetFiles.filter((file) => !inScope(file)).sort();
+}
+
 export function normalizeEvidencePaths(paths, target) {
   if (!Array.isArray(paths) || !paths.length) throw new Error("at least one verification path is required; use --path . for the whole project");
   const base = path.resolve(target);

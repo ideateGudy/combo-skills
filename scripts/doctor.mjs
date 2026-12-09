@@ -4,7 +4,7 @@ import path from "node:path";
 import { HARNESSES, detectPackageManager, resolveHarness } from "./lib.mjs";
 import { createSkillLock } from "./skill-lock.mjs";
 import { readSectionPlans } from "./section-plan.mjs";
-import { collectSectionEvidence, isSectionEvidenceCurrent } from "./section-evidence.mjs";
+import { collectSectionEvidence, isSectionEvidenceCurrent, sectionCheckFingerprint } from "./section-evidence.mjs";
 
 const USAGE = `combo-skills workspace doctor (zero dependencies)
 
@@ -82,7 +82,21 @@ else {
     if (!["planned", "installed", "building", "verifying", "done"].includes(plan.status)) add("error", `section "${plan.section}" has invalid status "${plan.status}"`, `section:${plan.section}`);
     if (plan.status === "done") {
       if (!plan.verification) add("error", `section "${plan.section}" is marked done without a verification summary`, `section:${plan.section}`);
-      if (!plan.checks.length || plan.checks.some((check) => check.outcome !== "passed")) add("error", `section "${plan.section}" has missing or failed verification checks`, `section:${plan.section}:checks`);
+      if (!plan.checks.length || plan.checks.some((check) => check.outcome !== "passed" || check.exitCode !== 0 || !Number.isFinite(check.durationMs) || !/^[a-f0-9]{64}$/.test(check.commandSha256 || ""))) {
+        add("error", `section "${plan.section}" has missing, failed, or unexecuted verification checks`, `section:${plan.section}:checks`);
+      } else {
+        const profilePath = path.join(agentDir, "RELEASE_CHECKS.json");
+        try {
+          const profile = JSON.parse(fs.readFileSync(profilePath, "utf8"));
+          const configured = new Map((profile.checks || []).map((check) => [check?.id, check]));
+          for (const result of plan.checks) {
+            const check = configured.get(result.name);
+            if (!check || (check.kind || "command") !== "command" || sectionCheckFingerprint(check) !== result.commandSha256) {
+              add("error", `section "${plan.section}" check "${result.name}" is missing or has changed since it ran`, `section:${plan.section}:checks`);
+            }
+          }
+        } catch { add("error", `section "${plan.section}" checks cannot be matched to a valid RELEASE_CHECKS.json`, `section:${plan.section}:checks`); }
+      }
       if (!plan.paths.length) add("error", `section "${plan.section}" has no verification paths; rerun verification with one or more --path scopes`, `section:${plan.section}:paths`);
       if (!plan.skillLockSha256 || !Number.isFinite(Date.parse(plan.verifiedAt))) {
         add("error", `section "${plan.section}" has incomplete or legacy evidence; rerun verification and record it again`, `section:${plan.section}`);
