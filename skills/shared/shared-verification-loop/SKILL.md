@@ -26,6 +26,7 @@ Ported from `affaan-m/ECC` (`verification-loop`). Replace "looks good" assumptio
 4. **Phase 4 — Test suite**: Run the relevant configured tests and confirm failures and skipped tests are reported accurately.
 5. **Phase 5 — Security & hygiene scan**: Run the installed catalog audit when present; also run project-specific dependency/security checks if configured.
 6. **Phase 6 — Diff audit**: Inspect `git status` and `git diff --stat` to confirm no unintended files, `.env` edits, or dead code slipped in.
+7. **Production claim gate**: Say a change is production-ready only when applicable build, test, static/security, accessibility, deployment or packaging, and rollback checks have observed evidence. Report skipped or unavailable checks as gaps; tests passing alone do not establish release readiness.
 
 ## Command examples (confirm against project configuration before use)
 ```bash
@@ -48,3 +49,4 @@ git diff --stat
 - [ ] Test suite passes after final edit
 - [ ] `audit.mjs` reports 0 errors and no leftover debug logs in changed files
 - [ ] `git diff --stat` reviewed and scoped to the current section
+- [ ] Production readiness claims cite observed, applicable evidence and disclose remaining release gaps

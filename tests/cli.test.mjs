@@ -34,6 +34,9 @@ test("validate.mjs passes with 0 errors", () => {
   const out = runNode(["scripts/validate.mjs"]);
   assert.match(out, /0 error\(s\)/);
   assert.ok(loadSkills().length >= 61);
+  assert.deepEqual(loadSkills().find((skill) => skill.name === "web-hero-section").roles, ["designer"]);
+  assert.deepEqual(loadSkills().find((skill) => skill.name === "web-motion-ui-craft").roles, ["animator"]);
+  assert.deepEqual(loadSkills().find((skill) => skill.name === "web-ui-library-research").roles, ["ui-library"]);
 });
 
 test("audit.mjs passes on clean repo and catches secrets in temp dir", () => {
@@ -66,6 +69,12 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.equal(fs.readFileSync(workflowRule, "utf8"), "# Local workflow\n");
     runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--force", "--target", tmp]);
     assert.notEqual(fs.readFileSync(workflowRule, "utf8"), "# Local workflow\n");
+    const webPlatformRule = path.join(tmp, ".agent", "rules", "platform-web.md");
+    fs.writeFileSync(webPlatformRule, "# Local platform\n");
+    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--target", tmp]);
+    assert.equal(fs.readFileSync(webPlatformRule, "utf8"), "# Local platform\n");
+    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--force", "--target", tmp]);
+    assert.notEqual(fs.readFileSync(webPlatformRule, "utf8"), "# Local platform\n");
 
     assert.throws(() =>
       runNode(["scripts/install.mjs", "--platform", "web", "--skills", "backend-api-design", "--section", "api", "--target", tmp]),
@@ -75,6 +84,15 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
       "--skills", "web-hero-section,web-gsap-scrolltrigger,web-ui-library-research,web-unslop,web-responsive-layout,web-react",
       "--section", "crowded", "--target", tmp,
     ]), /section skill limit exceeded/);
+    assert.throws(() => runNode([
+      "scripts/install.mjs", "--platform", "web", "--ui-design",
+      "--skills", "web-hero-section,web-motion-ui-craft", "--section", "hero", "--target", tmp,
+    ]), /web UI design requires exactly one designer and animator/);
+    runNode([
+      "scripts/install.mjs", "--platform", "web", "--ui-design",
+      "--skills", "web-hero-section,web-motion-ui-craft,web-ui-library-research", "--section", "hero", "--target", tmp,
+    ]);
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-ui-library-research")));
 
     runNode(["scripts/install.mjs", "--platform", "web", "--skills", "backend-api-design", "--section", "api", "--allow-cross", "backend", "--target", tmp]);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "backend-api-design", "SKILL.md")));
@@ -102,6 +120,31 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.ok(!fs.existsSync(path.join(tmp, ".agent")));
     assert.ok(!fs.existsSync(path.join(tmp, ".git", "hooks", "pre-commit")));
     assert.ok(fs.existsSync(path.join(tmp, "DESIGN.md")));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("baseline writes platform-specific rules for every platform", () => {
+  for (const platform of ["web", "mobile", "desktop", "backend"]) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `cs-${platform}-`));
+    try {
+      runNode(["scripts/install.mjs", "--platform", platform, "--baseline", "--no-update", "--target", tmp]);
+      assert.ok(fs.existsSync(path.join(tmp, ".agent", "rules", `platform-${platform}.md`)));
+      assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-brainstorming", "SKILL.md")));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+});
+
+test("UI design role enforcement is limited to web projects", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-ui-role-"));
+  try {
+    assert.throws(() => runNode([
+      "scripts/install.mjs", "--platform", "mobile", "--ui-design",
+      "--skills", "mobile-60fps-ui", "--section", "home", "--no-update", "--target", tmp,
+    ]), /--ui-design currently applies to web sections only/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

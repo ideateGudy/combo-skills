@@ -4,6 +4,7 @@ description: Turn generic AI-looking UI into a deliberate, designed interface by
 platform: web
 sections: [ui, polish, hero, dashboard, landing]
 tags: [design, polish, anti-slop, typography, spacing]
+roles: [designer]
 requires: [shared-design-tokens]
 ---
 

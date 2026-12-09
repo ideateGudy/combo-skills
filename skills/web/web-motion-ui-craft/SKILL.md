@@ -4,6 +4,7 @@ description: Design and implement purposeful web micro-animations, transitions, 
 platform: web
 sections: [hero, ui, motion, components, landing]
 tags: [ui, motion, transitions, micro-animations, inspiration]
+roles: [animator]
 requires: [shared-design-tokens]
 ---
 

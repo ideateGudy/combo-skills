@@ -4,6 +4,7 @@ description: Mobile-first responsive layout system - container, grid, fluid type
 platform: web
 sections: [layout, grid, navigation, any]
 tags: [css, responsive, grid, tailwind]
+roles: [designer]
 requires: []
 ---
 

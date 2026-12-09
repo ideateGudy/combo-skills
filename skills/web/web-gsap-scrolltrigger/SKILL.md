@@ -4,6 +4,7 @@ description: GSAP + ScrollTrigger for scroll-triggered reveals, pinned sections,
 platform: web
 sections: [reveals, pinned-sections, parallax, horizontal-scroll, text-animation]
 tags: [gsap, scrolltrigger, animation, scroll]
+roles: [animator]
 requires: []
 ---
 

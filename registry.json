@@ -17,6 +17,7 @@
         "errors"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-api-design"
     },
     {
@@ -35,6 +36,7 @@
         "performance"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-caching-patterns"
     },
     {
@@ -54,6 +56,7 @@
         "zero-downtime"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-database-migrations"
     },
     {
@@ -72,6 +75,7 @@
         "rollback"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-deployment-patterns"
     },
     {
@@ -90,6 +94,7 @@
         "security"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-docker-patterns"
     },
     {
@@ -113,6 +118,7 @@
       "requires": [
         "shared-typescript"
       ],
+      "roles": [],
       "path": "skills/backend/backend-express"
     },
     {
@@ -133,6 +139,7 @@
         "indexing"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-mongodb"
     },
     {
@@ -156,6 +163,7 @@
       "requires": [
         "shared-typescript"
       ],
+      "roles": [],
       "path": "skills/backend/backend-nestjs"
     },
     {
@@ -178,6 +186,7 @@
         "neon"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-postgresql"
     },
     {
@@ -200,6 +209,7 @@
       "requires": [
         "backend-python-patterns"
       ],
+      "roles": [],
       "path": "skills/backend/backend-python-fastapi"
     },
     {
@@ -219,6 +229,7 @@
         "typing"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/backend/backend-python-patterns"
     },
     {
@@ -240,6 +251,7 @@
       "requires": [
         "shared-testing"
       ],
+      "roles": [],
       "path": "skills/desktop/desktop-e2e-testing"
     },
     {
@@ -260,6 +272,7 @@
         "security"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/desktop/desktop-electron-shell"
     },
     {
@@ -280,6 +293,7 @@
         "command-palette"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/desktop/desktop-native-menus-shortcuts"
     },
     {
@@ -300,6 +314,7 @@
         "github-actions"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/desktop/desktop-packaging-updates"
     },
     {
@@ -320,6 +335,7 @@
         "capabilities"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/desktop/desktop-tauri-shell"
     },
     {
@@ -339,6 +355,7 @@
         "accessibility"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/desktop/desktop-ui-patterns"
     },
     {
@@ -364,6 +381,7 @@
       "requires": [
         "shared-design-tokens"
       ],
+      "roles": [],
       "path": "skills/mobile/mobile-60fps-ui"
     },
     {
@@ -383,6 +401,7 @@
         "native"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/mobile/mobile-android-compose"
     },
     {
@@ -400,6 +419,7 @@
         "eas"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/mobile/mobile-expo-scaffold"
     },
     {
@@ -421,6 +441,7 @@
         "mobile"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/mobile/mobile-flutter-dart"
     },
     {
@@ -444,6 +465,7 @@
       "requires": [
         "mobile-flutter-dart"
       ],
+      "roles": [],
       "path": "skills/mobile/mobile-flutter-review"
     },
     {
@@ -463,6 +485,7 @@
         "tabs"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/mobile/mobile-navigation"
     },
     {
@@ -483,6 +506,7 @@
         "secure-store"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/mobile/mobile-offline-storage"
     },
     {
@@ -504,6 +528,7 @@
       "requires": [
         "mobile-expo-scaffold"
       ],
+      "roles": [],
       "path": "skills/mobile/mobile-react-native-patterns"
     },
     {
@@ -524,7 +549,29 @@
         "worklets"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/mobile/mobile-reanimated-gestures"
+    },
+    {
+      "name": "mobile-release-engineering",
+      "platform": "mobile",
+      "description": "Prepare Expo, Flutter, or native Android apps for signed store releases, privacy review, staged rollout, crash monitoring, and rollback.",
+      "sections": [
+        "release",
+        "ci",
+        "signing",
+        "deployment"
+      ],
+      "tags": [
+        "mobile",
+        "release",
+        "signing",
+        "app-store",
+        "play-store"
+      ],
+      "requires": [],
+      "roles": [],
+      "path": "skills/mobile/mobile-release-engineering"
     },
     {
       "name": "mobile-ui-pattern-research",
@@ -543,6 +590,7 @@
         "research"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/mobile/mobile-ui-pattern-research"
     },
     {
@@ -562,6 +610,7 @@
         "workflow"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/combo-skills"
     },
     {
@@ -580,6 +629,7 @@
         "documentation"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-adr"
     },
     {
@@ -599,6 +649,7 @@
         "errors"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-api-client"
     },
     {
@@ -617,6 +668,7 @@
         "minimal-diff"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-build-error-resolver"
     },
     {
@@ -635,6 +687,7 @@
         "dark-mode"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-design-tokens"
     },
     {
@@ -657,6 +710,7 @@
         "complexity"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-dsa-and-simplicity"
     },
     {
@@ -675,6 +729,7 @@
         "reliability"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-error-handling"
     },
     {
@@ -693,6 +748,7 @@
         "pr"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-git-workflow"
     },
     {
@@ -713,6 +769,7 @@
         "existing-project"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-project-audit"
     },
     {
@@ -732,6 +789,7 @@
         "asyncio"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-python-testing"
     },
     {
@@ -756,6 +814,7 @@
       "requires": [
         "shared-design-tokens"
       ],
+      "roles": [],
       "path": "skills/shared/shared-redesign-and-refactor"
     },
     {
@@ -780,6 +839,7 @@
         "shared-superpowers-brainstorming",
         "shared-superpowers-writing-plans"
       ],
+      "roles": [],
       "path": "skills/shared/shared-reverse-and-rebuild"
     },
     {
@@ -798,6 +858,7 @@
         "secrets"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-security-review"
     },
     {
@@ -816,6 +877,7 @@
         "learning"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-session-handoff"
     },
     {
@@ -835,6 +897,7 @@
         "supply-chain"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-skill-security"
     },
     {
@@ -853,6 +916,7 @@
         "maintenance"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-skill-stocktake"
     },
     {
@@ -870,6 +934,7 @@
         "url-state"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-state-management"
     },
     {
@@ -888,6 +953,7 @@
         "quality"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-subagent-review"
     },
     {
@@ -905,6 +971,7 @@
         "superpowers"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-superpowers-brainstorming"
     },
     {
@@ -924,6 +991,7 @@
       "requires": [
         "shared-superpowers-brainstorming"
       ],
+      "roles": [],
       "path": "skills/shared/shared-superpowers-writing-plans"
     },
     {
@@ -944,6 +1012,7 @@
       "requires": [
         "shared-testing"
       ],
+      "roles": [],
       "path": "skills/shared/shared-tdd-workflow"
     },
     {
@@ -964,6 +1033,7 @@
         "ci"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-testing"
     },
     {
@@ -983,6 +1053,7 @@
         "type-safety"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-typescript"
     },
     {
@@ -1001,6 +1072,7 @@
         "diff"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/shared/shared-verification-loop"
     },
     {
@@ -1022,6 +1094,7 @@
         "focus"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-accessibility-audit"
     },
     {
@@ -1040,6 +1113,7 @@
         "scaffold"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-app-scaffold"
     },
     {
@@ -1062,6 +1136,7 @@
       "requires": [
         "shared-security-review"
       ],
+      "roles": [],
       "path": "skills/web/web-auth-security"
     },
     {
@@ -1081,6 +1156,7 @@
         "smoke-test"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-browser-qa"
     },
     {
@@ -1100,6 +1176,7 @@
         "performance"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-bundler-tuning"
     },
     {
@@ -1122,6 +1199,7 @@
       "requires": [
         "shared-typescript"
       ],
+      "roles": [],
       "path": "skills/web/web-chrome-extension"
     },
     {
@@ -1143,6 +1221,7 @@
       "requires": [
         "shared-testing"
       ],
+      "roles": [],
       "path": "skills/web/web-e2e-playwright"
     },
     {
@@ -1164,6 +1243,7 @@
         "a11y"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-forms-validation"
     },
     {
@@ -1184,6 +1264,9 @@
         "scroll"
       ],
       "requires": [],
+      "roles": [
+        "animator"
+      ],
       "path": "skills/web/web-gsap-scrolltrigger"
     },
     {
@@ -1201,6 +1284,9 @@
         "lcp"
       ],
       "requires": [],
+      "roles": [
+        "designer"
+      ],
       "path": "skills/web/web-hero-section"
     },
     {
@@ -1221,6 +1307,7 @@
         "next-image"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-image-optimization"
     },
     {
@@ -1242,6 +1329,7 @@
         "a11y"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-interface-sound"
     },
     {
@@ -1262,6 +1350,7 @@
         "identity"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-logo-design"
     },
     {
@@ -1284,6 +1373,9 @@
       ],
       "requires": [
         "shared-design-tokens"
+      ],
+      "roles": [
+        "animator"
       ],
       "path": "skills/web/web-motion-ui-craft"
     },
@@ -1308,6 +1400,9 @@
       "requires": [
         "shared-design-tokens"
       ],
+      "roles": [
+        "designer"
+      ],
       "path": "skills/web/web-motionsites-builder"
     },
     {
@@ -1331,7 +1426,29 @@
       "requires": [
         "web-react"
       ],
+      "roles": [],
       "path": "skills/web/web-nextjs"
+    },
+    {
+      "name": "web-production-release",
+      "platform": "web",
+      "description": "Prepare a web app for production deployment with environment validation, security headers, observability, rollout checks, and tested rollback procedures.",
+      "sections": [
+        "deployment",
+        "ci",
+        "release",
+        "operations"
+      ],
+      "tags": [
+        "web",
+        "deployment",
+        "ci",
+        "security",
+        "rollback"
+      ],
+      "requires": [],
+      "roles": [],
+      "path": "skills/web/web-production-release"
     },
     {
       "name": "web-react",
@@ -1351,6 +1468,7 @@
         "vercel-agent-skills"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-react"
     },
     {
@@ -1370,6 +1488,9 @@
         "tailwind"
       ],
       "requires": [],
+      "roles": [
+        "designer"
+      ],
       "path": "skills/web/web-responsive-layout"
     },
     {
@@ -1391,6 +1512,9 @@
         "all-intra"
       ],
       "requires": [],
+      "roles": [
+        "animator"
+      ],
       "path": "skills/web/web-scroll-scrubbed-video"
     },
     {
@@ -1410,6 +1534,7 @@
         "sitemap"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-seo-metadata"
     },
     {
@@ -1426,6 +1551,7 @@
         "gsap"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-smooth-scroll-lenis"
     },
     {
@@ -1448,6 +1574,7 @@
         "sfx"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-sound-design"
     },
     {
@@ -1470,6 +1597,7 @@
       "requires": [
         "shared-design-tokens"
       ],
+      "roles": [],
       "path": "skills/web/web-tailwindcss"
     },
     {
@@ -1492,6 +1620,7 @@
         "midi"
       ],
       "requires": [],
+      "roles": [],
       "path": "skills/web/web-tonejs-audio"
     },
     {
@@ -1514,6 +1643,9 @@
         "web-design"
       ],
       "requires": [],
+      "roles": [
+        "ui-library"
+      ],
       "path": "skills/web/web-ui-library-research"
     },
     {
@@ -1536,6 +1668,9 @@
       ],
       "requires": [
         "shared-design-tokens"
+      ],
+      "roles": [
+        "designer"
       ],
       "path": "skills/web/web-unslop"
     }
