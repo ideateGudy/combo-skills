@@ -14,7 +14,7 @@ Adapted from [obra/superpowers writing-plans](https://github.com/obra/superpower
 ## Workflow
 1. Start from the objective and constraints established through brainstorming. Check repository conventions and map the files the work will touch.
 2. For multiple independent deliverables, split work into plans that can be reviewed and verified on their own.
-3. Save the plan to `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, unless the user or project specifies another location.
+3. Save the plan to `docs/superpowers/plans/<feature>.md` without a date prefix, unless the user or project specifies another location.
 4. Write tasks in execution order. For each task, name target files, the concrete change, relevant skill(s), and a checkable acceptance condition. Include tests when appropriate to the requested work and project rules.
 5. Respect project platform boundaries, section-scoped skill limits, and any role requirements such as the web UI designer/animator/library mix. Use precise commands only when confirmed by project configuration or documentation.
 6. Keep the plan short enough to execute, track completion with checkboxes, and update it as work is completed.
