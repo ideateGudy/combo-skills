@@ -27,8 +27,9 @@ renderer. Mobile gesture libs in web projects.
    double-counting a dependency shared by multiple skills. These are separate roles: a skill cannot fill
    two required slots.
    Outside web UI design, prefer 1-2 skills. Max ~6 skills active in a whole project at the start.
-5. **Web UI design roles**: choose a designer from `web-unslop`, `web-hero-section`, or
-   `web-responsive-layout`; an animator from `web-motion-ui-craft`, `web-gsap-scrolltrigger`, or
+5. **Web UI design roles**: choose a designer from `web-unslop`, `web-hero-section`,
+   `web-responsive-layout`, or `web-motionsites-builder`; use `web-motionsites-builder` for reference-led
+   cinematic landing pages and hero sections. Choose an animator from `web-motion-ui-craft`, `web-gsap-scrolltrigger`, or
    `web-scroll-scrubbed-video`; and a library skill from `web-ui-library-research`. Match each to the
    section's scope and the skill's "Don't use when" guidance. Do not count one skill in multiple roles.
    Example: a website hero can use `web-hero-section` (designer), `web-motion-ui-craft` (animator),
@@ -60,7 +61,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-image-optimization | galleries, hero images, cards | any raster images, LCP image tuning | no images |
 | web-forms-validation | contact, signup, checkout, newsletter | any form that submits data | static content only |
 | web-seo-metadata | head/meta, sitemap | public marketing site or content site | internal tool behind login |
-| web-motion-ui-craft | hero, ui, motion, components, landing | choosing shadcn/Magic UI/Aceternity/Motion Primitives/uiverse/watermelon and crafting web micro-animations | mobile/backend or plain docs |
+| web-motion-ui-craft | hero, ui, motion, landing | designing purposeful web micro-animations, transitions, and motion hierarchy | mobile/backend or plain docs |
 | web-e2e-playwright | testing, e2e, checkout, auth | Playwright E2E suites, Page Object Model, flaky-test prevention | pure unit tests |
 | web-auth-security | auth, security, session | HttpOnly cookies, CSRF/XSS/CSP, OAuth PKCE, server-side session checks | backend-only microservices |
 | web-browser-qa | qa, verification, ui | exploratory browser QA: console errors, 4xx/5xx, click-paths, 3-breakpoint overflow, CWV | unit tests |
@@ -74,6 +75,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-sound-design | audio, sound-design, synth, sfx, presets | translating plain-English sound descriptions into procedural Web Audio API / Tone.js patches | static MP3/WAV playback |
 | web-interface-sound | ui, audio, feedback, micro-interactions, settings | subtle procedural UI feedback sounds (clicks, toggles, success/error) with mute respect | music apps or synths |
 | web-ui-library-research | ui, components, layout, landing, dashboard, forms | finding and evaluating component libraries or page-template catalogs, then adapting patterns to the project | animation implementation or backend |
+| web-motionsites-builder | ui, hero, landing, marketing, portfolio | reference-led cinematic marketing pages, heroes, and portfolios | dashboards, generic app UI, or when no strong visual-reference direction is wanted |
 
 ### mobile
 | Skill | Use for sections | Pick when | Don't use when |
@@ -86,6 +88,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | mobile-offline-storage | persistence, caching, sync | offline use, local DB, cached lists | pure online, no persistence needed |
 | mobile-flutter-review | ui, navigation, state, testing, review | Dart 3 sealed state, `context.mounted`, `const` widgets, GoRouter guards, Flutter review | React Native |
 | mobile-react-native-patterns | ui, navigation, state, offline-sync | Expo Router params + Zod, TanStack Query, FlashList/FlatList, `expo-secure-store` | web DOM or Flutter |
+| mobile-android-compose | ui, navigation, state, performance | native Android screens built with Jetpack Compose and lifecycle-aware state | React Native, Expo, or Flutter projects |
 
 ### desktop
 | Skill | Use for sections | Pick when | Don't use when |
@@ -123,7 +126,8 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-dsa-and-simplicity | architecture, search, caching, navigation, state, performance | choosing the simplest data structure/algorithm per section, avoiding $O(n^2)$ or over-engineering | trivial 1-to-1 CRUD |
 | shared-project-audit | audit, analysis, architecture, refactoring | `/analyse` or `/audit` on an existing codebase before making changes | greenfield project with no code |
 | shared-redesign-and-refactor | design, redesign, refactoring, polish, ui | `/design` to upgrade an existing app's UI/UX, tokens, and architecture section-by-section | before auditing an unfamiliar repo |
-| shared-preproject-planning | planning, architecture, workflow, onboarding | pre-project stack/section planning and specialist-lens routing (`wshobson/agents`, `Understand-Anything`, `Gravitas`) | trivial 1-file edits |
+| shared-superpowers-brainstorming | planning, discovery, design | clarify intent and shape a proportionate design before new work, using the short path for clear requests | direct read-only questions or edits with a fully specified outcome |
+| shared-superpowers-writing-plans | planning, implementation, workflow | turn an approved multi-step spec into a file-by-file, verifiable plan | single-step changes |
 | shared-skill-security | security, audit, ci | scanning skills for prompt injection/exfiltration/Trojan Source (`NVIDIA/skills` SkillSpector) before installing | normal app feature code |
 | shared-reverse-and-rebuild | planning, architecture, reverse-engineering, build | inspecting a pasted link/app/video with REA (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`), breaking into executable tasks, and rebuilding in a chosen stack | greenfield project with no reference |
 | shared-tdd-workflow | testing, feature, bugfix | RED-GREEN-REFACTOR cycle, 80%+ coverage, regression tests before fixes | throwaway prototypes |
@@ -137,6 +141,11 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-adr | architecture, planning, docs | numbered `docs/adr/NNNN-*.md` decision records with alternatives and consequences | trivial details |
 | shared-skill-stocktake | workflow, audit, maintenance | auditing installed skills for overlap, bloat (>400 lines), and checklist compliance | feature code |
 | shared-python-testing | testing, feature, bugfix | `pytest` fixtures, parametrize, `pytest-asyncio`, `httpx.AsyncClient`, `pytest-cov` | JS/TS or Flutter |
+
+### Upstream skill sources
+- `mobile-android-compose` is adapted from [Agentic Awesome Skills: android-jetpack-compose-expert](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/android-jetpack-compose-expert/SKILL.md). Review its upstream license and source before redistributing changes.
+- `shared-superpowers-brainstorming` and `shared-superpowers-writing-plans` are adapted from [obra/superpowers](https://github.com/obra/superpowers). Keep their source links and honor the upstream MIT license.
+- `web-motionsites-builder` is adapted from [MotionSites Web Builder](https://github.com/Motionsites-AI/claude-skill). Its upstream `examples/` and `media/` are separately copyrighted and are not bundled here.
 
 ## 4. Skill authoring rules
 - `SKILL.md` has frontmatter: `name`, `description`, `platform`, `sections`, `tags`, `requires`.
