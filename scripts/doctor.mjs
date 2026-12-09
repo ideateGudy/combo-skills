@@ -59,6 +59,11 @@ const skillsDir = path.join(agentDir, "skills");
 const installed = fs.existsSync(skillsDir)
   ? fs.readdirSync(skillsDir).filter((d) => fs.existsSync(path.join(skillsDir, d, "SKILL.md")))
   : [];
+if (installed.includes("combo-skills")) {
+  for (const required of ["shared-superpowers-brainstorming", "shared-superpowers-writing-plans"]) {
+    if (!installed.includes(required)) warns.push(`required planning skill missing: ${required} (rerun install.mjs --platform <p> --baseline)`);
+  }
+}
 
 const activePath = path.join(agentDir, "ACTIVE_SKILLS.md");
 if (!fs.existsSync(activePath)) {

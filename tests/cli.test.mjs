@@ -56,6 +56,9 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--hooks", "--target", tmp]);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "hooks", "hooks.json")));
     assert.ok(fs.existsSync(path.join(tmp, ".git", "hooks", "pre-commit")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-brainstorming", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-writing-plans", "SKILL.md")));
+    assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /shared-superpowers-writing-plans/);
 
     assert.throws(() =>
       runNode(["scripts/install.mjs", "--platform", "web", "--skills", "backend-api-design", "--section", "api", "--target", tmp]),
@@ -76,6 +79,8 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.ok(!fs.existsSync(path.join(tmp, ".agent", "skills", "web-e2e-playwright")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "web-auth-security")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "combo-skills")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-brainstorming")));
+    assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-writing-plans")));
 
     runNode(["scripts/install.mjs", "--uninstall", "--target", tmp]);
     assert.ok(!fs.existsSync(path.join(tmp, ".agent")));
