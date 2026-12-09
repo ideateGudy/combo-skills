@@ -23,6 +23,7 @@ try {
   if (manager === "pnpm") fs.writeFileSync(path.join(target, "pnpm-workspace.yaml"), "packages:\n  - 'packages/**'\n");
   fs.writeFileSync(path.join(workspace, "package.json"), JSON.stringify({
     name: "@skillstack/ui",
+    version: "1.0.0",
     scripts: { build: "node verify.mjs" },
   }, null, 2));
   fs.writeFileSync(path.join(workspace, "verify.mjs"), "process.exitCode = 0;\n");
