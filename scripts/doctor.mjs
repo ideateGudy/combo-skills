@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { HARNESSES, detectPackageManager, resolveHarness } from "./lib.mjs";
+import { createSkillLock } from "./skill-lock.mjs";
 
 const USAGE = `combo-skills workspace doctor (zero dependencies)
 
@@ -78,6 +79,34 @@ else {
   const nonHub = installed.filter((skill) => skill !== "combo-skills");
   if (nonHub.length > 6) add("warning", `${nonHub.length} active skills installed (budget <= 6; prune finished sections with --remove)`, "skill-budget");
   add("ok", `${installed.length} skill(s) installed in ${harness.dir}/skills/`, "installed-skills");
+}
+
+const lockPath = path.join(agentDir, "SKILL_LOCK.json");
+if (!fs.existsSync(lockPath)) add("warning", `missing ${harness.dir}/SKILL_LOCK.json; reinstall baseline and section skills to record integrity hashes`, "skill-lock");
+else {
+  try {
+    const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    if (lock.version !== 1 || typeof lock.catalogRevision !== "string" || !Array.isArray(lock.skills)) add("error", `${harness.dir}/SKILL_LOCK.json must have version 1, catalogRevision, and a skills array`, "skill-lock");
+    else if (lock.skills.some((skill) => !skill || typeof skill.name !== "string" || !/^[a-f0-9]{64}$/.test(skill.sha256)) || new Set(lock.skills.map((skill) => skill.name)).size !== lock.skills.length) {
+      add("error", `${harness.dir}/SKILL_LOCK.json contains malformed or duplicate skill hashes`, "skill-lock");
+    }
+    else {
+      const current = createSkillLock(agentDir, lock.catalogRevision);
+      const expectedHashes = new Map(lock.skills.map((skill) => [skill.name, skill.sha256]));
+      const currentHashes = new Map(current.skills.map((skill) => [skill.name, skill.sha256]));
+      let hashIssues = 0;
+      for (const [name, hash] of expectedHashes) {
+        if (!currentHashes.has(name)) { add("warning", `locked skill "${name}" is not installed`, `skill-lock:${name}`); hashIssues++; }
+        else if (currentHashes.get(name) !== hash) { add("warning", `installed skill "${name}" differs from its recorded SHA-256`, `skill-lock:${name}`); hashIssues++; }
+      }
+      for (const name of currentHashes.keys()) {
+        if (!expectedHashes.has(name)) { add("warning", `installed skill "${name}" is missing from SKILL_LOCK.json`, `skill-lock:${name}`); hashIssues++; }
+      }
+      if (!hashIssues) add("ok", `${expectedHashes.size} skill integrity hash(es) verified`, "skill-lock");
+    }
+  } catch (error) {
+    add("error", `${harness.dir}/SKILL_LOCK.json is invalid: ${error.message}`, "skill-lock");
+  }
 }
 
 const releaseConfigPath = path.join(agentDir, "RELEASE_CHECKS.json");

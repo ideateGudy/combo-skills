@@ -20,9 +20,10 @@ Use `.agent/RELEASE_CHECKS.json` as the project's release gate configuration. Th
 
 ## Run
 1. Parse the profile and review each required check against current project scripts and CI. If a configured command no longer exists, stop and update the profile with the project owner or source-of-truth configuration.
-2. Run applicable checks in order: static checks, tests, build/package, security, deployment smoke, rollback evidence. Execute only the configured command arrays; avoid interpolating profile values into a shell string.
-3. Record command, exit status, and relevant artifact/URL or manual evidence for each required gate. A disabled, missing, or unobserved required check is a readiness gap.
-4. Keep release readiness separate from workspace setup health. Passing local checks alone does not prove a deployment or rollback succeeded.
+2. Preview with `node .agent/.skills-source/scripts/release.mjs --dry-run --target .`; this validates the profile and configured package scripts without executing checks.
+3. Run `node .agent/.skills-source/scripts/release.mjs --target .` to execute configured argv commands without a shell. The runner enforces a timeout, stores sanitized results in `.agent/RELEASE_REPORT.json`, and exits non-zero if a required check is unconfigured, invalid, or fails.
+4. Record relevant artifact/URL or manual evidence for every required deployment or rollback gate. A skipped, missing, or unobserved required check is a readiness gap.
+5. Keep release readiness separate from workspace setup health. Passing local checks alone does not prove a deployment or rollback succeeded.
 
 ## Checklist
 - [ ] Release target matches the project's real delivery channel

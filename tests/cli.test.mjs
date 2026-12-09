@@ -4,12 +4,37 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { ROOT, detectPackageManager, loadSkills, parseFrontmatter, resolveHarness } from "../scripts/lib.mjs";
+import { HARNESSES, ROOT, detectPackageManager, loadSkills, parseFrontmatter, resolveHarness } from "../scripts/lib.mjs";
+import { inspectCatalog } from "../scripts/catalog.mjs";
+import { runReleaseChecks } from "../scripts/release-runner.mjs";
 import { evaluateHookPayload } from "../scripts/antigravity-hook.mjs";
 import { handleMcpRequest } from "../scripts/mcp.mjs";
 
-const runNode = (args, opts = {}) =>
+const runRawNode = (args, opts = {}) =>
   execFileSync(process.execPath, args, { cwd: ROOT, encoding: "utf8", ...opts });
+
+const runNode = (args, opts = {}) => {
+  if (args[0] === "scripts/install.mjs" && (args.includes("--baseline") || args.includes("--skills")) && !args.includes("--no-update")) {
+    args = [...args, "--no-update"];
+  }
+  if (args[0] === "scripts/install.mjs" && args.includes("--skills")) {
+    const value = (flag) => { const index = args.indexOf(flag); return index < 0 ? undefined : args[index + 1]; };
+    const target = value("--target") || process.cwd();
+    const agent = value("--agent") || "antigravity";
+    const platform = value("--platform");
+    const activeFile = path.join(target, resolveHarness(agent).dir, "ACTIVE_SKILLS.md");
+    if (!fs.existsSync(activeFile)) {
+      runRawNode(["scripts/install.mjs", "--platform", platform, "--baseline", "--no-update", "--target", target, "--agent", agent], opts);
+    }
+    const planArgs = ["scripts/plan.mjs", "--platform", platform, "--section", value("--section"), "--skills", value("--skills"), "--reason", "CLI test plan", "--target", target, "--agent", agent];
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === "--allow-cross") planArgs.push("--allow-cross", args[i + 1]);
+    }
+    if (args.includes("--ui-design")) planArgs.push("--ui-design");
+    runRawNode(planArgs, opts);
+  }
+  return runRawNode(args, opts);
+};
 
 test("parseFrontmatter parses scalar and array values", () => {
   const meta = parseFrontmatter(`---\nname: web-test\nsections: [hero, auth]\n---\n# Title`);
@@ -25,6 +50,80 @@ test("detectPackageManager detects lockfiles and packageManager field", () => {
     assert.equal(detectPackageManager(tmp), "pnpm");
     fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ packageManager: "bun@1.1.0" }));
     assert.equal(detectPackageManager(tmp), "bun");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("catalog updater falls back to the local revision when refresh fails", () => {
+  const calls = [];
+  const catalog = inspectCatalog({
+    root: "C:/catalog",
+    execFileSync(command, args) {
+      calls.push(args);
+      if (args[2] === "pull") throw new Error("offline test fixture");
+      if (args[2] === "rev-parse") return "abc123\n";
+      if (args[2] === "status") return "";
+      throw new Error(`unexpected git command ${args.join(" ")}`);
+    },
+  });
+  assert.equal(catalog.revision, "abc123");
+  assert.equal(catalog.update, "failed");
+  assert.match(catalog.warning, /offline test fixture/);
+  assert.equal(calls.filter((args) => args[2] === "pull").length, 1);
+});
+
+test("release runner validates and executes configured checks without a shell", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-release-runner-"));
+  try {
+    fs.writeFileSync(path.join(tmp, "pass.mjs"), "process.exitCode = 0;\n");
+    fs.writeFileSync(path.join(tmp, "fail.mjs"), "process.exitCode = 3;\n");
+    const profile = {
+      version: 1,
+      releaseTarget: "staging",
+      checks: [
+        { id: "build", required: true, command: [process.execPath, "pass.mjs"] },
+        { id: "tests", required: true, command: [process.execPath, "fail.mjs"] },
+        { id: "rollback", required: false, command: [] },
+      ],
+    };
+    const report = runReleaseChecks(profile, { target: tmp, showOutput: false });
+    assert.equal(report.status, "failed");
+    assert.deepEqual(report.checks.map((check) => check.status), ["passed", "failed", "skipped"]);
+    assert.ok(report.checks[1].exitCode !== 0);
+    assert.equal("command" in report.checks[0], false);
+    const invalid = runReleaseChecks({ ...profile, checks: [{ ...profile.checks[0], command: ["node", "missing.mjs"] }] }, { target: tmp, showOutput: false });
+    assert.equal(invalid.checks[0].status, "invalid");
+    assert.match(invalid.checks[0].error, /does not exist/);
+    const shellCommand = runReleaseChecks({ ...profile, checks: [{ ...profile.checks[0], command: ["cmd.exe", "/c", "echo unsafe"] }] }, { target: tmp, showOutput: false });
+    assert.equal(shellCommand.checks[0].status, "invalid");
+    fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ scripts: { verify: "node pass.mjs" } }));
+    const packageCheck = runReleaseChecks({
+      version: 1,
+      releaseTarget: "staging",
+      checks: [{ id: "verify", required: true, command: ["npm", "run", "verify"] }],
+    }, { target: tmp, showOutput: false });
+    assert.equal(packageCheck.checks[0].status, "passed");
+    const missingPackageScript = runReleaseChecks({
+      version: 1,
+      releaseTarget: "staging",
+      checks: [{ id: "missing", required: true, command: ["npm", "run", "not-defined"] }],
+    }, { target: tmp, showOutput: false });
+    assert.equal(missingPackageScript.checks[0].status, "invalid");
+
+    const agentDir = path.join(tmp, ".agent");
+    fs.mkdirSync(agentDir);
+    fs.writeFileSync(path.join(agentDir, "RELEASE_CHECKS.json"), JSON.stringify({
+      version: 1,
+      releaseTarget: "staging",
+      checks: [{ id: "build", required: true, command: [process.execPath, "pass.mjs"] }],
+    }));
+    const cliReport = JSON.parse(runRawNode(["scripts/release.mjs", "--target", tmp, "--json"]));
+    assert.equal(cliReport.status, "passed");
+    const savedReport = fs.readFileSync(path.join(agentDir, "RELEASE_REPORT.json"), "utf8");
+    const dryReport = JSON.parse(runRawNode(["scripts/release.mjs", "--target", tmp, "--json", "--dry-run"]));
+    assert.equal(dryReport.status, "planned");
+    assert.equal(fs.readFileSync(path.join(agentDir, "RELEASE_REPORT.json"), "utf8"), savedReport);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -65,6 +164,13 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /shared-superpowers-writing-plans/);
     assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /Catalog revision: [^\n]+/);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "RELEASE_CHECKS.json")));
+    assert.throws(() => runRawNode([
+      "scripts/install.mjs", "--platform", "web", "--skills", "shared-testing", "--section", "unplanned", "--no-update", "--target", tmp,
+    ]), /no matching recorded plan/);
+    runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "mismatched", "--skills", "shared-testing", "--reason", "Plan mismatch fixture", "--target", tmp]);
+    assert.throws(() => runRawNode([
+      "scripts/install.mjs", "--platform", "web", "--skills", "shared-api-client", "--section", "mismatched", "--no-update", "--target", tmp,
+    ]), /no matching recorded plan/);
     const workflowRule = path.join(tmp, ".agent", "rules", "00-workflow.md");
     fs.writeFileSync(workflowRule, "# Local workflow\n");
     const preview = runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--no-update", "--force", "--dry-run", "--target", tmp]);
@@ -225,7 +331,7 @@ test("mcp.mjs handles initialize, tools/list, and recommend_skills", () => {
   assert.ok(items.length > 0);
 });
 
-test("resolveHarness supports all coding agents and CLI aliases", () => {
+test("all supported agent harnesses complete baseline, plan, install, doctor, and uninstall lifecycle", () => {
   assert.equal(resolveHarness("agy").dir, ".agent");
   assert.equal(resolveHarness("claude-cli").dir, ".claude");
   assert.equal(resolveHarness("codex-cli").dir, ".codex");
@@ -236,13 +342,32 @@ test("resolveHarness supports all coding agents and CLI aliases", () => {
   assert.equal(resolveHarness("windsurf").pointer, ".windsurfrules");
   assert.equal(resolveHarness("zed").pointer, ".rules");
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-copilot-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-harnesses-"));
   try {
-    runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--agent", "copilot-cli", "--target", tmp]);
-    assert.ok(fs.existsSync(path.join(tmp, ".github", "copilot-instructions.md")));
-    assert.ok(fs.existsSync(path.join(tmp, ".github", "rules", "00-workflow.md")));
-    const docOut = runNode(["scripts/doctor.mjs", "--agent", "copilot", "--target", tmp]);
-    assert.match(docOut, /0 error\(s\)/);
+    const workflow = path.join(tmp, ".github", "workflows", "user-workflow.yml");
+    fs.mkdirSync(path.dirname(workflow), { recursive: true });
+    fs.writeFileSync(workflow, "name: keep me\n");
+    for (const agentName of Object.keys(HARNESSES)) {
+      const agent = resolveHarness(agentName);
+      runNode(["scripts/install.mjs", "--platform", "web", "--baseline", "--agent", agentName, "--target", tmp]);
+      const activeDir = path.join(tmp, agent.dir);
+      assert.ok(fs.existsSync(path.join(activeDir, "rules", "00-workflow.md")), `${agentName} baseline rules`);
+      assert.ok(fs.existsSync(path.join(activeDir, "SKILL_LOCK.json")), `${agentName} skill lock`);
+      runRawNode(["scripts/plan.mjs", "--platform", "web", "--section", "smoke", "--skills", "shared-testing", "--reason", "Harness lifecycle coverage", "--agent", agentName, "--target", tmp]);
+      runRawNode(["scripts/install.mjs", "--platform", "web", "--skills", "shared-testing", "--section", "smoke", "--agent", agentName, "--no-update", "--target", tmp]);
+      assert.match(fs.readFileSync(path.join(activeDir, "ACTIVE_SKILLS.md"), "utf8"), /\| smoke \| web \| shared-testing \| Harness lifecycle coverage \| installed \|/);
+      const report = JSON.parse(runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]));
+      assert.equal(report.summary.error, 0, `${agentName} doctor errors`);
+      assert.ok(report.checks.some((check) => check.id === "skill-lock" && check.status === "ok"), `${agentName} skill hashes`);
+      if (agentName === "antigravity") {
+        fs.appendFileSync(path.join(activeDir, "skills", "shared-testing", "SKILL.md"), "\nLocal modification\n");
+        const drift = JSON.parse(runRawNode(["scripts/doctor.mjs", "--agent", agentName, "--target", tmp, "--json"]));
+        assert.ok(drift.checks.some((check) => check.id === "skill-lock:shared-testing" && check.status === "warning"));
+      }
+      runNode(["scripts/install.mjs", "--uninstall", "--agent", agentName, "--target", tmp]);
+      assert.ok(!fs.existsSync(path.join(activeDir, "skills", "shared-testing")), `${agentName} skill cleanup`);
+      assert.ok(fs.existsSync(workflow), `${agentName} uninstall preserves existing GitHub workflows`);
+    }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

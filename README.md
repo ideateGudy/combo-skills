@@ -56,9 +56,10 @@ Use https://github.com/ideateGudy/combo-skills and run /combo-skills analyse
 # Install
 git clone --depth 1 https://github.com/ideateGudy/combo-skills.git .agent/.skills-source
 node .agent/.skills-source/scripts/install.mjs --platform web --baseline --hooks --target .
+node .agent/.skills-source/scripts/plan.mjs --platform web --section app --skills web-nextjs,shared-typescript --reason "Build the initial app shell" --target .
 node .agent/.skills-source/scripts/install.mjs --platform web --skills web-nextjs,shared-typescript --section "app" --target .
 
-# Uninstall (removes .agent/ and pre-commit hook; preserves DESIGN.md)
+# Uninstall (removes Combo Skills managed files and hook; preserves project-owned files)
 node .agent/.skills-source/scripts/install.mjs --uninstall --target .
 ```
 
@@ -75,6 +76,8 @@ Once `--baseline` is installed, `/combo-skills` routes these subcommands:
 | `/combo-skills design [full project \| <section>]` | Fill/update `DESIGN.md` and upgrade UI/UX, tokens, and architecture |
 | `/combo-skills reverse <url-or-app> [stack]` | Inspect shipped behavior with REA, decompose into tasks, and rebuild |
 | `/combo-skills build <description>` | Brainstorm and write a plan before implementation, then build and verify section by section |
+| `/combo-skills plan <section> --skills <a,b> --reason <why>` | Record a section plan before installing the selected skills |
+| `/combo-skills release [<section>]` | Configure and execute declared release gates, then save sanitized check results |
 | `/combo-skills verify [<section>]` | 6-phase verification gate (build, typecheck, lint, tests, `audit.mjs`, diff) |
 | `/combo-skills review [<section>]` | Fresh-context isolated review (code, security, architect, DB, silent-failure, PR-test) |
 | `/combo-skills handoff` | Save/resume structured cross-session state in `.agent/HANDOFF.md` |
@@ -113,6 +116,7 @@ node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
 node scripts/install.mjs --platform web --baseline [--agent claude] [--hooks] [--force] [--target ../my-app]
 
 # Install skills for a section (prunes only superseded skills assigned to that same section; pass --keep to retain them)
+node scripts/plan.mjs --platform web --section ui --skills web-react,shared-testing --reason "Build the shared UI layer" --target ../my-app
 node scripts/install.mjs --platform web --skills web-react,shared-testing --section ui [--keep] --target ../my-app
 
 # Web UI design sections require one designer, one animator, and a UI library skill.
@@ -129,6 +133,10 @@ node scripts/audit.mjs --target ../my-app [--staged] [--strict]
 # Workspace health check (baseline files, DESIGN.md brief, ACTIVE_SKILLS.md parity, package manager)
 node scripts/doctor.mjs --target ../my-app [--agent claude] [--json]
 
+# Preview and execute configured release gates (execution writes a sanitized report)
+node scripts/release.mjs --target ../my-app --dry-run
+node scripts/release.mjs --target ../my-app --json
+
 # Record & promote error lessons
 node scripts/learn.mjs --error "<what broke>" --fix "<what fixed it>" [--skill <name>] --target ../my-app
 
@@ -139,7 +147,7 @@ node scripts/validate.mjs
 npm test
 ```
 
-Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies; preview the exact file actions first with `--baseline --force --dry-run`. Installs pin the catalog revision and whether its working tree was modified in `ACTIVE_SKILLS.md`; pass `--no-update` to install from the current local revision. Baseline setup adds `.agent/RELEASE_CHECKS.json`; configure it from real project scripts and CI, then use `/combo-skills release` to run the declared release gates.
+Baseline setup preserves project-customized agent rule files. Pass `--force` only when you intend to replace those files with the catalog copies; preview the exact file actions first with `--baseline --force --dry-run`. Installs pin the catalog revision in `ACTIVE_SKILLS.md` and SHA-256 hashes of installed skills in `SKILL_LOCK.json`; `doctor.mjs` detects drift. Record a section plan with `plan.mjs` before installing its skills. Baseline setup adds `.agent/RELEASE_CHECKS.json`; configure it from real project scripts and CI, preview with `release.mjs --dry-run`, then run checks and review `.agent/RELEASE_REPORT.json`.
 
 > **Auto-Update**: `install.mjs` automatically runs `git -C <source> pull --ff-only` before `--baseline` or `--skills` installs (pass `--no-update` to skip).
 
@@ -196,10 +204,10 @@ INSTALL_FOR_AGENTS.md  onboarding steps for AI agents
 rules/                 engineering rules (00-workflow through 09-context-and-token-budget)
 platforms/             web.md / mobile.md / desktop.md / backend.md
 hooks/                 antigravity-hooks.json (PreToolUse + PostToolUse)
-skills/<platform>/     79 section-scoped SKILL.md files (web, mobile, desktop, backend, shared)
-scripts/               install.mjs, validate.mjs, audit.mjs, doctor.mjs, learn.mjs, mcp.mjs, antigravity-hook.mjs, lib.mjs
+skills/<platform>/     80 section-scoped SKILL.md files (web, mobile, desktop, backend, shared)
+scripts/               install.mjs, plan.mjs, release.mjs, validate.mjs, audit.mjs, doctor.mjs, learn.mjs, mcp.mjs, helpers
 tests/                 zero-dependency node:test suite
-templates/             SKILL.template.md
+templates/             SKILL.template.md, RELEASE_CHECKS.json
 registry.json          machine-readable skill index (generated by validate.mjs)
 ```
 
