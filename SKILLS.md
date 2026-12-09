@@ -26,7 +26,9 @@ renderer. Mobile gesture libs in web projects.
    implementation skills only when needed. Count required/dependency skills in the 3-5 total, without
    double-counting a dependency shared by multiple skills. These are separate roles: a skill cannot fill
    two required slots.
-   Outside web UI design, prefer 1-2 skills. Max ~6 skills active in a whole project at the start.
+   Outside web UI design, prefer 1-2 skills. For mobile UI, select a stack-specific UI skill and optionally
+   `mobile-ui-pattern-research` for native component discovery. For desktop UI, use `desktop-ui-patterns`
+   with a desktop shell skill when building the app shell. Max ~6 skills active in a whole project at the start.
 5. **Web UI design roles**: choose a designer from `web-unslop`, `web-hero-section`,
    `web-responsive-layout`, or `web-motionsites-builder`; use `web-motionsites-builder` for reference-led
    cinematic landing pages and hero sections. Choose an animator from `web-motion-ui-craft`, `web-gsap-scrolltrigger`, or
@@ -89,6 +91,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | mobile-flutter-review | ui, navigation, state, testing, review | Dart 3 sealed state, `context.mounted`, `const` widgets, GoRouter guards, Flutter review | React Native |
 | mobile-react-native-patterns | ui, navigation, state, offline-sync | Expo Router params + Zod, TanStack Query, FlashList/FlatList, `expo-secure-store` | web DOM or Flutter |
 | mobile-android-compose | ui, navigation, state, performance | native Android screens built with Jetpack Compose and lifecycle-aware state | React Native, Expo, or Flutter projects |
+| mobile-ui-pattern-research | ui, navigation, forms, settings | evaluating native component libraries and patterns for the chosen mobile stack | web or desktop projects |
 
 ### desktop
 | Skill | Use for sections | Pick when | Don't use when |
@@ -98,6 +101,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | desktop-native-menus-shortcuts | menu bar, tray, shortcuts, command palette | any real desktop app | - |
 | desktop-packaging-updates | installers, signing, auto-update, CI release | shipping to users | prototype only |
 | desktop-e2e-testing | testing, e2e, packaging | Electron/Tauri/Windows UIA desktop E2E, isolated profiles, window/IPC lifecycle | pure web or mobile |
+| desktop-ui-patterns | ui, navigation, app-shell, settings | desktop-native layouts, keyboard workflows, menus, panels, and window states | web or mobile projects |
 
 ### backend
 | Skill | Use for sections | Pick when | Don't use when |

@@ -12,7 +12,7 @@ const USAGE = `skillstack installer
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--keep]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
   node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
-  Flags: --dry-run  --no-update  --keep (keep previous section skills instead of auto-pruning)  --hooks (git pre-commit + Antigravity hooks)  --force`;
+  Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files)`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
@@ -106,11 +106,22 @@ if (o.remove.length) {
 if (!o.baseline && !o.skills.length && !o.hooks) die("nothing to do.\n\n" + USAGE);
 if ((o.baseline || o.skills.length) && (!o.platform || !PLATFORMS.includes(o.platform))) die(`--platform must be one of: ${PLATFORMS.join(", ")}`);
 
-if ((o.baseline || o.skills.length) && !o.dry && !o.noUpdate && fs.existsSync(path.join(ROOT, ".git"))) {
+if ((o.baseline || o.skills.length) && !o.dry && fs.existsSync(path.join(ROOT, ".git"))) {
+  let beforeRevision = "unknown";
   try {
-    const pullOut = execFileSync("git", ["-C", ROOT, "pull", "--ff-only"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
-    if (pullOut && !/Already up to date/i.test(pullOut)) log(`update         ${pullOut.split(/\r?\n/)[0]}`);
-  } catch { /* offline or local-only repo; continue with current checkout */ }
+    beforeRevision = execFileSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+    if (!o.noUpdate) {
+      const pullOut = execFileSync("git", ["-C", ROOT, "pull", "--ff-only"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+      if (pullOut && !/Already up to date/i.test(pullOut)) log(`update         ${pullOut.split(/\r?\n/)[0]}`);
+    }
+  } catch (error) {
+    console.warn(`warning: catalog update failed; continuing with local revision ${beforeRevision}: ${error.message.split(/\r?\n/)[0]}`);
+  }
+  try {
+    const revision = execFileSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+    const dirty = execFileSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+    console.log(`Catalog revision: ${revision}${dirty ? " (working tree modified)" : ""}${o.noUpdate ? " (update skipped)" : ""}`);
+  } catch { console.log(`Catalog revision: ${beforeRevision}`); }
 }
 
 // ---------- baseline ----------
@@ -120,9 +131,9 @@ if (o.baseline) {
   copyFile(path.join(ROOT, "DESIGN.md"), path.join(target, "DESIGN.md"), { overwrite: false });
   copyFile(path.join(ROOT, "SKILLS.md"), path.join(target, "SKILLS.md"), { overwrite: !!o.force });
   for (const f of fs.readdirSync(path.join(ROOT, "rules"))) {
-    copyFile(path.join(ROOT, "rules", f), path.join(agentDir, "rules", f), { overwrite: true });
+    copyFile(path.join(ROOT, "rules", f), path.join(agentDir, "rules", f), { overwrite: !!o.force });
   }
-  copyFile(path.join(ROOT, "platforms", `${o.platform}.md`), path.join(agentDir, "rules", `platform-${o.platform}.md`), { overwrite: true });
+  copyFile(path.join(ROOT, "platforms", `${o.platform}.md`), path.join(agentDir, "rules", `platform-${o.platform}.md`), { overwrite: !!o.force });
   const hubSrc = path.join(ROOT, "skills", "shared", "combo-skills", "SKILL.md");
   if (fs.existsSync(hubSrc)) {
     copyFile(hubSrc, path.join(agentDir, "skills", "combo-skills", "SKILL.md"), { overwrite: true });
@@ -179,6 +190,7 @@ function resolve(names) {
 
 if (o.skills.length) {
   const list = resolve(o.skills);
+  if (list.length > 5) die(`section skill limit exceeded: ${list.length} skills including dependencies; maximum is 5.`);
   const keepNames = new Set(["combo-skills", "shared-superpowers-brainstorming", "shared-superpowers-writing-plans", ...list.map((s) => s.name)]);
   const section = o.section || "-";
   const activeText = fs.existsSync(activeFile) ? fs.readFileSync(activeFile, "utf8") : "";

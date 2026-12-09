@@ -20,7 +20,7 @@ Use `shared-superpowers-brainstorming` for every new objective. Read the project
 node .agent/.skills-source/scripts/install.mjs --platform <platform> --baseline --hooks --target .
 ```
 
-This installs the operating rules, command hub, Superpowers brainstorming and writing-plans skills, active-skill records, and optional hooks. It preserves an existing `DESIGN.md`. Planning skills stay installed when section skills are pruned so they remain available before building. (Pass `--agent claude|cursor|codex` for other harnesses.)
+This installs the operating rules, command hub, Superpowers brainstorming and writing-plans skills, active-skill records, and optional hooks. It preserves an existing `DESIGN.md` and customized rule files; pass `--force` only when you intend to replace them with the catalog versions. Planning skills stay installed when section skills are pruned so they remain available before building. (Pass `--agent claude|cursor|codex` for other harnesses.)
 
 ## 4. Read, in this order
 
@@ -40,6 +40,6 @@ node .agent/.skills-source/scripts/install.mjs --platform <platform> --skills <a
 - **New project**: build one section at a time using only the skills installed for that section.
 - **Existing project**: run `/analyse [full project | <section>]` or `/audit [full project | <section>]` (`shared-project-audit`) first to map the codebase and log a fix plan in `.agent/ACTIVE_SKILLS.md`, then use `/design [full project | <section>]` (`shared-redesign-and-refactor`) and section skills to upgrade one section at a time (or across every section sequentially with `full project`).
 
-Run the quality gates (`.agent/rules/02-quality-gates.md`), `node .agent/.skills-source/scripts/audit.mjs --target .`, and `node .agent/.skills-source/scripts/doctor.mjs --target .` before moving on.
+Run the quality gates (`.agent/rules/02-quality-gates.md`) using commands discovered from the target project's manifests and CI; do not assume a particular package manager or stack. Run the catalog audit and doctor when installed. The installer prints the catalog revision it used; use `--no-update` to intentionally stay on the current local revision.
 
 Never install the whole library. Never use skills from another platform.
