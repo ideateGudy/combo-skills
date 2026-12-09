@@ -30,9 +30,9 @@ export function readGitRevision(target) {
 
 export function findChangedSourceOutsideScopes({ target, agentDir, plannedRevision, paths }) {
   if (!plannedRevision) return null;
-  const repoRoot = fs.realpathSync(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
-  const targetPath = path.relative(repoRoot, fs.realpathSync(target)).replaceAll(path.sep, "/");
-  const agentPath = path.relative(repoRoot, fs.realpathSync(agentDir)).replaceAll(path.sep, "/");
+  const repoRoot = fs.realpathSync.native(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
+  const targetPath = path.relative(repoRoot, fs.realpathSync.native(target)).replaceAll(path.sep, "/");
+  const agentPath = path.relative(repoRoot, fs.realpathSync.native(agentDir)).replaceAll(path.sep, "/");
   const excluded = (file) => agentPath && (file === agentPath || file.startsWith(`${agentPath}/`));
   const repoScopes = normalizeEvidencePaths(paths, target).map((scope) => scope === "." ? "" : scope);
   const inScope = (file) => repoScopes.some((scope) => !scope || file === scope || file.startsWith(`${scope}/`));
@@ -67,11 +67,11 @@ export function collectSectionEvidence({ target, agentDir, summary, checks = [],
   let revision = null;
   let sourceSha256 = null;
   try {
-    const repoRoot = fs.realpathSync(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
+    const repoRoot = fs.realpathSync.native(execGit(target, ["rev-parse", "--show-toplevel"]).trim());
     revision = execGit(repoRoot, ["rev-parse", "HEAD"]).trim();
-    const agentPath = path.relative(repoRoot, fs.realpathSync(agentDir)).replaceAll(path.sep, "/");
+    const agentPath = path.relative(repoRoot, fs.realpathSync.native(agentDir)).replaceAll(path.sep, "/");
     const excluded = (file) => agentPath && (file === agentPath || file.startsWith(`${agentPath}/`));
-    const targetPath = path.relative(repoRoot, fs.realpathSync(target)).replaceAll(path.sep, "/");
+    const targetPath = path.relative(repoRoot, fs.realpathSync.native(target)).replaceAll(path.sep, "/");
     const repoScopes = scopedPaths.map((scope) => [targetPath, scope === "." ? "" : scope].filter(Boolean).join("/"));
     const inScope = (file) => repoScopes.some((scope) => !scope || file === scope || file.startsWith(`${scope}/`));
     const tracked = execGit(repoRoot, ["ls-files", "-z"], "buffer").toString("utf8").split("\0").filter(Boolean);
