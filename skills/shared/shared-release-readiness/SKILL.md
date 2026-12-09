@@ -22,7 +22,9 @@ Use `.agent/RELEASE_CHECKS.json` as the project's release gate configuration. Th
 1. Parse the profile and review each required check against current project scripts and CI. If a configured command no longer exists, stop and update the profile with the project owner or source-of-truth configuration.
 2. Preview with `node .agent/.skills-source/scripts/release.mjs --dry-run --target .`; this validates the profile and configured package scripts without executing checks.
 3. Run `node .agent/.skills-source/scripts/release.mjs --target .` to execute configured argv commands without a shell. The runner enforces a timeout, stores sanitized results in `.agent/RELEASE_REPORT.json`, and exits non-zero if a required check is unconfigured, invalid, or fails.
-4. Record relevant artifact/URL or manual evidence for every required deployment or rollback gate. A skipped, missing, or unobserved required check is a readiness gap.
+4. Classify checks with `kind`: `command` for local checks, `deployment` for staging/production deployment commands, `rollback` for rollback commands, and `manual` for evidence gates with an empty command. Set `environment` to `local`, `staging`, `production`, or `any`. Deployment and rollback commands are skipped unless the matching environment and `--include-deployments` or `--include-rollbacks` flag are supplied.
+5. Supply each required manual evidence reference with `--evidence <check-id>=<artifact-or-record-url>`. Do not include credentials or secret query values. A missing or unsafe reference fails the required manual check.
+6. Inspect the report's git revision, dirty state, release-profile hash, and skill-lock hash alongside the individual check results. A skipped, missing, or unobserved required check remains a readiness gap even if local checks pass.
 5. Keep release readiness separate from workspace setup health. Passing local checks alone does not prove a deployment or rollback succeeded.
 
 ## Checklist
@@ -31,3 +33,4 @@ Use `.agent/RELEASE_CHECKS.json` as the project's release gate configuration. Th
 - [ ] No guessed commands or secrets were added
 - [ ] Every required check has current evidence before a release claim
 - [ ] Deployment and rollback evidence is reported separately from local checks
+- [ ] Release report provenance points to the reviewed source and configuration
