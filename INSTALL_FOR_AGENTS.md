@@ -14,13 +14,13 @@ If `.agent/.skills-source` already exists, always run `git -C .agent/.skills-sou
 
 Use `shared-superpowers-brainstorming` for every new objective. Read the project and prior context before asking questions; use the short path for clear, authorized requests, and ask only about missing information that would materially change the outcome. Do not add approval gates the user did not request. Use `shared-superpowers-writing-plans` for multi-step work and save plans under `docs/superpowers/plans/` unless the user specifies another location.
 
-## 3. Install the baseline (rules only, zero skills yet)
+## 3. Install the baseline (rules, command hub, and planning skills)
 
 ```bash
 node .agent/.skills-source/scripts/install.mjs --platform <platform> --baseline --hooks --target .
 ```
 
-This copies `AGENTS.md`, `GEMINI.md`, `DESIGN.md`, `SKILLS.md`, `.agent/rules/`, `.agent/hooks/hooks.json`, and the `.git/hooks/pre-commit` audit hook into the project. It never overwrites an existing `DESIGN.md`. (Pass `--agent claude|cursor|codex` for other harnesses.)
+This installs the operating rules, command hub, Superpowers brainstorming and writing-plans skills, active-skill records, and optional hooks. It preserves an existing `DESIGN.md`. Planning skills stay installed when section skills are pruned so they remain available before building. (Pass `--agent claude|cursor|codex` for other harnesses.)
 
 ## 4. Read, in this order
 

@@ -127,6 +127,11 @@ if (o.baseline) {
   if (fs.existsSync(hubSrc)) {
     copyFile(hubSrc, path.join(agentDir, "skills", "combo-skills", "SKILL.md"), { overwrite: true });
   }
+  const planningSkills = ["shared-superpowers-brainstorming", "shared-superpowers-writing-plans"];
+  for (const skill of resolve(planningSkills)) {
+    if (!o.dry) fs.cpSync(skill.dir, path.join(agentDir, "skills", skill.name), { recursive: true, force: true });
+    log(`install skill  ${activeAgentDir}/skills/${skill.name}`);
+  }
 
   if (harness.pointer !== "GEMINI.md" && harness.pointer !== "AGENTS.md") {
     const ptrPath = path.join(target, harness.pointer);
@@ -143,7 +148,13 @@ if (o.baseline) {
   log(`ensure         .gitignore contains ${line}`);
   if (!fs.existsSync(activeFile) && !o.dry) {
     mkdir(agentDir);
-    fs.writeFileSync(activeFile, `# ACTIVE_SKILLS\n\nPlatform: ${o.platform}\n\n## Plan (section -> skills -> reason)\n\n## Installed\n| Skill | Section | Installed |\n|---|---|---|\n`);
+    fs.writeFileSync(activeFile, `# ACTIVE_SKILLS\n\nPlatform: ${o.platform}\n\n## Plan (section -> skills -> reason)\n| Planning | shared-superpowers-brainstorming, shared-superpowers-writing-plans | Required to plan before implementation |\n\n## Installed\n| Skill | Section | Installed |\n|---|---|---|\n| shared-superpowers-brainstorming | planning | baseline |\n| shared-superpowers-writing-plans | planning | baseline |\n`);
+  } else if (fs.existsSync(activeFile) && !o.dry) {
+    let active = fs.readFileSync(activeFile, "utf8");
+    for (const skill of ["shared-superpowers-brainstorming", "shared-superpowers-writing-plans"]) {
+      if (!active.includes(`| ${skill} |`)) active += `| ${skill} | planning | baseline |\n`;
+    }
+    fs.writeFileSync(activeFile, active);
   }
 }
 
@@ -168,7 +179,7 @@ function resolve(names) {
 
 if (o.skills.length) {
   const list = resolve(o.skills);
-  const keepNames = new Set(["combo-skills", ...list.map((s) => s.name)]);
+  const keepNames = new Set(["combo-skills", "shared-superpowers-brainstorming", "shared-superpowers-writing-plans", ...list.map((s) => s.name)]);
   if (!o.keep && fs.existsSync(path.join(agentDir, "skills"))) {
     for (const existing of fs.readdirSync(path.join(agentDir, "skills"))) {
       if (keepNames.has(existing)) continue;
