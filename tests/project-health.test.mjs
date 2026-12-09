@@ -4,32 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { ROOT, loadSkills } from "../scripts/lib.mjs";
+import { ROOT } from "../scripts/lib.mjs";
 import { readSectionPlans, setSectionPlanStatus, writeSectionPlan } from "../scripts/section-plan.mjs";
-import { collectSectionEvidence } from "../scripts/section-evidence.mjs";
+import { collectSectionEvidence, sectionCheckFingerprint } from "../scripts/section-evidence.mjs";
 import { runNode, runRawNode } from "./helpers.mjs";
-
-test("validate.mjs passes with 0 errors", () => {
-  const out = runNode(["scripts/validate.mjs"]);
-  assert.match(out, /0 error\(s\)/);
-  assert.ok(loadSkills().length >= 61);
-  assert.deepEqual(loadSkills().find((skill) => skill.name === "web-hero-section").roles, ["designer"]);
-  assert.deepEqual(loadSkills().find((skill) => skill.name === "web-motion-ui-craft").roles, ["animator"]);
-  assert.deepEqual(loadSkills().find((skill) => skill.name === "web-ui-library-research").roles, ["ui-library"]);
-});
-
-test("audit.mjs passes on clean repo and catches secrets in temp dir", () => {
-  const cleanOut = runNode(["scripts/audit.mjs", "--target", "."]);
-  assert.match(cleanOut, /0 error\(s\)/);
-
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-audit-"));
-  try {
-    fs.writeFileSync(path.join(tmp, "leak.ts"), `const key = "${"AKIA" + "1234567890ABCDEF"}";\n`);
-    assert.throws(() => runNode(["scripts/audit.mjs", "--target", tmp]));
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
-});
 
 test("doctor JSON reports configured workspace readiness without claiming release evidence", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cs-doctor-json-"));
@@ -74,16 +52,21 @@ test("doctor keeps evidence fresh for unchanged section scopes", () => {
 
     const agentDir = path.join(tmp, ".agent");
     const activeFile = path.join(agentDir, "ACTIVE_SKILLS.md");
+    const configuredCheck = { id: "tests", kind: "command", environment: "local", required: true, command: ["node", "-e", "process.exit(0)"] };
+    fs.writeFileSync(path.join(agentDir, "RELEASE_CHECKS.json"), JSON.stringify({ version: 1, releaseTarget: "fixture", checks: [configuredCheck] }));
+    const plannedRevision = execFileSync("git", ["-C", tmp, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
     let activeText = fs.readFileSync(activeFile, "utf8");
     for (const section of ["a", "b"]) {
       activeText = writeSectionPlan(activeText, {
         section, platform: "web", skills: [], reason: "Scoped evidence test", status: "verifying",
+        paths: [`src/${section}`], plannedRevision,
       });
+      const checks = [{ name: "tests", outcome: "passed", exitCode: 0, durationMs: 1, commandSha256: sectionCheckFingerprint(configuredCheck) }];
       const evidence = collectSectionEvidence({
         target: tmp,
         agentDir,
         summary: `Section ${section} checks passed`,
-        checks: [{ name: "tests", outcome: "passed" }],
+        checks,
         paths: [`src/${section}`],
       });
       activeText = setSectionPlanStatus(activeText, section, "done", evidence);

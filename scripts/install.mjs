@@ -12,7 +12,7 @@ const USAGE = `skillstack installer
   node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
   node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks] [--force]
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--keep]
-  node scripts/plan.mjs --platform <p> --section "<name>" --skills a,b --reason "<why>" [--target <dir>]
+  node scripts/plan.mjs --platform <p> --section "<name>" --skills a,b --reason "<why>" --path <scope>... [--target <dir>]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
   node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
   Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --ui-design (explicitly enforce web designer/animator/library roles; also automatic when role skills are selected)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files; pair with --dry-run to preview)`;
