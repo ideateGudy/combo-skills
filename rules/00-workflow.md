@@ -1,6 +1,6 @@
 # 00 - Workflow
 
-1. **Understand**: On a fresh project (or unfilled `DESIGN.md`), run the `/grill-me` discovery interview (`shared-preproject-planning`). On follow-up messages, check `.agent/LESSONS.md` and `.agent/HANDOFF.md` (if present) first.
+1. **Understand and plan**: Use `shared-superpowers-brainstorming` for every new objective (use its short path when the request is clear); use `shared-superpowers-writing-plans` for multi-step work. On follow-up messages, check `.agent/LESSONS.md` and `.agent/HANDOFF.md` (if present) first. Do not add approval gates that the user did not request.
 2. **Scaffold once** (use the scaffold skill if the project is empty), commit.
 3. **Per section**: plan -> install skills (auto-prunes old section skills) -> build + write tests -> verify -> log -> commit.
    - Write comprehensive tests alongside every feature section (unit tests for pure logic/validation, component/integration tests for UI states & API routes, and E2E tests for critical flows).

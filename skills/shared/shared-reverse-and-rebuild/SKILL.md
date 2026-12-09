@@ -4,7 +4,7 @@ description: Investigate a pasted link, app, video, or marketing funnel using th
 platform: shared
 sections: [planning, architecture, reverse-engineering, build]
 tags: [rea, craft-anything, rea-video, reverse-engineer, task-breakdown, rebuild]
-requires: [shared-preproject-planning]
+requires: [shared-superpowers-brainstorming, shared-superpowers-writing-plans]
 ---
 
 # Reverse-Engineer & Rebuild (`rea` -> Executable Tasks)
@@ -16,7 +16,7 @@ Turn any pasted link or reference software into a structured **Reconstruction Sp
 - User invokes `/combo-skills reverse <url-or-app>`.
 
 ## When NOT to use
-- Greenfield project with no reference target (use `shared-preproject-planning`).
+- Greenfield project with no reference target (use the general build workflow).
 - Bypassing paywalls, login gates, DRM, or anti-bot checks (strictly forbidden; inspect only public, shipped, or user-owned artifacts).
 
 ## Step 1: Pick the right REA tool for the target
@@ -40,7 +40,7 @@ Decompose the spec into small, independent tasks executed in order:
 3. **UI sections (one at a time)**: layout, interactive states, motion/micro-animations + component tests.
 4. **End-to-end verification**: critical flow E2E tests, `typecheck`, `lint`, `build`.
 
-Each task must name: **Target files**, **1–2 skills**, **Acceptance check**, and **Tests to write**.
+Each task must name: **Target files**, **selected skills and their roles** (for web UI design, use the required 3–5 designer/animator/UI-library mix), **Acceptance check**, and **Tests to write**.
 
 ## Step 4: Rebuild cleanly
 - Write idiomatic code in the user's chosen language/framework—never copy minified/obfuscated source.

@@ -21,7 +21,7 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
 | `audit [full project \| <section>]` | Install & run `shared-project-audit` in Mode 2 (architecture, security, perf, a11y, `DESIGN.md` compliance) and log a section fix plan in `.agent/ACTIVE_SKILLS.md`. | Whole repo or named section |
 | `design [full project \| <section>]` | Install & run `shared-redesign-and-refactor` + `shared-design-tokens`. Lock `DESIGN.md` Brief and upgrade UI/UX, tokens, and architecture section-by-section. | `full project` runs the section loop across every section sequentially |
 | `reverse <url-or-app> [stack]` | Install & run `shared-reverse-and-rebuild`. Use the right REA tool (`rea`, `craft-anything`, `rea-video`, `reverse-engineer-marketing`) to inspect public/shipped behavior, break it into executable section tasks, and rebuild in the user's preferred stack. | Any pasted link or reference software |
-| `build <description>` | On a fresh project (or unfilled `DESIGN.md`), run `shared-preproject-planning` (`/grill-me` via `ask_question` one-by-one with `(Recommended)` defaults + 1-screen confirm gate); then decompose into `.agent/ACTIVE_SKILLS.md`, install the relevant skills per section (web UI design uses 3–5 designer/animator/library roles), build + test, verify, and commit. | New feature or project |
+| `build <description>` | Use `shared-superpowers-brainstorming` (short path for clear requests) and `shared-superpowers-writing-plans` for multi-step work; then decompose into `.agent/ACTIVE_SKILLS.md`, install relevant skills per section (web UI design uses 3–5 designer/animator/library roles), build, verify, and commit. | New feature or project |
 | `verify [<section>]` | Install & run `shared-verification-loop` (build, typecheck, lint, tests, `audit.mjs`, diff review). | Current section or repo |
 | `review [<section>]` | Install & run `shared-subagent-review` (fresh-context code, security, architect, DB, silent-failure, and PR-test lenses). | Changed files / section |
 | `handoff` | Install & run `shared-session-handoff` to save/resume `.agent/HANDOFF.md` across sessions or harnesses. | Session continuity |
@@ -34,10 +34,11 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
 - **No argument**: present the Commands table above and ask which command to run. Never auto-edit files.
 - **With argument**:
   1. If `.agent/.skills-source` exists, run `git -C .agent/.skills-source pull` first so the latest skills and rules are used.
-  2. Ensure `.agent/rules/` and `DESIGN.md` exist (if not, run `--baseline` first).
-  3. Install only the skill(s) needed for the command/section using `node .agent/.skills-source/scripts/install.mjs`.
-  4. Read only the installed `SKILL.md` for the active section and execute it.
-  5. Verify with `.agent/rules/02-quality-gates.md` before marking done.
+  2. Use Superpowers brainstorming for the objective and writing-plans for multi-step work, honoring user scope and avoiding unrequested approval gates.
+  3. Ensure `.agent/rules/` and `DESIGN.md` exist (if not, run `--baseline` first).
+  4. Install only the skill(s) needed for the command/section using `node .agent/.skills-source/scripts/install.mjs`.
+  5. Read only the installed `SKILL.md` for the active section and execute it.
+  6. Verify with `.agent/rules/02-quality-gates.md` before marking done.
 
 ## Checklist
 - [ ] Correct subcommand routed (`analyse` / `audit` / `design` / `build` / `list` / `install`)
