@@ -43,7 +43,7 @@ jobs:
           node-version: 26
       - name: Install pinned package manager
         if: matrix.manager.name != 'bun'
-        run: npm install --global "${{ matrix.manager.name }}@${{ matrix.manager.version }}"
+        run: npm install --global --prefer-offline --no-audit --no-fund "${{ matrix.manager.name }}@${{ matrix.manager.version }}"
       - name: Prepend global npm bin to PATH on Windows
         if: runner.os == 'Windows' && matrix.manager.name != 'bun'
         shell: pwsh
