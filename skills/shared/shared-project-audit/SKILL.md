@@ -34,7 +34,7 @@ Check the codebase against `DESIGN.md` and `.agent/rules/*`:
 
 ## Output format (both modes)
 1. **Findings table**: `Severity (Critical/High/Medium/Low)` | `Area` | `File:Line` | `Issue` | `Fix`
-2. **Section plan**: propose the sections to fix in `.agent/ACTIVE_SKILLS.md` and which 1–2 skills each section needs. Wait for user confirmation (or proceed if asked to fix).
+2. **Section plan**: propose the sections to fix in `.agent/ACTIVE_SKILLS.md`, choosing the minimum skills for each section. Web UI design sections must use the 3–5 designer/animator/UI-library role mix in `SKILLS.md`. Wait for user confirmation (or proceed if asked to fix).
 
 ## Checklist
 - [ ] Read-only during `/analyse` (zero unrequested edits)

@@ -10,13 +10,9 @@ git clone --depth 1 <THIS_REPO_URL> .agent/.skills-source
 
 If `.agent/.skills-source` already exists, always run `git -C .agent/.skills-source pull` first so you install the latest version of every skill.
 
-## 2. Pre-build discovery interview (fresh projects — never skip ahead)
+## 2. Plan before implementation
 
-On a fresh project (or when `DESIGN.md` has unfilled placeholders), run a `/grill-me`-style discovery interview (`shared-preproject-planning`) **before** writing `DESIGN.md`, `.agent/ACTIVE_SKILLS.md`, or any code. In **Antigravity**, use the `ask_question` tool **one question at a time** with `(Recommended)` on the first option (tailored to what the user already described):
-- **Product & Identity**: Project/company name, tagline, target audience/region, core goal/conversion action, compliance/locale rules.
-- **Tech, Pages & Features**: Platform (`web` | `mobile` | `desktop` | `backend`), stack, pages/routes/sections, data/auth needs.
-- **Brand & Look** *(UI projects)*: Mood, inspiration/reference (analysis only), **2–3 tailored brand color palettes** for light/dark mode, typography, logo concept.
-- **Confirm Gate**: Present a **one-screen summary** + section list and ask *"Confirm, or tell me what to change"* before installing section skills.
+Use `shared-superpowers-brainstorming` for every new objective. Read the project and prior context before asking questions; use the short path for clear, authorized requests, and ask only about missing information that would materially change the outcome. Do not add approval gates the user did not request. Use `shared-superpowers-writing-plans` for multi-step work and save plans under `docs/superpowers/plans/` unless the user specifies another location.
 
 ## 3. Install the baseline (rules only, zero skills yet)
 
