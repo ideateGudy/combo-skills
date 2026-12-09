@@ -19,7 +19,7 @@ jobs:
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 
   package-manager-smoke:
-    name: ${{ matrix.manager }} on ${{ matrix.os }}
+    name: ${{ matrix.manager.name }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
