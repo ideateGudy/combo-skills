@@ -17,7 +17,7 @@ Use this skill to transform an existing codebase's **design** and **architecture
 
 ## Scope handling (`/design full project` vs `/design <section>`)
 - **`/design <section>`**: lock `DESIGN.md` Brief, centralize tokens if missing, upgrade and verify that section.
-- **`/design full project`**: lock `DESIGN.md` Brief once, decompose the entire app into sections in `.agent/ACTIVE_SKILLS.md` (starting with `tokens` & `layout/navigation`), then execute **Steps 2–5 sequentially for every section** (installing 1–2 relevant skills per section, verifying, logging, and committing each section) until the full project is upgraded.
+- **`/design full project`**: lock `DESIGN.md` Brief once, decompose the entire app into sections in `.agent/ACTIVE_SKILLS.md` (starting with `tokens` & `layout/navigation`), then execute **Steps 2–5 sequentially for every section**. For web UI design sections use the 3–5 role mix in `SKILLS.md`; use 1–2 relevant skills for other sections. Verify, log, and commit each section until the full project is upgraded.
 
 ## When NOT to use
 - Before understanding the existing app (run `shared-project-audit` `/analyse` first if unfamiliar).
