@@ -7,7 +7,7 @@
 [![Quality gates](https://github.com/ideateGudy/combo-skills/actions/workflows/quality.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/quality.yml)
 ![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Skills](https://img.shields.io/badge/skills-80-blue)
+![Skills](https://img.shields.io/badge/skills-82-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Antigravity](https://img.shields.io/badge/Antigravity-agy-4285F4?logo=google&logoColor=white)
@@ -113,8 +113,8 @@ Pass `--agent <name>` to `install.mjs`, `doctor.mjs`, or `learn.mjs` to target a
 # List skills
 node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
 
-# Install baseline rules, pointer file, and optional hooks (--hooks)
-node scripts/install.mjs --platform web --baseline [--agent claude] [--hooks] [--force] [--target ../my-app]
+# Install baseline rules, pointer file, platform-filtered SKILLS.md, and hooks (use --no-hooks to skip; --brief for compact output)
+node scripts/install.mjs --platform web --baseline [--agent claude] [--no-hooks] [--brief] [--force] [--target ../my-app]
 
 # Install skills for a section (prunes only superseded skills assigned to that same section; pass --keep to retain them)
 node scripts/plan.mjs --platform web --section ui --skills web-react,shared-testing --reason "Build the shared UI layer" --path src/components --path tests/ui --target ../my-app
@@ -132,7 +132,7 @@ node scripts/install.mjs --uninstall [--agent claude] --target ../my-app
 node scripts/audit.mjs --target ../my-app [--staged] [--strict]
 
 # Workspace health check (baseline files, DESIGN.md brief, ACTIVE_SKILLS.md parity, package manager)
-node scripts/doctor.mjs --target ../my-app [--agent claude] [--json] [--strict]
+node scripts/doctor.mjs --target ../my-app [--agent claude] [--json] [--strict] [--brief]
 
 # Preview and execute configured release gates (deployment and rollback require explicit flags)
 node scripts/release.mjs --target ../my-app --dry-run
