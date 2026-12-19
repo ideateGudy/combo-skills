@@ -32,6 +32,7 @@ Before editing any source file or starting implementation on **any** chat messag
 - **Minimal loading.** At most 5 skills per section (prefer 1-2 outside UI design). For web UI design sections,
   use the 3-5 role mix defined in `SKILLS.md`. Do not open, read or apply any skill that is not listed in
   `.agent/ACTIVE_SKILLS.md` for the current section.
+- **Scoped reading.** On existing projects, read only files/lines needed for the current chat request (narrow `plan.mjs --path`, never scan the whole repo unless asked).
 - **No skill fits? Say so,** continue with rules only. Never improvise by borrowing a skill from another platform.
 - **Plan before install, install before build.** Record the plan in `.agent/ACTIVE_SKILLS.md`.
 - **Plan with Superpowers.** Use `shared-superpowers-brainstorming` for every new objective (the short path is enough for a clear, authorized request); use `shared-superpowers-writing-plans` for multi-step work. Follow user instructions without adding approval gates they did not request.
