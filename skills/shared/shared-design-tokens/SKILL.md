@@ -25,15 +25,18 @@ Components only consume semantic/component tokens.
 ## Output
 **Web / desktop UI** `src/styles/tokens.css`
 ```css
-:root { --color-bg: #0b0b0c; --color-text: #f4f4f2; --space-4: 1rem; --ease-out: cubic-bezier(.22,1,.36,1); }
-@media (prefers-color-scheme: light) { :root { --color-bg: #fafaf8; --color-text: #111; } }
+:root { color-scheme: dark light; --color-bg: #0b0b0c; --color-text: #f4f4f2; --space-4: 1rem; --ease-out: cubic-bezier(.22,1,.36,1); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { color-scheme: light; --color-bg: #fafaf8; --color-text: #111; } }
+:root[data-theme="light"] { color-scheme: light; --color-bg: #fafaf8; --color-text: #111; }
+:root[data-theme="dark"] { color-scheme: dark; --color-bg: #0b0b0c; --color-text: #f4f4f2; }
 ```
+For manual toggles, apply `data-theme="light"|"dark"` on `<html>` with a tiny blocking `<head>` script reading `localStorage` (falling back to `prefers-color-scheme`) to prevent a flash of wrong theme on load.
 **Mobile** `src/theme/tokens.ts`: exported `light`/`dark` objects + `spacing`, `radius`, `type`; consumed through `useTheme()`.
 
 Derive values from the Design Brief in `DESIGN.md`; write the chosen values back into the brief.
 
 ## Checklist
 - [ ] Contrast of every text/background pair >= 4.5:1 (3:1 large)
-- [ ] Dark/light mappings both defined (or explicitly single-theme)
+- [ ] Dark/light mappings both defined (or explicitly single-theme), with `color-scheme` and `[data-theme]` override when toggleable
 - [ ] Components contain no raw hex/px
 - [ ] Tokens documented in the Design Brief
