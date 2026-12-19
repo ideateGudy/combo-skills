@@ -28,6 +28,14 @@ for (const s of skills) {
   if (!/checklist/i.test(fs.readFileSync(s.file, "utf8"))) warns.push(`${where}: no Checklist section`);
 }
 
+const agentsText = fs.readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
+if (agentsText.length > 6000) warns.push(`AGENTS.md is ${agentsText.length} chars (~${Math.round(agentsText.length / 4)} tokens; keep <= 6000 chars)`);
+for (const f of fs.readdirSync(path.join(ROOT, "rules"))) {
+  if (!f.endsWith(".md")) continue;
+  const len = fs.readFileSync(path.join(ROOT, "rules", f), "utf8").length;
+  if (len > 4500) warns.push(`rules/${f} is ${len} chars (~${Math.round(len / 4)} tokens; keep <= 4500 chars)`);
+}
+
 const registry = {
   skills: skills
     .map((s) => ({
