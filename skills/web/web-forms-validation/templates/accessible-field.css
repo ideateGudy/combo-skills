@@ -1,0 +1,19 @@
+/* Token-bound accessible form field starter — map variables to DESIGN.md tokens */
+
+.cs-field { display: grid; gap: var(--space-1, 0.25rem); }
+.cs-field__label { font-size: var(--text-sm, 0.875rem); font-weight: 500; color: var(--color-text); }
+.cs-field__control {
+  width: 100%;
+  padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 0.5rem);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.cs-field__control:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.cs-field__control[aria-invalid="true"] { border-color: var(--color-danger); }
+.cs-field__hint { font-size: var(--text-xs, 0.75rem); color: var(--color-text-muted); }
+.cs-field__error { font-size: var(--text-xs, 0.75rem); color: var(--color-danger); }
