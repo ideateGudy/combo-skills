@@ -54,7 +54,7 @@ If the user gave no brief, the agent proposes one in 5 lines, states assumptions
 
 **Imagery & media**
 - Real, relevant, high-quality media. No lorem ipsum, no stock-photo filler, no emoji as icons.
-- One icon set per project, consistent stroke and size grid.
+- One professional icon set per project (e.g. Lucide, Phosphor, Tabler, Heroicons; native Material Symbols / SF Symbols on mobile), consistent stroke and size grid—never emoji or sloppy hand-drawn inline SVG icons.
 - Every image has alt text (or is explicitly decorative).
 
 **Content**

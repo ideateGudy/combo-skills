@@ -8,4 +8,5 @@
 - Images: AVIF/WebP with fallback, explicit `width`/`height` (no layout shift), `sizes` for responsive.
 - Fonts: WOFF2 only, subset, max 2 families, `font-display: swap`.
 - Keep each shipped asset within budget (hero image <= 200KB, video desktop <= 15MB, mobile <= 6MB unless the user approves).
+- Icons: always use one professional icon library per project (web/desktop: Lucide, Phosphor, Tabler, or Heroicons; mobile: Material Symbols or SF Symbols) with consistent stroke/size grid—never emoji as icons or sloppy hand-coded SVGs.
 - Do not hotlink third-party media. Respect licenses; record sources in `assets/CREDITS.md` if required.
