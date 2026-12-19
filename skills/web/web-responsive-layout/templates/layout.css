@@ -1,0 +1,15 @@
+/* Token-bound responsive layout starter — mobile-first, container-query ready */
+
+.cs-container {
+  width: min(100% - (var(--space-4, 1rem) * 2), var(--container-max, 75rem));
+  margin-inline: auto;
+}
+
+.cs-stack { display: flex; flex-direction: column; gap: var(--space-4, 1rem); }
+.cs-grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min, 16rem)), 1fr));
+  gap: var(--space-4, 1rem);
+}
+
+.cs-fluid-h1 { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3.25rem); line-height: 1.1; }
