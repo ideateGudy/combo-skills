@@ -1,0 +1,92 @@
+/* Token-bound loading animation starters — map variables to DESIGN.md tokens */
+
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+@keyframes cs-bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+@keyframes cs-pulse-ring { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
+@keyframes cs-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes cs-indeterminate { 0% { transform: translateX(-100%) scaleX(0.4); } 50% { transform: translateX(40%) scaleX(0.6); } 100% { transform: translateX(120%) scaleX(0.4); } }
+@keyframes cs-eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+
+.cs-spinner-arc {
+  width: var(--size-loader, 1.5rem);
+  height: var(--size-loader, 1.5rem);
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: cs-spin var(--duration-loader-spin, 700ms) linear infinite;
+}
+
+.cs-bouncing-dots { display: inline-flex; gap: var(--space-1, 0.25rem); }
+.cs-bouncing-dots > span {
+  width: var(--size-dot, 0.4rem);
+  height: var(--size-dot, 0.4rem);
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: cs-bounce var(--duration-loader-bounce, 1.2s) var(--ease-standard, ease-in-out) infinite;
+}
+.cs-bouncing-dots > span:nth-child(2) { animation-delay: 150ms; }
+.cs-bouncing-dots > span:nth-child(3) { animation-delay: 300ms; }
+
+.cs-pulse-ring { position: relative; width: var(--size-loader, 2rem); height: var(--size-loader, 2rem); }
+.cs-pulse-ring::before, .cs-pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  animation: cs-pulse-ring var(--duration-loader-pulse, 1.4s) ease-out infinite;
+}
+.cs-pulse-ring::after { animation-delay: 700ms; }
+
+.cs-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+.cs-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-shimmer), transparent);
+  animation: cs-shimmer var(--duration-loader-shimmer, 1.4s) linear infinite;
+}
+
+.cs-progress-track {
+  position: relative;
+  overflow: hidden;
+  height: var(--size-bar, 0.25rem);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-full);
+}
+.cs-progress-fill {
+  height: 100%;
+  transform-origin: left center;
+  background: var(--color-accent);
+  transition: transform var(--duration-base, 200ms) var(--ease-out, ease-out);
+}
+.cs-indeterminate-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: var(--color-accent);
+  animation: cs-indeterminate var(--duration-loader-bar, 1.5s) ease-in-out infinite;
+}
+
+.cs-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: var(--size-loader, 1rem); }
+.cs-eq > span {
+  width: 3px;
+  height: 100%;
+  transform-origin: bottom;
+  background: var(--color-accent);
+  animation: cs-eq 900ms ease-in-out infinite;
+}
+.cs-eq > span:nth-child(2) { animation-delay: 180ms; }
+.cs-eq > span:nth-child(3) { animation-delay: 360ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-spinner-arc, .cs-bouncing-dots > span, .cs-pulse-ring::before, .cs-pulse-ring::after,
+  .cs-skeleton::after, .cs-indeterminate-fill, .cs-eq > span {
+    animation: none;
+  }
+}

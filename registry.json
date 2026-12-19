@@ -1356,6 +1356,36 @@
       "path": "skills/web/web-interface-sound"
     },
     {
+      "name": "web-loading-animations",
+      "platform": "web",
+      "description": "Implement 20 reusable, token-driven web loading animations (spinners, bars, skeletons, shimmers, orbits, and progress indicators) with GPU-friendly CSS/SVG and reduced-motion fallbacks.",
+      "sections": [
+        "ui",
+        "motion",
+        "components",
+        "loading",
+        "feedback"
+      ],
+      "tags": [
+        "ui",
+        "loading",
+        "spinners",
+        "skeleton",
+        "shimmer",
+        "progress",
+        "css",
+        "svg",
+        "animation"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [
+        "animator"
+      ],
+      "path": "skills/web/web-loading-animations"
+    },
+    {
       "name": "web-logo-design",
       "platform": "web",
       "description": "Design and build a clean, scalable inline SVG logo (and favicon) for frontend projects that don't have one. Covers brief, 3 distinct concepts, black-first geometry, 16px legibility, and light/dark tone=\"auto\". Not for raster-only illustration.",
@@ -1375,6 +1405,37 @@
       "requires": [],
       "roles": [],
       "path": "skills/web/web-logo-design"
+    },
+    {
+      "name": "web-micro-interactions",
+      "platform": "web",
+      "description": "Implement 20 purposeful web UI micro-interactions (hover states, state swaps, form feedback, reveals, shimmers, toasts, and celebratory bursts) using design tokens and reduced-motion discipline.",
+      "sections": [
+        "ui",
+        "motion",
+        "components",
+        "forms",
+        "feedback",
+        "hero"
+      ],
+      "tags": [
+        "ui",
+        "micro-interactions",
+        "hover",
+        "transitions",
+        "feedback",
+        "forms",
+        "toast",
+        "button",
+        "animation"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [
+        "animator"
+      ],
+      "path": "skills/web/web-micro-interactions"
     },
     {
       "name": "web-motion-ui-craft",

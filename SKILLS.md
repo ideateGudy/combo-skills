@@ -31,7 +31,7 @@ renderer. Mobile gesture libs in web projects.
    with a desktop shell skill when building the app shell. Max ~6 skills active in a whole project at the start.
 5. **Web UI design roles**: choose a designer from `web-unslop`, `web-hero-section`,
    `web-responsive-layout`, or `web-motionsites-builder`; use `web-motionsites-builder` for reference-led
-   cinematic landing pages and hero sections. Choose an animator from `web-motion-ui-craft`, `web-gsap-scrolltrigger`, or
+   cinematic landing pages and hero sections. Choose an animator from `web-motion-ui-craft`, `web-loading-animations`, `web-micro-interactions`, `web-gsap-scrolltrigger`, or
    `web-scroll-scrubbed-video`; and a library skill from `web-ui-library-research`. Match each to the
    section's scope and the skill's "Don't use when" guidance. Do not count one skill in multiple roles.
    Example: a website hero can use `web-hero-section` (designer), `web-motion-ui-craft` (animator),
@@ -65,6 +65,8 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-forms-validation | contact, signup, checkout, newsletter | any form that submits data | static content only |
 | web-seo-metadata | head/meta, sitemap | public marketing site or content site | internal tool behind login |
 | web-motion-ui-craft | hero, ui, motion, landing | designing purposeful web micro-animations, transitions, and motion hierarchy | mobile/backend or plain docs |
+| web-loading-animations | ui, motion, components, loading, feedback | 20 token-driven web loading animations (spinners, bars, skeletons, shimmers, orbits, progress) | mobile/backend or non-loading micro-interactions |
+| web-micro-interactions | ui, motion, components, forms, feedback, hero | 20 purposeful web UI micro-interactions (hover, tilt, swaps, shakes, reveals, toasts, toggles) | mobile/backend or standalone loading spinners |
 | web-e2e-playwright | testing, e2e, checkout, auth | Playwright E2E suites, Page Object Model, flaky-test prevention | pure unit tests |
 | web-auth-security | auth, security, session | HttpOnly cookies, CSRF/XSS/CSP, OAuth PKCE, server-side session checks | backend-only microservices |
 | web-browser-qa | qa, verification, ui | exploratory browser QA: console errors, 4xx/5xx, click-paths, 3-breakpoint overflow, CWV | unit tests |

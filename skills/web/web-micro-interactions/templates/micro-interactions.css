@@ -1,0 +1,79 @@
+/* Token-bound micro-interaction starters — map variables to DESIGN.md tokens */
+
+@keyframes cs-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.cs-error-shake {
+  animation: cs-shake var(--duration-shake, 320ms) var(--ease-standard, ease-in-out);
+}
+
+.cs-text-swap {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  place-items: center;
+}
+.cs-text-swap > span {
+  grid-area: 1 / 1;
+  transition: transform var(--duration-fast, 180ms) var(--ease-out, ease-out),
+              opacity var(--duration-fast, 180ms) var(--ease-out, ease-out);
+}
+.cs-text-swap[data-state="alt"] > span:first-child { transform: translateY(-100%); opacity: 0; }
+.cs-text-swap[data-state="default"] > span:last-child { transform: translateY(100%); opacity: 0; }
+
+.cs-icon-swap { position: relative; display: inline-grid; place-items: center; }
+.cs-icon-swap > * {
+  grid-area: 1 / 1;
+  transition: transform var(--duration-fast, 180ms) var(--ease-out, ease-out),
+              opacity var(--duration-fast, 180ms) var(--ease-out, ease-out);
+}
+.cs-icon-swap[data-active="false"] > .is-active,
+.cs-icon-swap[data-active="true"] > .is-default {
+  opacity: 0;
+  transform: scale(0.6) rotate(-15deg);
+}
+
+.cs-learn-more { display: inline-flex; align-items: center; gap: var(--space-1, 0.25rem); position: relative; }
+.cs-learn-more::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-fast, 180ms) var(--ease-out, ease-out);
+}
+.cs-learn-more .cs-arrow {
+  transition: transform var(--duration-fast, 180ms) var(--ease-out, ease-out);
+}
+
+.cs-check-stroke {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset var(--duration-base, 240ms) var(--ease-out, ease-out);
+}
+[data-checked="true"] .cs-check-stroke,
+input:checked + svg .cs-check-stroke {
+  stroke-dashoffset: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-learn-more:hover::after,
+  .cs-learn-more:focus-visible::after { transform: scaleX(1); }
+  .cs-learn-more:hover .cs-arrow,
+  .cs-learn-more:focus-visible .cs-arrow { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-error-shake { animation: none; }
+  .cs-text-swap > span, .cs-icon-swap > *, .cs-learn-more::after,
+  .cs-learn-more .cs-arrow, .cs-check-stroke {
+    transition: none;
+  }
+}
