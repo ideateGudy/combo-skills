@@ -8,13 +8,14 @@ import { collectSectionEvidence, isSectionEvidenceCurrent, sectionCheckFingerpri
 
 const USAGE = `combo-skills workspace doctor (zero dependencies)
 
-  node scripts/doctor.mjs [--target <dir>] [--agent ${Object.keys(HARNESSES).join("|")}] [--json] [--strict]`;
+  node scripts/doctor.mjs [--target <dir>] [--agent ${Object.keys(HARNESSES).join("|")}] [--json] [--strict] [--brief]`;
 
 const argv = process.argv.slice(2);
 let target = process.cwd();
 let agent = "antigravity";
 let json = false;
 let strict = false;
+let brief = false;
 
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
@@ -22,6 +23,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--agent") agent = (argv[++i] || "antigravity").toLowerCase();
   else if (a === "--json") json = true;
   else if (a === "--strict") strict = true;
+  else if (a === "--brief" || a === "--quiet") brief = true;
   else if (a === "--help" || a === "-h") { console.log(USAGE); process.exit(0); }
   else { console.error(`error: unknown argument ${a}\n\n${USAGE}`); process.exit(1); }
 }
@@ -197,6 +199,11 @@ else {
   }
 }
 
+if (["antigravity", "claude", "gemini", "cursor"].includes(harness.name)) {
+  const agentHook = path.join(agentDir, "hooks", "hooks.json");
+  if (fs.existsSync(agentHook)) add("ok", `task-gate hook config installed: ${harness.dir}/hooks/hooks.json`, "agent-hooks");
+  else add("warning", `missing ${harness.dir}/hooks/hooks.json (run install.mjs --hooks to enable runtime task-gate enforcement)`, "agent-hooks");
+}
 if (fs.existsSync(path.join(target, ".git"))) {
   const hook = path.join(target, ".git", "hooks", "pre-commit");
   if (fs.existsSync(hook)) add("ok", "git pre-commit audit hook installed", "git-hook");
@@ -212,6 +219,7 @@ if (json) {
   console.log(JSON.stringify({ version: 1, status, ready: status === "ready", target, agent, checks, summary: counts }, null, 2));
 } else {
   for (const check of checks) {
+    if (brief && check.status === "ok") continue;
     const label = check.status === "ok" ? "ok:   " : `${check.status}:`;
     (check.status === "error" ? console.error : check.status === "warning" ? console.warn : console.log)(`${label} ${check.message}`);
   }

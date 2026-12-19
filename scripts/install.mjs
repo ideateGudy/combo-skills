@@ -10,12 +10,12 @@ const AGENT_NAMES = Object.keys(HARNESSES).join("|");
 const USAGE = `skillstack installer
 
   node scripts/install.mjs --list [--platform web|mobile|desktop|backend]
-  node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks] [--force]
+  node scripts/install.mjs --platform <p> --baseline [--target <dir>] [--agent ${AGENT_NAMES}] [--hooks|--no-hooks] [--force]
   node scripts/install.mjs --platform <p> --skills a,b --section "<name>" [--target <dir>] [--agent <name>] [--allow-cross web] [--keep]
   node scripts/plan.mjs --platform <p> --section "<name>" --skills a,b --reason "<why>" --path <scope>... [--target <dir>]
   node scripts/install.mjs --remove a,b [--target <dir>] [--agent <name>]
   node scripts/install.mjs --uninstall [--target <dir>] [--agent <name>]
-  Flags: --dry-run  --no-update  --keep (keep previous same-section skills instead of pruning)  --ui-design (explicitly enforce web designer/animator/library roles; also automatic when role skills are selected)  --hooks (git pre-commit + Antigravity hooks)  --force (overwrite customized baseline files; pair with --dry-run to preview)`;
+  Flags: --dry-run  --no-update  --brief (compact output)  --keep (keep previous same-section skills instead of pruning)  --ui-design (explicitly enforce web designer/animator/library roles; also automatic when role skills are selected)  --hooks (enabled by default on --baseline; pass --no-hooks to skip)  --force (overwrite customized baseline files; pair with --dry-run to preview)`;
 
 const die = (m) => { console.error("error: " + m); process.exit(1); };
 const argv = process.argv.slice(2);
@@ -32,9 +32,11 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === "--remove") o.remove = csv(next());
   else if (a === "--agent") o.agent = next().toLowerCase();
   else if (a === "--hooks") o.hooks = true;
+  else if (a === "--no-hooks") o.noHooks = true;
   else if (a === "--baseline") o.baseline = true;
   else if (a === "--force") o.force = true;
   else if (a === "--dry-run") o.dry = true;
+  else if (a === "--brief" || a === "--quiet") o.brief = true;
   else if (a === "--no-update") o.noUpdate = true;
   else if (a === "--prune") o.prune = true;
   else if (a === "--keep") o.keep = true;
@@ -52,7 +54,7 @@ const activeAgentDir = harness.dir || AGENT_DIR;
 const all = loadSkills();
 const target = o.target || process.cwd();
 const agentDir = path.join(target, activeAgentDir);
-const log = (m) => console.log((o.dry ? "[dry-run] " : "") + m);
+const log = (m) => { if (!o.brief) console.log((o.dry ? "[dry-run] " : "") + m); };
 
 function mkdir(p) { if (!o.dry) fs.mkdirSync(p, { recursive: true }); }
 function copyFile(src, dst, { overwrite }) {
@@ -121,6 +123,7 @@ if (o.remove.length) {
   process.exit(0);
 }
 
+if (o.baseline && !o.noHooks) o.hooks = true;
 if (!o.baseline && !o.skills.length && !o.hooks) die("nothing to do.\n\n" + USAGE);
 if ((o.baseline || o.skills.length) && (!o.platform || !PLATFORMS.includes(o.platform))) die(`--platform must be one of: ${PLATFORMS.join(", ")}`);
 
@@ -139,12 +142,40 @@ function recordCatalogRevision(text) {
   return text.replace(/^(Platform: .+)$/m, `$1\n${line}`);
 }
 
+function filterSkillsMdForPlatform(content, platform) {
+  const dropPlatforms = new Set(PLATFORMS.filter((p) => p !== platform));
+  const lines = content.split(/\r?\n/);
+  const out = [];
+  let skipSection = false;
+  for (const line of lines) {
+    if (line.startsWith("## 4. ")) {
+      skipSection = true;
+      continue;
+    }
+    const subMatch = line.match(/^###\s+(.+?)\s*$/);
+    if (subMatch) {
+      const heading = subMatch[1].trim();
+      skipSection = dropPlatforms.has(heading) || heading === "Upstream skill sources";
+    }
+    if (!skipSection) out.push(line);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+}
+
 // ---------- baseline ----------
 if (o.baseline) {
   copyFile(path.join(ROOT, "AGENTS.md"), path.join(target, "AGENTS.md"), { overwrite: !!o.force });
   copyFile(path.join(ROOT, "GEMINI.md"), path.join(target, "GEMINI.md"), { overwrite: !!o.force });
   copyFile(path.join(ROOT, "DESIGN.md"), path.join(target, "DESIGN.md"), { overwrite: false });
-  copyFile(path.join(ROOT, "SKILLS.md"), path.join(target, "SKILLS.md"), { overwrite: !!o.force });
+  const skillsMdDst = path.join(target, "SKILLS.md");
+  if (!fs.existsSync(skillsMdDst) || o.force) {
+    const filtered = filterSkillsMdForPlatform(fs.readFileSync(path.join(ROOT, "SKILLS.md"), "utf8"), o.platform);
+    mkdir(path.dirname(skillsMdDst));
+    if (!o.dry) fs.writeFileSync(skillsMdDst, filtered);
+    log(`${o.dry ? "would write" : "write"}  SKILLS.md (filtered: ${o.platform} + shared)`);
+  } else {
+    log(`${o.dry ? "preserve" : "skip (exists)"}       SKILLS.md`);
+  }
   copyFile(path.join(ROOT, "templates", "RELEASE_CHECKS.json"), path.join(agentDir, "RELEASE_CHECKS.json"), { overwrite: !!o.force });
   for (const f of fs.readdirSync(path.join(ROOT, "rules"))) {
     copyFile(path.join(ROOT, "rules", f), path.join(agentDir, "rules", f), { overwrite: !!o.force });
@@ -164,7 +195,7 @@ if (o.baseline) {
     const ptrPath = path.join(target, harness.pointer);
     if (!fs.existsSync(ptrPath) || o.force) {
       mkdir(path.dirname(ptrPath));
-      if (!o.dry) fs.writeFileSync(ptrPath, `# ${path.basename(harness.pointer)}\n\nOn **every chat message**, read and follow \`AGENTS.md\`, \`DESIGN.md\`, \`SKILLS.md\`, \`${activeAgentDir}/LESSONS.md\` (if present), and all \`${activeAgentDir}/rules/*.md\`.\n`);
+      if (!o.dry) fs.writeFileSync(ptrPath, `# ${path.basename(harness.pointer)}\n\nOn **every chat message**, read and follow \`AGENTS.md\`, \`DESIGN.md\`, \`SKILLS.md\`, \`${activeAgentDir}/LESSONS.md\` (if present), and all \`${activeAgentDir}/rules/*.md\`.\n\nDo NOT edit source files until the section is planned in \`${activeAgentDir}/ACTIVE_SKILLS.md\`, its skills are installed, and their \`SKILL.md\` files are read. Include a 1-line \`Section: <name> | Skills: <list>\` receipt in your reply.\n`);
       log(`write          ${harness.pointer}`);
     }
   }
@@ -274,7 +305,7 @@ if (o.skills.length) {
 
 // ---------- hooks ----------
 if (o.hooks) {
-  if (harness.name === "antigravity" || harness.name === "claude") {
+  if (["antigravity", "claude", "gemini", "cursor"].includes(harness.name)) {
     const hookCfgSrc = path.join(ROOT, "hooks", "antigravity-hooks.json");
     if (fs.existsSync(hookCfgSrc)) {
       const dst = path.join(agentDir, "hooks", "hooks.json");
@@ -291,7 +322,8 @@ if (o.hooks) {
     mkdir(gitHooksDir);
     const hookFile = path.join(gitHooksDir, "pre-commit");
     const scriptRel = `${activeAgentDir}/.skills-source/scripts/audit.mjs`;
-    const hookBody = `#!/bin/sh\nif [ -f "${scriptRel}" ]; then\n  node "${scriptRel}" --staged --target .\nfi\n`;
+    const activeRel = `${activeAgentDir}/ACTIVE_SKILLS.md`;
+    const hookBody = `#!/bin/sh\nif [ -f "${activeRel}" ] && ! grep -qE '^\\| .+ \\| (planned|installed|building|verifying|done) \\|' "${activeRel}" 2>/dev/null; then\n  echo "combo-skills warning: no section plan recorded in ${activeRel}. Run plan.mjs -> install.mjs before committing feature work."\nfi\nif [ -f "${scriptRel}" ]; then\n  node "${scriptRel}" --staged --target .\nfi\n`;
     if (!o.dry) {
       fs.writeFileSync(hookFile, hookBody, { mode: 0o755 });
     }

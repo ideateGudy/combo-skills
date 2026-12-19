@@ -16,6 +16,13 @@ test("install.mjs enforces platform firewall and supports --agent, --hooks, --re
     assert.match(baselineOut, /Catalog revision:/);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "hooks", "hooks.json")));
     assert.ok(fs.existsSync(path.join(tmp, ".git", "hooks", "pre-commit")));
+    const installedSkillsMd = fs.readFileSync(path.join(tmp, "SKILLS.md"), "utf8");
+    assert.match(installedSkillsMd, /### web/);
+    assert.match(installedSkillsMd, /### shared/);
+    assert.doesNotMatch(installedSkillsMd, /### mobile/);
+    assert.doesNotMatch(installedSkillsMd, /### backend/);
+    const briefDoctor = runRawNode(["scripts/doctor.mjs", "--target", tmp, "--brief"]);
+    assert.doesNotMatch(briefDoctor, /^ok:/m);
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-brainstorming", "SKILL.md")));
     assert.ok(fs.existsSync(path.join(tmp, ".agent", "skills", "shared-superpowers-writing-plans", "SKILL.md")));
     assert.match(fs.readFileSync(path.join(tmp, ".agent", "ACTIVE_SKILLS.md"), "utf8"), /shared-superpowers-writing-plans/);
