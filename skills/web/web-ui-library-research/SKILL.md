@@ -25,6 +25,9 @@ Use this skill as the UI library role in a web UI design allocation. Search both
 9. Adapt selected patterns to project tokens, semantics, interaction states, and reduced-motion rules. Do not copy source branding or raw styles.
 10. Record chosen sources, checked date, price/tier, and any attribution or license obligations in the project's asset/source notes.
 
+## Starter References (verify live before use)
+- [21st.dev](https://21st.dev) — React / Tailwind / shadcn-compatible community component registry and UI inspiration (always recheck current free/paid limits, license, accessibility, and adapt patterns to `DESIGN.md` tokens).
+
 ## Guardrails
 
 - Treat examples as references, not permission to copy proprietary code or brand identity.
