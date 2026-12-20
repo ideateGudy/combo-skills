@@ -29,18 +29,26 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
      2. **Design Style, Typography & Icon Set** — visual direction, font pairing feel, and **one professional icon library** (web/desktop: Lucide, Phosphor, Tabler, Heroicons; mobile: Material Symbols or SF Symbols).
      3. **Brand Colors & Theme Mode** — existing hex/palette or mood direction; light, dark, or both with `[data-theme]` toggle and `color-scheme`.
      4. **Inspirational References (optional, multi-site)** — ask for 1+ websites/apps for inspiration. **If none are provided**, suggest 2–3 fitting public references so the user can check them out first. Clean-room only: never copy brand identity, proprietary assets, or gated code.
-     5. **Layout Structure & Section Vision** — exact page/screen flow (e.g., Hero → Scroll Story → Showcase → Pricing → FAQ → Footer), layout rhythm (editorial, bento, split).
-     6. **Visual & Media Strategy** — static photos, looping ambient video, **scroll-scrubbed video / frame-by-frame image sequence** (e.g., FFmpeg all-intra or frames driven by scroll via `web-scroll-scrubbed-video`), or pure CSS/SVG/3D. Ask if the user needs **AI generation prompts** (Nano Banana, Veo, Kling, Runway, Midjourney, or similar).
+     5. **Website Archetype, Layout Structure & Section Vision** — offer fitting archetypes (or custom hybrid):
+        - **Editorial / Quiet-Luxury Story** (scroll-scrubbed reveals, split atelier/brand story, card showcases)
+        - **Layered-Parallax / Magazine Hero** (oversized display type behind cutout foreground subjects + background photography)
+        - **Listing / Search / Directory Platform** (floating filter bar, Bento stats, card grids, interactive plot/map selectors)
+        - **Interactive Service / Healthcare / Local Business** (line-draw/logo preloader, alternating light/dark bands, tabbed specialty switcher, team cards, live queue/booking)
+        - **SaaS / Owner / Telemetry Dashboard** (KPI cards, charts, interactive widgets, AI assistant panel)
+        - **3D / WebGL / Exploded-Assembly Showcase** (product/robot/architecture viewer, wireframe morph, blueprint assembly)
+        Then confirm exact section flow (e.g., Hero → Scroll Story → Showcase → Pricing → FAQ → Footer).
+     6. **Visual, 3D & Media Strategy (Delegate Externally)** — static photos, cutout PNGs for layered text-behind-subject depth, looping ambient video, **scroll-scrubbed video / frame-by-frame image sequence** (`web-scroll-scrubbed-video`), **3D `.glb`/`.gltf` models** (Three.js/R3F/Spline), or pure CSS/SVG. For anything the AI cannot generate directly, write **external delegation prompts & export specs** (Nano Banana, Omni, Veo, Kling, Runway, Midjourney, Meshy, Tripo3D, Spline, Blender) inside `assets/MEDIA_PROMPTS.md`.
      7. **Motion & Polish** — micro-interaction intensity (`web-micro-interactions`), loading states (`web-loading-animations`), optional UI sound feedback (`web-interface-sound`).
      8. **Functional Scope, Reviews & Assets** — static vs. auth/forms/checkout/CMS/SEO/API, existing logo/copy/fonts, performance or browser/device targets. **Ask if the business has a Google Business Profile** and wants a **Google Reviews / Ratings feature** (linking directly to the official Google review URL and/or displaying real verified ratings—no fake sample reviews, and no policy-violating review gating).
 3. **Skip irrelevant branches** (e.g., skip scroll-scrubbed video for `backend` or pure CLI tools; ask API/schema/auth/deployment branches instead).
 4. **Generate the Pre-Execution Planning Pack** (write artifacts, do **not** edit application source files yet):
    - **`DESIGN.md` Design Brief** — fill locked style, tone, colors, light/dark mode, fonts, icon library, references, layout vision, and motion limits.
-   - **`assets/MEDIA_PROMPTS.md`** *(only when AI media/video/image-sequence generation is requested)* — provide copy-paste-ready prompts matched to the locked palette, lighting, and `rules/06-media-assets.md` naming:
+   - **`assets/MEDIA_PROMPTS.md`** *(when external AI media, cutouts, video, scroll-sequences, or 3D assets are needed)* — provide copy-paste-ready prompts matched to the locked palette, lighting, and `rules/06-media-assets.md` naming:
      - Start frame & end frame prompts (consistent camera angle, subject, background matching theme) for smooth video or scroll-scrubbed image sequences.
-     - Video/motion prompt (camera move, pacing, subject action, seamless framing).
+     - Video/motion prompt (camera move, pacing, subject action, seamless framing) for Nano Banana, Omni, Veo, Kling, Runway, etc.
+     - Foreground transparent-cutout / depth-layer prompts (for layered text-behind-subject heroes) or **3D `.glb`/`.gltf` asset prompts & polycount/material specs** (for Meshy, Tripo3D, Spline, Blender).
      - Desktop (`16:9`) + mobile (`9:16`) variants + negative constraints (no text, watermarks, distorted anatomy, off-brand colors).
-     - Exact drop-in filenames (`reference/<section>-<subject>-raw.mp4` → `public/<section>-<subject>-poster.jpg`, mobile variant, or FFmpeg all-intra conversion command note).
+     - Exact drop-in filenames (`reference/<section>-<subject>-raw.mp4` → `public/<section>-<subject>-poster.jpg`, `public/models/<subject>.glb`, mobile variant, or FFmpeg all-intra conversion command note).
    - **Section Plan (`.agent/ACTIVE_SKILLS.md`)** — hand off to `shared-superpowers-writing-plans` and record each section with `plan.mjs --platform <p> --section "<name>" --skills <a,b> --reason "<why>" --path <scope> --target .` (using the required 3–5 designer/animator/library role mix for web UI design sections).
 5. **Confirm & hand off to execution**: Present the final pre-execution plan in **two clear sections**:
    - **What the AI will execute** — ordered sections, assigned skills, `--path` scopes, and which pure-code sections can start immediately.
