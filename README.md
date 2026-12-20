@@ -71,6 +71,7 @@ Once `--baseline` is installed, `/combo-skills` routes these subcommands:
 
 | Command | Purpose |
 |---|---|
+| `/combo-skills grill-me <idea>` | Pre-execution interview (niche, style, colors, multi-site inspiration, Google Reviews, AI media/3D prompts) → `DESIGN.md`, `assets/MEDIA_PROMPTS.md`, and `plan.mjs` |
 | `/combo-skills analyse [full project \| <section>]` | Read-only stack, module map, and complexity/perf hotspot report |
 | `/combo-skills audit [full project \| <section>]` | Architecture, security, performance, a11y, and `DESIGN.md` audit + fix plan |
 | `/combo-skills design [full project \| <section>]` | Fill/update `DESIGN.md` and upgrade UI/UX, tokens, and architecture |
