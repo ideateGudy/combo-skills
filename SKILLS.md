@@ -61,7 +61,9 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-smooth-scroll-lenis | global scroll feel | user wants smooth/inertial scrolling site-wide | heavy native scroll containers, accessibility-first docs sites |
 | web-hero-section | hero, above the fold | composing headline/CTA/media for first viewport | hero is only a scrubbed video (use that skill, add this only for copy layout) |
 | web-responsive-layout | any layout work | grids, container, fluid type, breakpoints | - |
-| web-creative-layouts | layout, hero, ui, gallery, showcase, landing | 12 expressive web layouts (Floating Islands, Honeycomb, Split Flap, Collage, Giant Type, Mosaic, Shape Wrap, Fisheye Dock, Orbit, Parallax, Marquee, Before/After) | dense forms, admin tables, or mobile native |
+| web-creative-layouts | layout, hero, ui, gallery, showcase, landing | 12 expressive web layouts (Floating Islands, Honeycomb, Split Flap, Collage, Giant Type, Mosaic, Shape Wrap, Fisheye Dock, Orbit, Parallax, Marquee, Before/After), 10 image sliders & 10 menu animations | dense forms, admin tables, or mobile native |
+| web-conversion-sections | pricing, reviews, checkout, waitlist, landing, marketing, conversion | 40 conversion patterns (10 Coming Soon, 10 Pricing, 10 Reviews, 10 Checkout) with honest UX and `tabular-nums` | backend APIs or mobile native |
+| web-popups-and-errors | modals, popups, consent, 404, errors, feedback | 20 accessible overlay & error patterns (10 Popups/Cookie/Command Menu/Share Sheet, 10 404 Pages) | mobile native or backend APIs |
 | web-image-optimization | galleries, hero images, cards | any raster images, LCP image tuning | no images |
 | web-forms-validation | contact, signup, checkout, newsletter | any form that submits data | static content only |
 | web-seo-metadata | head/meta, sitemap | public marketing site or content site | internal tool behind login |
@@ -131,6 +133,9 @@ If nothing matches, state "no skill matched" and use the rules only.
 | shared-typescript | typescript, types, validation, architecture | configuring strict TS, discriminated unions, Zod parsing | non-TS or Dart/Flutter projects |
 | shared-design-tokens | design system foundation | start of any UI project | tokens already exist |
 | shared-motion-principles | ui, motion, design-system, onboarding, feedback, transitions | 20 platform-agnostic animation principles & UX motion laws for web, mobile, or desktop UI | backend/CLI only |
+| shared-ui-feedback-patterns | ui, feedback, loading, settings, forms, empty-states | 40 cross-platform UI patterns (10 Empty States, 10 Notification Toasts, 10 Progress Bars, 10 Toggle Switches) for web, mobile, and desktop | backend/CLI only |
+| shared-app-flows | onboarding, auth, login, search, navigation, setup | 30 cross-platform flow patterns (10 Onboarding, 10 Login, 10 Search Bars) for web, mobile, and desktop | backend/CLI only |
+| shared-dashboard-and-charts | dashboard, analytics, charts, data-viz, admin, reporting | 20 cross-platform analytics patterns (10 Dashboard Designs, 10 Chart Animations) for web, mobile, and desktop | static marketing copy |
 | shared-api-client | data layer | app talks to an HTTP API | no backend |
 | shared-state-management | state | cross-section client state or server cache | trivial local state |
 | shared-testing | verification | any section with logic, forms, flows | throwaway prototype |

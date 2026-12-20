@@ -653,6 +653,32 @@
       "path": "skills/shared/shared-api-client"
     },
     {
+      "name": "shared-app-flows",
+      "platform": "shared",
+      "description": "Cross-platform catalog of 30 core app flow patterns (10 Onboarding Screens, 10 Login Screens, 10 Search Bars) for web, mobile, and desktop apps.",
+      "sections": [
+        "onboarding",
+        "auth",
+        "login",
+        "search",
+        "navigation",
+        "setup"
+      ],
+      "tags": [
+        "onboarding",
+        "login",
+        "auth",
+        "search",
+        "flows",
+        "ux"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [],
+      "path": "skills/shared/shared-app-flows"
+    },
+    {
       "name": "shared-build-error-resolver",
       "platform": "shared",
       "description": "Resolve TypeScript, bundler, and dependency build errors with minimal diffs and zero unrelated refactoring. Use when build or typecheck fails. Not for feature work or architectural redesigns.",
@@ -670,6 +696,33 @@
       "requires": [],
       "roles": [],
       "path": "skills/shared/shared-build-error-resolver"
+    },
+    {
+      "name": "shared-dashboard-and-charts",
+      "platform": "shared",
+      "description": "Cross-platform catalog of 20 analytics and visualization patterns (10 Dashboard Designs, 10 Chart Animations) for web, mobile, and desktop apps.",
+      "sections": [
+        "dashboard",
+        "analytics",
+        "charts",
+        "data-viz",
+        "admin",
+        "reporting"
+      ],
+      "tags": [
+        "dashboard",
+        "charts",
+        "analytics",
+        "kpi",
+        "kanban",
+        "heatmap",
+        "data-viz"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [],
+      "path": "skills/shared/shared-dashboard-and-charts"
     },
     {
       "name": "shared-design-tokens",
@@ -1132,6 +1185,33 @@
       "path": "skills/shared/shared-typescript"
     },
     {
+      "name": "shared-ui-feedback-patterns",
+      "platform": "shared",
+      "description": "Cross-platform catalog of 40 UI feedback and control patterns (10 Empty States, 10 Notification Toasts, 10 Progress Bars, 10 Toggle Switches) for web, mobile, and desktop apps.",
+      "sections": [
+        "ui",
+        "feedback",
+        "loading",
+        "settings",
+        "forms",
+        "empty-states"
+      ],
+      "tags": [
+        "ui",
+        "empty-states",
+        "toasts",
+        "progress",
+        "toggles",
+        "feedback",
+        "ux"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [],
+      "path": "skills/shared/shared-ui-feedback-patterns"
+    },
+    {
       "name": "shared-verification-loop",
       "platform": "shared",
       "description": "Run a six-phase verification gate (build, typecheck, lint, tests, security/log audit, git diff review) before claiming done. Use after completing any section or before committing. Not for mid-edit checks.",
@@ -1276,6 +1356,37 @@
       ],
       "roles": [],
       "path": "skills/web/web-chrome-extension"
+    },
+    {
+      "name": "web-conversion-sections",
+      "platform": "web",
+      "description": "Web catalog of 40 conversion and monetization section patterns (10 Coming Soon Pages, 10 Pricing Sections, 10 Review Sections, 10 Checkout Pages) built with design tokens and honest UX.",
+      "sections": [
+        "pricing",
+        "reviews",
+        "checkout",
+        "waitlist",
+        "landing",
+        "marketing",
+        "conversion"
+      ],
+      "tags": [
+        "pricing",
+        "reviews",
+        "checkout",
+        "waitlist",
+        "coming-soon",
+        "conversion",
+        "saas",
+        "ecommerce"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [
+        "designer"
+      ],
+      "path": "skills/web/web-conversion-sections"
     },
     {
       "name": "web-creative-layouts",
@@ -1595,6 +1706,35 @@
       ],
       "roles": [],
       "path": "skills/web/web-nextjs"
+    },
+    {
+      "name": "web-popups-and-errors",
+      "platform": "web",
+      "description": "Web catalog of 20 overlay and error-route patterns (10 Popup Designs, 10 404 Pages) with focus trapping, Escape dismissal, and ethical consent UX.",
+      "sections": [
+        "modals",
+        "popups",
+        "consent",
+        "404",
+        "errors",
+        "feedback"
+      ],
+      "tags": [
+        "popups",
+        "modals",
+        "cookie-banner",
+        "404",
+        "errors",
+        "command-menu",
+        "share-sheet"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [
+        "designer"
+      ],
+      "path": "skills/web/web-popups-and-errors"
     },
     {
       "name": "web-production-release",
