@@ -130,6 +130,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | combo-skills | workflow, audit, design, build | `/combo-skills` slash-command router installed with `--baseline` | - |
 | shared-typescript | typescript, types, validation, architecture | configuring strict TS, discriminated unions, Zod parsing | non-TS or Dart/Flutter projects |
 | shared-design-tokens | design system foundation | start of any UI project | tokens already exist |
+| shared-motion-principles | ui, motion, design-system, onboarding, feedback, transitions | 20 platform-agnostic animation principles & UX motion laws for web, mobile, or desktop UI | backend/CLI only |
 | shared-api-client | data layer | app talks to an HTTP API | no backend |
 | shared-state-management | state | cross-section client state or server cache | trivial local state |
 | shared-testing | verification | any section with logic, forms, flows | throwaway prototype |

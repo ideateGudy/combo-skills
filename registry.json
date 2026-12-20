@@ -777,6 +777,33 @@
       "path": "skills/shared/shared-grill-me"
     },
     {
+      "name": "shared-motion-principles",
+      "platform": "shared",
+      "description": "Apply 20 platform-agnostic animation principles and UX motion laws (timing, easing, anticipation, rubber banding, interruptibility, Doherty threshold, Fitts's law, Hick's law, Von Restorff effect, Peak-end rule) to web, mobile, or desktop UI.",
+      "sections": [
+        "ui",
+        "motion",
+        "design-system",
+        "onboarding",
+        "feedback",
+        "transitions"
+      ],
+      "tags": [
+        "motion",
+        "animation",
+        "principles",
+        "ux",
+        "timing",
+        "easing",
+        "accessibility"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [],
+      "path": "skills/shared/shared-motion-principles"
+    },
+    {
       "name": "shared-project-audit",
       "platform": "shared",
       "description": "Analyze and audit an existing codebase for architecture, performance, security, accessibility, and DESIGN.md compliance. Triggered by /analyse, /analyze, or /audit on existing projects before making changes.",
