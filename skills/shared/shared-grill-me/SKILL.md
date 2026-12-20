@@ -32,7 +32,7 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
      5. **Layout Structure & Section Vision** — exact page/screen flow (e.g., Hero → Scroll Story → Showcase → Pricing → FAQ → Footer), layout rhythm (editorial, bento, split).
      6. **Visual & Media Strategy** — static photos, looping ambient video, **scroll-scrubbed video / frame-by-frame image sequence** (e.g., FFmpeg all-intra or frames driven by scroll via `web-scroll-scrubbed-video`), or pure CSS/SVG/3D. Ask if the user needs **AI generation prompts** (Nano Banana, Veo, Kling, Runway, Midjourney, or similar).
      7. **Motion & Polish** — micro-interaction intensity (`web-micro-interactions`), loading states (`web-loading-animations`), optional UI sound feedback (`web-interface-sound`).
-     8. **Functional Scope & Assets** — static vs. auth/forms/checkout/CMS/SEO/API, existing logo/copy/fonts, performance or browser/device targets.
+     8. **Functional Scope, Reviews & Assets** — static vs. auth/forms/checkout/CMS/SEO/API, existing logo/copy/fonts, performance or browser/device targets. **Ask if the business has a Google Business Profile** and wants a **Google Reviews / Ratings feature** (linking directly to the official Google review URL and/or displaying real verified ratings—no fake sample reviews, and no policy-violating review gating).
 3. **Skip irrelevant branches** (e.g., skip scroll-scrubbed video for `backend` or pure CLI tools; ask API/schema/auth/deployment branches instead).
 4. **Generate the Pre-Execution Planning Pack** (write artifacts, do **not** edit application source files yet):
    - **`DESIGN.md` Design Brief** — fill locked style, tone, colors, light/dark mode, fonts, icon library, references, layout vision, and motion limits.
