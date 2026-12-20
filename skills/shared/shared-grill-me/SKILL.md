@@ -29,13 +29,14 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
      2. **Design Style, Typography & Icon Set** — visual direction, font pairing feel, and **one professional icon library** (web/desktop: Lucide, Phosphor, Tabler, Heroicons; mobile: Material Symbols or SF Symbols).
      3. **Brand Colors & Theme Mode** — existing hex/palette or mood direction; light, dark, or both with `[data-theme]` toggle and `color-scheme`.
      4. **Inspirational References (optional, multi-site)** — ask for 1+ websites/apps for inspiration. **If none are provided**, suggest 2–3 fitting public references so the user can check them out first. Clean-room only: never copy brand identity, proprietary assets, or gated code.
-     5. **Website Archetype, Layout Structure & Section Vision** — offer fitting archetypes (or custom hybrid):
-        - **Editorial / Quiet-Luxury Story** (scroll-scrubbed reveals, split atelier/brand story, card showcases)
-        - **Layered-Parallax / Magazine Hero** (oversized display type behind cutout foreground subjects + background photography)
-        - **Listing / Search / Directory Platform** (floating filter bar, Bento stats, card grids, interactive plot/map selectors)
-        - **Interactive Service / Healthcare / Local Business** (line-draw/logo preloader, alternating light/dark bands, tabbed specialty switcher, team cards, live queue/booking)
-        - **SaaS / Owner / Telemetry Dashboard** (KPI cards, charts, interactive widgets, AI assistant panel)
-        - **3D / WebGL / Exploded-Assembly Showcase** (product/robot/architecture viewer, wireframe morph, blueprint assembly)
+     5. **Website Niche, Archetype & Section Vision** — present **niche-first combos** tailored to the user's idea (plus custom hybrid):
+        - **Fashion / Couture / Luxury Brand** (editorial story, scroll-scrubbed reveal, lookbook, size/collection cards, WhatsApp/booking)
+        - **Real Estate / Property** (search/filter hero, featured listings, interactive aerial plot/map, agent contact, testimonials)
+        - **E-commerce / Shopify / Storefront** (collection filters, product gallery/3D viewer, variants, cart/checkout, reviews)
+        - **Healthcare / Clinic / Local Service** (trust hero, specialty tabs, team cards, booking/live queue, Google Reviews)
+        - **SaaS / AI / Analytics Dashboard** (marketing landing + pricing, or KPI/chart dashboard, auth, interactive onboarding)
+        - **3D / Architecture / Robotics / Hardware** (WebGL viewer, exploded-to-assembled blueprint, wireframe morph, product specs)
+        - **Hospitality / Travel / Portfolio / Creator** (layered-parallax magazine hero, gallery, bookings/inquiries, social proof)
         Then confirm exact section flow (e.g., Hero → Scroll Story → Showcase → Pricing → FAQ → Footer).
      6. **Visual, 3D & Media Strategy (Delegate Externally)** — static photos, cutout PNGs for layered text-behind-subject depth, looping ambient video, **scroll-scrubbed video / frame-by-frame image sequence** (`web-scroll-scrubbed-video`), **3D `.glb`/`.gltf` models** (Three.js/R3F/Spline), or pure CSS/SVG. For anything the AI cannot generate directly, write **external delegation prompts & export specs** (Nano Banana, Omni, Veo, Kling, Runway, Midjourney, Meshy, Tripo3D, Spline, Blender) inside `assets/MEDIA_PROMPTS.md`.
      7. **Motion & Polish** — micro-interaction intensity (`web-micro-interactions`), loading states (`web-loading-animations`), optional UI sound feedback (`web-interface-sound`).
