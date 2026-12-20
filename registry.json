@@ -752,6 +752,31 @@
       "path": "skills/shared/shared-git-workflow"
     },
     {
+      "name": "shared-grill-me",
+      "platform": "shared",
+      "description": "Structured pre-execution interview that resolves missing product, design, color, multi-site inspiration, layout, and media/video prompt decisions one question at a time, then outputs DESIGN.md, MEDIA_PROMPTS.md, and section plans.",
+      "sections": [
+        "planning",
+        "discovery",
+        "design",
+        "media"
+      ],
+      "tags": [
+        "grill-me",
+        "interview",
+        "planning",
+        "discovery",
+        "design-brief",
+        "media-prompts"
+      ],
+      "requires": [
+        "shared-superpowers-brainstorming",
+        "shared-superpowers-writing-plans"
+      ],
+      "roles": [],
+      "path": "skills/shared/shared-grill-me"
+    },
+    {
       "name": "shared-project-audit",
       "platform": "shared",
       "description": "Analyze and audit an existing codebase for architecture, performance, security, accessibility, and DESIGN.md compliance. Triggered by /analyse, /analyze, or /audit on existing projects before making changes.",

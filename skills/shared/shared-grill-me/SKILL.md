@@ -1,0 +1,53 @@
+---
+name: shared-grill-me
+description: Structured pre-execution interview that resolves missing product, design, color, multi-site inspiration, layout, and media/video prompt decisions one question at a time, then outputs DESIGN.md, MEDIA_PROMPTS.md, and section plans.
+platform: shared
+sections: [planning, discovery, design, media]
+tags: [grill-me, interview, planning, discovery, design-brief, media-prompts]
+requires: [shared-superpowers-brainstorming, shared-superpowers-writing-plans]
+---
+
+# Combo-Skills Grill-Me (Pre-Execution Interview)
+
+Run a sharp, one-question-at-a-time discovery interview **before planning or execution** so nothing critical is guessed. Adapts to `web`, `mobile`, `desktop`, or `backend`—only ask branches relevant to the platform and **never re-ask** decisions already stated in the user's prompt.
+
+## When to use
+- Invoked via `/combo-skills grill-me <idea>` on a new empty folder or major new feature.
+- When the user wants a thorough creative + technical interview before locking `DESIGN.md`, media prompts, and `.agent/ACTIVE_SKILLS.md` section plans.
+
+## When NOT to use
+- Small, fully specified edits or single-bug fixes (use `shared-superpowers-brainstorming` short path).
+- Read-only repo audits (use `shared-project-audit`).
+
+## Workflow
+1. **Parse first (Step 0)**: List every fact already supplied (platform, stack, type, theme, motion, features, constraints) in 2–4 compact lines so the user sees you heard them. Do not ask about those again.
+2. **Walk missing branches one question at a time**:
+   - Use the host's structured question tool when available, otherwise concise numbered options.
+   - Always include a **recommended default** tailored to the project.
+   - Cover only missing, outcome-changing branches:
+     1. **Audience, Goal & Brand Tone** — target user, primary CTA, personality (editorial, warm, minimal, luxury, playful, brutalist, technical).
+     2. **Design Style, Typography & Icon Set** — visual direction, font pairing feel, and **one professional icon library** (web/desktop: Lucide, Phosphor, Tabler, Heroicons; mobile: Material Symbols or SF Symbols).
+     3. **Brand Colors & Theme Mode** — existing hex/palette or mood direction; light, dark, or both with `[data-theme]` toggle and `color-scheme`.
+     4. **Inspirational References (optional, multi-site)** — ask for 1+ websites/apps for inspiration. **If none are provided**, suggest 2–3 fitting public references so the user can check them out first. Clean-room only: never copy brand identity, proprietary assets, or gated code.
+     5. **Layout Structure & Section Vision** — exact page/screen flow (e.g., Hero → Scroll Story → Showcase → Pricing → FAQ → Footer), layout rhythm (editorial, bento, split).
+     6. **Visual & Media Strategy** — static photos, looping ambient video, **scroll-scrubbed video / frame-by-frame image sequence** (e.g., FFmpeg all-intra or frames driven by scroll via `web-scroll-scrubbed-video`), or pure CSS/SVG/3D. Ask if the user needs **AI generation prompts** (Nano Banana, Veo, Kling, Runway, Midjourney, or similar).
+     7. **Motion & Polish** — micro-interaction intensity (`web-micro-interactions`), loading states (`web-loading-animations`), optional UI sound feedback (`web-interface-sound`).
+     8. **Functional Scope & Assets** — static vs. auth/forms/checkout/CMS/SEO/API, existing logo/copy/fonts, performance or browser/device targets.
+3. **Skip irrelevant branches** (e.g., skip scroll-scrubbed video for `backend` or pure CLI tools; ask API/schema/auth/deployment branches instead).
+4. **Generate the Pre-Execution Planning Pack** (write artifacts, do **not** edit application source files yet):
+   - **`DESIGN.md` Design Brief** — fill locked style, tone, colors, light/dark mode, fonts, icon library, references, layout vision, and motion limits.
+   - **`assets/MEDIA_PROMPTS.md`** *(only when AI media/video/image-sequence generation is requested)* — provide copy-paste-ready prompts matched to the locked palette, lighting, and `rules/06-media-assets.md` naming:
+     - Start frame & end frame prompts (consistent camera angle, subject, background matching theme) for smooth video or scroll-scrubbed image sequences.
+     - Video/motion prompt (camera move, pacing, subject action, seamless framing).
+     - Desktop (`16:9`) + mobile (`9:16`) variants + negative constraints (no text, watermarks, distorted anatomy, off-brand colors).
+     - Exact drop-in filenames (`reference/<section>-<subject>-raw.mp4` → `public/<section>-<subject>-poster.jpg`, mobile variant, or FFmpeg all-intra conversion command note).
+   - **Section Plan (`.agent/ACTIVE_SKILLS.md`)** — hand off to `shared-superpowers-writing-plans` and record each section with `plan.mjs --platform <p> --section "<name>" --skills <a,b> --reason "<why>" --path <scope> --target .` (using the required 3–5 designer/animator/library role mix for web UI design sections).
+5. **Confirm & hand off to execution**: Present a crisp summary of locked decisions, generated artifacts, and planned sections. Wait for the user's go-ahead (e.g. `/combo-skills build`)—pure-code sections can start while the user generates media in parallel if they confirm.
+
+## Checklist
+- [ ] All facts from the initial prompt were extracted and not re-asked
+- [ ] Missing branches asked one question at a time with recommended defaults
+- [ ] Optional multi-site inspiration requested (or 2–3 public references suggested)
+- [ ] `DESIGN.md` Design Brief filled with locked style, colors, theme mode, type, and one professional icon set
+- [ ] `assets/MEDIA_PROMPTS.md` created when AI image/video/scroll-sequence prompts were needed
+- [ ] Section plan handed to `shared-superpowers-writing-plans` and recorded via `plan.mjs` before any source edits

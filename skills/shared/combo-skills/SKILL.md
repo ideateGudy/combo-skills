@@ -6,7 +6,7 @@ sections: [workflow, audit, design, build]
 tags: [router, commands, slash-command, workflow]
 requires: []
 user-invocable: true
-argument-hint: "[analyse | audit | design | reverse | build | plan | section | release | verify | review | handoff | learn | doctor | list | install] [full project | <section> | <url>]"
+argument-hint: "[grill-me | analyse | audit | design | reverse | build | plan | section | release | verify | review | handoff | learn | doctor | list | install] [full project | <section> | <url>]"
 ---
 
 # `/combo-skills` Command Hub
@@ -17,6 +17,7 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
 
 | Command | Action | Target / Scope |
 |---|---|---|
+| `grill-me <idea>` | Install & run `shared-grill-me`. Interview missing decisions one-at-a-time (style, colors, multi-site inspiration, layout, AI image/video prompts) -> `DESIGN.md`, `assets/MEDIA_PROMPTS.md`, and `plan.mjs` section plan before execution. | New project or major feature |
 | `analyse [full project \| <section>]` | Alias `analyze`. Install & run `shared-project-audit` in **read-only** Mode 1 (stack, module map, complexity/perf hotspots). | Whole repo or named section |
 | `audit [full project \| <section>]` | Install & run `shared-project-audit` in Mode 2 (architecture, security, perf, a11y, `DESIGN.md` compliance) and log a section fix plan in `.agent/ACTIVE_SKILLS.md`. | Whole repo or named section |
 | `design [full project \| <section>]` | Install & run `shared-redesign-and-refactor` + `shared-design-tokens`. Lock `DESIGN.md` Brief and upgrade UI/UX, tokens, and architecture section-by-section. | `full project` runs the section loop across every section sequentially |
@@ -44,7 +45,7 @@ Routes `/combo-skills <command> [target]` to the right section-scoped workflow a
   6. Verify with `.agent/rules/02-quality-gates.md` before marking done.
 
 ## Checklist
-- [ ] Correct subcommand routed (`analyse` / `audit` / `design` / `build` / `section` / `release` / `list` / `install`)
+- [ ] Correct subcommand routed (`grill-me` / `analyse` / `audit` / `design` / `build` / `section` / `release` / `list` / `install`)
 - [ ] Only the skills needed for the active section are installed and read
 - [ ] Platform firewall respected
 - [ ] `.agent/ACTIVE_SKILLS.md` updated

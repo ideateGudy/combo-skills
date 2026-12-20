@@ -60,6 +60,7 @@ node .agent/.skills-source/scripts/install.mjs --platform <p> --skills <name> --
 ## Commands (full flags in `.agent/skills/combo-skills/SKILL.md`)
 | Command | Action |
 |---|---|
+| `/combo-skills grill-me <idea>` | Install `shared-grill-me`; pre-execution interview -> `DESIGN.md`, `MEDIA_PROMPTS.md`, `plan.mjs` |
 | `/combo-skills analyse \| audit [scope]` | Install `shared-project-audit`; inspect read-only or write a fix plan |
 | `/combo-skills design [scope]` | Plan + install `shared-redesign-and-refactor`; update `DESIGN.md` & UI section-by-section |
 | `/combo-skills reverse <url\|app> [stack]` | Plan + install `shared-reverse-and-rebuild`; decompose & rebuild cleanly |
