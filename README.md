@@ -7,7 +7,7 @@
 [![Quality gates](https://github.com/ideateGudy/combo-skills/actions/workflows/quality.yml/badge.svg)](https://github.com/ideateGudy/combo-skills/actions/workflows/quality.yml)
 ![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
 ![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Skills](https://img.shields.io/badge/skills-82-blue)
+![Skills](https://img.shields.io/badge/skills-83-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ![Antigravity](https://img.shields.io/badge/Antigravity-agy-4285F4?logo=google&logoColor=white)
