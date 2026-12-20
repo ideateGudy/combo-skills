@@ -26,7 +26,7 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
    - Always include a **recommended default** tailored to the project.
    - Cover only missing, outcome-changing branches:
      1. **Audience, Goal & Brand Tone** — target user, primary CTA, personality (editorial, warm, minimal, luxury, playful, brutalist, technical).
-     2. **Design Style, Typography & Icon Set** — visual direction, font pairing feel, and **one professional icon library** (web/desktop: Lucide, Phosphor, Tabler, Heroicons; mobile: Material Symbols or SF Symbols).
+     2. **Design Style, Typography & Icon Set** — visual direction (e.g., **Glassmorphism, Brutalism, Bento Grid, Y2K, Swiss Minimal, Dark SaaS, Claymorphism, Retro Terminal, Editorial, Neon Cyber**), font pairing feel, and **one professional icon library** (web/desktop: Lucide, Phosphor, Tabler, Heroicons; mobile: Material Symbols or SF Symbols).
      3. **Brand Colors & Theme Mode** — existing hex/palette or mood direction; light, dark, or both with `[data-theme]` toggle and `color-scheme`.
      4. **Inspirational References (optional, multi-site)** — ask for 1+ websites/apps for inspiration. **If none are provided**, suggest 2–3 fitting public references so the user can check them out first. Clean-room only: never copy brand identity, proprietary assets, or gated code.
      5. **Website Niche, Archetype & Section Vision** — present **niche-first combos** tailored to the user's idea (plus custom hybrid):
