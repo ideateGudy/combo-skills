@@ -23,6 +23,9 @@ One zod schema shared by client and server (`src/lib/schemas/contact.ts`). The s
 - Never trust client validation. Sanitize, length-limit and escape server-side. No secrets in client code.
 - Do not email/store data without telling the user where it goes (env keys documented in `.env.example`).
 
+## 10 Form Input Patterns
+1. **Floating Label** · 2. **Password Meter** · 3. **Code Boxes** (OTP with paste/auto-advance) · 4. **Tag Input** · 5. **Range Slider** · 6. **Search Select** · 7. **Emoji Rating** · 8. **Drag & Drop** · 9. **Date Range** · 10. **Smart Validation** (inline error/typo hints on blur & submit)
+
 ## Checklist
 - [ ] Same schema on client and server
 - [ ] Keyboard-only submit works; errors announced

@@ -57,6 +57,9 @@ mm.add({ desktop: "(min-width: 769px)", reduce: "(prefers-reduced-motion: reduce
 - Keep scrub values small (0.3-1). Prefer `once: true` reveals; do not re-animate on every scroll.
 - Lazy-import GSAP plugins in sections that need them if the bundle budget is tight.
 
+## 10 Scroll Effect Patterns
+1. **Parallax** · 2. **Fade Up** · 3. **Sticky Zoom** · 4. **Horizontal Scroll** · 5. **Text Fill** · 6. **Progress Bar** · 7. **Card Stack** · 8. **Reveal Mask** · 9. **Number Scroll** · 10. **Pin & Swap**
+
 ## Checklist
 - [ ] Cleanup via useGSAP/context; no duplicated triggers after route changes
 - [ ] Reduced-motion fallback renders content statically

@@ -37,6 +37,10 @@ Use these 12 distinctive layout patterns to break out of repetitive generic card
 | 11 | **Marquee Rows** | Client logos, reviews, press quotes, ticker ribbons | Dual-row duplicated flex tracks translating infinitely (`translateX(-50%)`) with opposite directions, edge fade mask, and pause button | Keep smooth slower marquee or allow horizontal swipe; pause on hover/focus |
 | 12 | **Before/After** | Redesigns, photo grading, restorations, craft reveals | Two overlapping aligned frames with upper layer clipped by `clip-path: inset(0 X% 0 0)` driven by accessible `<input type="range">` slider | Full-width touch-friendly drag slider (`>= 44px` thumb) |
 
+## Sliders & Navigation Menu Patterns
+- **10 Image Sliders**: Fade Slider · Swipe Cards · Ken Burns · Thumbnail Strip · Netflix Row · Before & After · Stacked Deck · Infinite Marquee · Zoom Gallery · Polaroids
+- **10 Menu Animations**: Hamburger Morph · Fullscreen Overlay · Side Drawer · Circle Expand · Bottom Sheet · Tab Bar Pill · Dropdown Stagger · Radial Menu · Mega Menu · Command Palette
+
 ## Rules
 1. **Pick 1–2 standout patterns per page**: never stack more than two novel layouts on the same screen—let quiet editorial sections give them breathing room.
 2. **Design tokens only**: colors, gaps, radii, shadows, and durations come from `DESIGN.md` tokens.

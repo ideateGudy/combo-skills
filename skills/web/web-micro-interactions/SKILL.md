@@ -53,6 +53,13 @@ Implement crisp, responsive UI micro-interactions from the 20-pattern catalog be
 | 19 | **Learn more hover** | Cards, marketing links | Subtle arrow nudge (`translateX(4px)`) and underline reveal (`scaleX(0→1)` from left) |
 | 20 | **Checkbox check** | Forms, task lists, settings | Box fill transition + SVG checkmark stroke draw with slight spring scale; keep native `<input type="checkbox">` accessible |
 
+## Additional Component Interaction Patterns
+*(Guard pointer/hover effects with `@media (hover: hover) and (pointer: fine)`; skip decorative trails on touch & reduced motion.)*
+- **10 Card Hovers**: Lift Shadow · 3D Tilt · Glow Border · Image Zoom · Flip Card · Spotlight Card · Reveal Info · Gradient Shift · Stack Fan · Magnetic Card
+- **10 Button Styles**: Magnetic · Liquid Fill · Glow Border · 3D Press · Confetti Pop · Shimmer · Morph · Ripple · Neon Pulse · Glitch
+- **10 Tooltips**: Fade Up · Spring Pop · Glass Tip · Follow Cursor · Preview Card · Keyboard Hint · Guided Tour · Neon Glow · Typewriter · Morph Bubble
+- **10 Cursor Effects (desktop pointer-only)**: Trail · Spotlight · Magnetic · Blob Follow · Sparkles · Emoji Rain · Ring Follow · Text Cursor · Paint Brush · Gravity Dots
+
 ## Starter template
 Adapt token-bound, hover-guarded, reduced-motion-safe CSS starters from `templates/micro-interactions.css` (Error State Shake, Text State Swap, Icon Swap, Learn More Hover, Checkbox Check) instead of rewriting transitions from scratch.
 

@@ -54,6 +54,10 @@ Implement purposeful, accessible loading states and progress indicators using th
 | 19 | **Text Shimmer** | "Thinking…", status labels | `background-clip: text` linear gradient highlight sweeping across muted text |
 | 20 | **Battery Charge** | Device/sync/energy status | Rounded battery shell + terminal cap with stepped or smooth inner segments (`scaleX` / `opacity`) |
 
+## 10 Full-Screen Loading Screens
+*(For full-page boot/app-init; pair with `shared-ui-feedback-patterns` for progress bars.)*
+1. **Skeleton** · 2. **Progress Ring** · 3. **Liquid Fill** · 4. **Dot Wave** · 5. **Morphing Blob** · 6. **Mini Game** (playful long waits) · 7. **Rocket Launch** · 8. **Text Scramble** · 9. **Orbit** · 10. **Curtain Reveal** (smooth exit unveiling the loaded view).
+
 ## Starter template
 Adapt token-bound, reduced-motion-safe CSS starters from `templates/loaders.css` (Spinner Arc, Bouncing Dots, Pulse Rings, Skeleton Shimmer, Percent Bar, Indeterminate Bar, Equalizer Bars) instead of rewriting keyframes from scratch.
 

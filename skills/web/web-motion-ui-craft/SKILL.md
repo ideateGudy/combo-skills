@@ -33,6 +33,10 @@ When studying how a public preview or shipped client UI/motion works:
 ## 20 Animation Principles & UX Motion Laws
 Follow `shared-motion-principles` for the 20 platform-agnostic motion and UX laws (timing, easing, anticipation, rubber banding, interruptibility, Doherty threshold, Fitts's law, Hick's law, Von Restorff effect, Peak-end rule).
 
+## 10 Page Transitions & 10 Text Animations
+- **Page Transitions** (use View Transitions API or composite-only overlays): Circle Reveal · Slide Push · Curtain Stripes · 3D Cube Turn · Liquid Wave · Zoom Through · Pixel Dissolve · Diagonal Wipe · Card Morph · Logo Splash
+- **Text Animations**: Typewriter · Split Letters · Gradient Sweep · Blur Reveal · Word Rotator · 3D Flip · Wave · Marker Highlight · Underline Draw · Number Counter
+
 ## Design References
 - `supply.madebyoversight.com` (`/components`, `/sections`), `60fps.design`, `scrolltide.co`, `godly.website`, `devault.design`, `inspora.design`, `on.design`, `backgrounds.supply`, `grainient.supply`, `3dicons.co` (inspiration only—adapt to `DESIGN.md` tokens, never copy brand identity).
 

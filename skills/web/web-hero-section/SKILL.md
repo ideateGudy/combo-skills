@@ -29,6 +29,9 @@ requires: []
 ## Design References
 - `cta.gallery` (CTA patterns), `footer.design` (footer layouts), `supply.madebyoversight.com/sections`, `scrolltide.co`, `3dicons.co` (hero/feature media).
 
+## 10 Hero Patterns
+1. **Aurora Gradient** · 2. **Split Screen** · 3. **Big Type** · 4. **Floating Cards** · 5. **3D Phone** · 6. **Spotlight** · 7. **Globe** · 8. **Logo Marquee** · 9. **Live Demo** · 10. **Scroll Zoom**
+
 ## Checklist
 - [ ] One focal point, one primary CTA
 - [ ] LCP asset optimized and prioritized; CLS = 0
