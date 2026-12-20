@@ -1251,6 +1251,37 @@
       "path": "skills/web/web-chrome-extension"
     },
     {
+      "name": "web-creative-layouts",
+      "platform": "web",
+      "description": "Implement 12 expressive web page layouts (Floating Islands, Honeycomb Grid, Split Flap, Scattered Collage, Giant Type Hero, Mosaic Shuffle, Shape Wrap, Fisheye Dock, Orbit Gallery, Parallax Layers, Marquee Rows, Before/After) with mobile fallbacks and reduced-motion rules.",
+      "sections": [
+        "layout",
+        "hero",
+        "ui",
+        "gallery",
+        "showcase",
+        "landing"
+      ],
+      "tags": [
+        "layout",
+        "creative",
+        "grid",
+        "collage",
+        "parallax",
+        "marquee",
+        "dock",
+        "gallery",
+        "css"
+      ],
+      "requires": [
+        "shared-design-tokens"
+      ],
+      "roles": [
+        "designer"
+      ],
+      "path": "skills/web/web-creative-layouts"
+    },
+    {
       "name": "web-e2e-playwright",
       "platform": "web",
       "description": "Build stable Playwright E2E test suites using Page Object Model, deterministic locators, and flaky-test prevention. Use when testing critical web flows or fixing flaky CI runs. Not for pure unit tests.",

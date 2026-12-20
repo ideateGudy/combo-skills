@@ -30,7 +30,7 @@ renderer. Mobile gesture libs in web projects.
    `mobile-ui-pattern-research` for native component discovery. For desktop UI, use `desktop-ui-patterns`
    with a desktop shell skill when building the app shell. Max ~6 skills active in a whole project at the start.
 5. **Web UI design roles**: choose a designer from `web-unslop`, `web-hero-section`,
-   `web-responsive-layout`, or `web-motionsites-builder`; use `web-motionsites-builder` for reference-led
+   `web-responsive-layout`, `web-creative-layouts`, or `web-motionsites-builder`; use `web-motionsites-builder` for reference-led
    cinematic landing pages and hero sections. Choose an animator from `web-motion-ui-craft`, `web-loading-animations`, `web-micro-interactions`, `web-gsap-scrolltrigger`, or
    `web-scroll-scrubbed-video`; and a library skill from `web-ui-library-research`. Match each to the
    section's scope and the skill's "Don't use when" guidance. Do not count one skill in multiple roles.
@@ -61,6 +61,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 | web-smooth-scroll-lenis | global scroll feel | user wants smooth/inertial scrolling site-wide | heavy native scroll containers, accessibility-first docs sites |
 | web-hero-section | hero, above the fold | composing headline/CTA/media for first viewport | hero is only a scrubbed video (use that skill, add this only for copy layout) |
 | web-responsive-layout | any layout work | grids, container, fluid type, breakpoints | - |
+| web-creative-layouts | layout, hero, ui, gallery, showcase, landing | 12 expressive web layouts (Floating Islands, Honeycomb, Split Flap, Collage, Giant Type, Mosaic, Shape Wrap, Fisheye Dock, Orbit, Parallax, Marquee, Before/After) | dense forms, admin tables, or mobile native |
 | web-image-optimization | galleries, hero images, cards | any raster images, LCP image tuning | no images |
 | web-forms-validation | contact, signup, checkout, newsletter | any form that submits data | static content only |
 | web-seo-metadata | head/meta, sitemap | public marketing site or content site | internal tool behind login |
