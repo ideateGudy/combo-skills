@@ -42,7 +42,10 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
      - Desktop (`16:9`) + mobile (`9:16`) variants + negative constraints (no text, watermarks, distorted anatomy, off-brand colors).
      - Exact drop-in filenames (`reference/<section>-<subject>-raw.mp4` → `public/<section>-<subject>-poster.jpg`, mobile variant, or FFmpeg all-intra conversion command note).
    - **Section Plan (`.agent/ACTIVE_SKILLS.md`)** — hand off to `shared-superpowers-writing-plans` and record each section with `plan.mjs --platform <p> --section "<name>" --skills <a,b> --reason "<why>" --path <scope> --target .` (using the required 3–5 designer/animator/library role mix for web UI design sections).
-5. **Confirm & hand off to execution**: Present a crisp summary of locked decisions, generated artifacts, and planned sections. Wait for the user's go-ahead (e.g. `/combo-skills build`)—pure-code sections can start while the user generates media in parallel if they confirm.
+5. **Confirm & hand off to execution**: Present the final pre-execution plan in **two clear sections**:
+   - **What the AI will execute** — ordered sections, assigned skills, `--path` scopes, and which pure-code sections can start immediately.
+   - **Your manual steps (if any)** — exact file path to paste-ready prompts (`assets/MEDIA_PROMPTS.md`) for tools like Nano Banana, Veo, Kling, Runway, or Midjourney, the **exact drop-in folder and filename convention** (`reference/<section>-<subject>-raw.mp4` → `public/<section>-<subject>.<ext>`, `-mobile.<ext>`, `-poster.jpg`) so the AI can find them automatically, and any real-world inputs needed (e.g., official Google review URL, logo/brand files, API/env keys).
+   Wait for the user's go-ahead (e.g., `/combo-skills build`)—pure-code sections can start in parallel while the user generates media.
 
 ## Checklist
 - [ ] All facts from the initial prompt were extracted and not re-asked
@@ -50,4 +53,5 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
 - [ ] Optional multi-site inspiration requested (or 2–3 public references suggested)
 - [ ] `DESIGN.md` Design Brief filled with locked style, colors, theme mode, type, and one professional icon set
 - [ ] `assets/MEDIA_PROMPTS.md` created when AI image/video/scroll-sequence prompts were needed
+- [ ] Final plan clearly separates **AI execution steps** from **user manual steps** (exact tool prompts + drop-in folder/filenames)
 - [ ] Section plan handed to `shared-superpowers-writing-plans` and recorded via `plan.mjs` before any source edits
