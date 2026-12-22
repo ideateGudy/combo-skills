@@ -65,10 +65,10 @@ Lock every section's layout, surface, and copy budget so implementation needs no
 **Imagery & media**
 - Real, relevant, high-quality media. No lorem ipsum, no stock-photo filler, no emoji as icons.
 - One professional icon set per project (e.g. Lucide, Phosphor, Tabler, Heroicons; native Material Symbols / SF Symbols on mobile), consistent stroke and size grid—never emoji or sloppy hand-drawn inline SVG icons.
-- Every image has alt text (or is explicitly decorative).
+- Every image has alt text (or is explicitly decorative) and an explicit `aspect-ratio` to prevent layout shift (`CLS = 0`).
 
 **Content**
-- Write real copy that matches the tone. Headlines state a benefit or a point of view, not a category name.
+- Write real copy that matches the tone. Headlines state a benefit or a point of view (aim for <= 10–12 words), not a category name.
 
 ## 3. Anti-patterns (do NOT ship these)
 - Default purple-to-blue gradients on white; generic "AI SaaS" look.
