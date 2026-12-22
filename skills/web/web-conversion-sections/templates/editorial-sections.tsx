@@ -191,3 +191,188 @@ export function DarkContrastFeatureBand({
     </section>
   );
 }
+
+export interface ShowcaseSlide {
+  id: string;
+  title: string;
+  imageSrc: string;
+  imageAlt: string;
+  quote?: string;
+  author?: string;
+}
+
+/**
+ * 3-card peeking horizontal showcase carousel with center focal slide.
+ */
+export function PeekingCarousel({
+  title,
+  slides,
+  ctaLabel,
+  onCtaClick,
+}: {
+  title: string;
+  slides: ShowcaseSlide[];
+  ctaLabel?: string;
+  onCtaClick?: (slide: ShowcaseSlide) => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const current = slides[index];
+  if (!current) return null;
+
+  const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
+  const next = () => setIndex((i) => (i + 1) % slides.length);
+
+  return (
+    <section
+      aria-label={title}
+      style={{
+        paddingBlock: 'var(--section-space)',
+        paddingInline: 'var(--gutter)',
+        maxWidth: 'var(--container-max)',
+        marginInline: 'auto',
+        textAlign: 'center',
+      }}
+    >
+      <h2
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: 'var(--text-h2)',
+          lineHeight: 'var(--leading-display)',
+          letterSpacing: 'var(--tracking-display)',
+          marginBottom: '2rem',
+        }}
+      >
+        {title}
+      </h2>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr)',
+          gap: '1rem',
+          alignItems: 'center',
+        }}
+      >
+        {[-1, 0, 1].map((offset) => {
+          const slide = slides[(index + offset + slides.length) % slides.length];
+          const isCenter = offset === 0;
+          return (
+            <button
+              key={`${slide.id}-${offset}`}
+              type="button"
+              onClick={offset === -1 ? prev : offset === 1 ? next : undefined}
+              aria-label={isCenter ? slide.title : offset === -1 ? 'Previous project' : 'Next project'}
+              style={{
+                position: 'relative',
+                padding: 0,
+                border: 'none',
+                background: 'none',
+                cursor: isCenter ? 'default' : 'pointer',
+                aspectRatio: isCenter ? '16 / 10' : '4 / 5',
+                borderRadius: 'var(--radius-card)',
+                overflow: 'hidden',
+                opacity: isCenter ? 1 : 0.65,
+                transition: 'opacity var(--duration-ui) var(--ease-out)',
+              }}
+            >
+              <img
+                src={slide.imageSrc}
+                alt={slide.imageAlt}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+              {isCenter && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: '1.25rem',
+                    bottom: '1.25rem',
+                    color: '#fff',
+                    fontFamily: 'var(--font-display)',
+                    fontSize: 'clamp(1.25rem, 2.4vw, 2rem)',
+                    textShadow: '0 2px 16px rgba(0,0,0,0.45)',
+                  }}
+                >
+                  {slide.title}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {current.quote && (
+        <p style={{ maxWidth: '52ch', margin: '1.5rem auto 0', color: 'var(--color-text-muted)' }}>
+          &ldquo;{current.quote}&rdquo;{current.author ? ` — ${current.author}` : ''}
+        </p>
+      )}
+      {ctaLabel && onCtaClick && (
+        <button
+          type="button"
+          onClick={() => onCtaClick(current)}
+          style={{
+            marginTop: '1.25rem',
+            padding: '0.75rem 1.4rem',
+            borderRadius: 'var(--radius-pill)',
+            border: 'none',
+            background: 'var(--color-primary)',
+            color: 'var(--color-surface)',
+            fontWeight: 500,
+            cursor: 'pointer',
+          }}
+        >
+          {ctaLabel}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Paired tilted Polaroid cards (e.g., 3D concept beside finished real build).
+ */
+export function TiltedPolaroidDuo({
+  left,
+  right,
+}: {
+  left: { src: string; alt: string; caption: string };
+  right: { src: string; alt: string; caption: string };
+}) {
+  const cardStyle = (deg: number) => ({
+    background: 'var(--color-surface)',
+    border: '1px solid var(--color-border)',
+    borderRadius: '1rem',
+    padding: '0.75rem 0.75rem 1.25rem',
+    transform: `rotate(${deg}deg)`,
+    boxShadow: '0 16px 40px rgba(0,0,0,0.08)',
+  });
+
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+        gap: '1.5rem',
+        maxWidth: '760px',
+        marginInline: 'auto',
+        paddingInline: 'var(--gutter)',
+      }}
+    >
+      <figure style={{ ...cardStyle(-2.5), margin: 0 }}>
+        <div style={{ aspectRatio: '4 / 3', borderRadius: '0.6rem', overflow: 'hidden' }}>
+          <img src={left.src} alt={left.alt} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        </div>
+        <figcaption style={{ marginTop: '0.75rem', fontSize: '0.9rem', color: 'var(--color-text-muted)', textAlign: 'center' }}>
+          {left.caption}
+        </figcaption>
+      </figure>
+      <figure style={{ ...cardStyle(2.5), margin: 0 }}>
+        <div style={{ aspectRatio: '4 / 3', borderRadius: '0.6rem', overflow: 'hidden' }}>
+          <img src={right.src} alt={right.alt} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        </div>
+        <figcaption style={{ marginTop: '0.75rem', fontSize: '0.9rem', color: 'var(--color-text-muted)', textAlign: 'center' }}>
+          {right.caption}
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
