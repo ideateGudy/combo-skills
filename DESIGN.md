@@ -17,8 +17,18 @@ this file, follow this file and tell the user why.
 | Display font / text font (max 2 families) | |
 | Signature element (the one memorable thing) | |
 | Light / dark / both | |
+| Density & whitespace | (airy editorial / balanced modern / compact product) |
+| Surface cadence | (single canvas / alternating tints / light + 1 rounded dark contrast band) |
+| Primary conversion mechanic | (direct CTA / contact form / interactive visual or 3D quote configurator) |
 
 If the user gave no brief, the agent proposes one in 5 lines, states assumptions, and proceeds.
+
+### Section Blueprint (fill before building)
+Lock every section's layout, surface, and copy budget so implementation needs no guesswork:
+
+| Section | Layout Pattern | Surface | Focal Element | Copy Budget | Media Slot | Motion Role |
+|---|---|---|---|---|---|---|
+| Hero | e.g. full-bleed 100svh / centered 3-card strip | light / dark scrim | product/project visual | H1 <= 10w, sub <= 20w, 1 CTA | `public/hero-poster.jpg` | fade-up <= 700ms |
 
 ## 2. Hard rules (all platforms)
 
@@ -93,4 +103,5 @@ If the user gave no brief, the agent proposes one in 5 lines, states assumptions
 - [ ] Correct at 360 / 768 / 1024 / 1440 (web) or smallest + largest device (mobile) or min window size (desktop)
 - [ ] Contrast and focus visibility verified
 - [ ] Motion limited to transform/opacity, reduced-motion fallback present
+- [ ] Screenshot polish pass completed at `1440px` and `390px` (two weakest spacing/alignment issues fixed)
 - [ ] No anti-patterns from section 3

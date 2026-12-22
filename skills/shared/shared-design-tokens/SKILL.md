@@ -35,6 +35,13 @@ For manual toggles, apply `data-theme="light"|"dark"` on `<html>` with a tiny bl
 
 Derive values from the Design Brief in `DESIGN.md`; write the chosen values back into the brief.
 
+## Starter Token Presets (`templates/`)
+Pick the closest preset as your starting `src/styles/tokens.css` and tune brand colors/fonts to match `DESIGN.md`:
+- `templates/editorial-airy.css` — warm cream/stone canvas, generous section rhythm, rounded `20–24px` cards, one dark espresso contrast band
+- `templates/coastal-clean.css` — crisp sky-tinted white canvas, airy vertical spacing, soft slate neutrals, vivid single accent
+- `templates/minimal-product.css` — balanced SaaS/studio spacing, hairline borders, high-clarity neutral ramp
+- `templates/dark-luxury.css` — deep charcoal/obsidian canvas, restrained warm accent, generous editorial padding
+
 ## Checklist
 - [ ] Contrast of every text/background pair >= 4.5:1 (3:1 large)
 - [ ] Dark/light mappings both defined (or explicitly single-theme), with `color-scheme` and `[data-theme]` override when toggleable

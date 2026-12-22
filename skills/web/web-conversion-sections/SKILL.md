@@ -68,9 +68,25 @@ Token-bound section patterns for SaaS, e-commerce, and launch pages. Never ship 
 | 9 | **Plan Toggle** | Monthly/annual switch right inside checkout |
 | 10 | **Thank You Page** | Clear receipt + next 3 onboarding steps |
 
+## Interactive Configurator & Boutique Editorial Patterns
+High-trust lead generation and visual polish patterns for local service, architecture, home-build, renovation, and studio sites:
+| # | Pattern | Best for |
+|---|---|---|
+| 1 | **Split-Screen 3D / Visual Quote Configurator** | Left rotatable 3D/isometric cutaway (or swappable studio render) + right multi-step visual quiz (image cards, material swatches, suburb chips) ending in lead brief capture, with a pinned real review quote below |
+| 2 | **Modal Quote Configurator** | Same step-by-step configurator opened cleanly from hero/showcase CTAs without leaving the page |
+| 3 | **Dark Contrast Feature Band** | One rounded dark surface container on a light canvas with layout/style switcher tabs + visual preview |
+| 4 | **Inline Photo-Chip Headline** | Editorial mission sentence embedding small rounded/circular photos inline between words |
+| 5 | **Highlighted Keyword Pill Heading** | Display heading placing a soft accent pill behind 1 key word (e.g., `Plan your [garden] in 3D.`) |
+| 6 | **Tilted Polaroid Duo / Trio** | Gently rotated framed photos (e.g., 3D concept paired with finished build) overlapping canvas edges |
+| 7 | **3-Card Peeking Carousel** | Wide center focal card (`border-radius: 20–24px`) with adjacent slides peeking left/right, single quote + CTA beneath |
+| 8 | **Local SEO Suburb Detail Card** | Full-height photo + suburb heading + real Google rating badge + site-visit CTA |
+| 9 | **Sticky-Title 2-Column FAQ** | Spacious split with anchored display heading left (`Before we build.`) and clean hairline accordion right |
+
 ## Checklist
 - [ ] All reviews, ratings, counters, and urgency timers use real data (never fabricated)
 - [ ] Pricing uses `tabular-nums`, clear billing period, and accessible toggle/slider labels
 - [ ] Checkout never pre-checks paid upsells and provides clear error/confirmation states
+- [ ] Interactive configurators support Back/Reset, keyboard focus, inline validation, and preserve answers across steps
 - [ ] Comparison tables scroll inside their own `overflow-x: auto` container
 - [ ] Colors, spacing, radii, and motion use `DESIGN.md` tokens
+- [ ] Screenshot polish pass inspected at `1440px` and `390px` (two weakest visual issues fixed)

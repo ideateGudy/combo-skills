@@ -27,25 +27,27 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
    - Cover only missing, outcome-changing branches:
      1. **Audience, Goal & Brand Tone** — target user, primary CTA, personality (editorial, warm, minimal, luxury, playful, brutalist, technical).
      2. **Design Style, Typography & Icon Set** — visual direction (e.g., **Glassmorphism, Brutalism, Bento Grid, Y2K, Swiss Minimal, Dark SaaS, Claymorphism, Retro Terminal, Editorial, Neon Cyber**), font pairing feel, and **one professional icon library** (web/desktop: Lucide, Phosphor, Tabler, Heroicons; mobile: Material Symbols or SF Symbols).
-     3. **Brand Colors & Theme Mode** — existing hex/palette or mood direction; light, dark, or both with `[data-theme]` toggle and `color-scheme`.
+     3. **Brand Colors, Theme Mode & Surface Cadence** — existing hex/palette or mood direction; light, dark, or both with `[data-theme]` toggle and `color-scheme`; **surface cadence** (single canvas, alternating tints, or airy light canvas punctuated by **one rounded dark contrast band**) and **density/whitespace** (airy editorial `clamp(5rem, 9vw, 8.5rem)` vs. balanced modern vs. compact product).
      4. **Inspirational References (optional, multi-site)** — ask for 1+ websites/apps for inspiration. **If none are provided**, suggest 2–3 fitting public references so the user can check them out first. Clean-room only: never copy brand identity, proprietary assets, or gated code.
      5. **Website Niche, Archetype & Section Vision** — present **niche-first combos** tailored to the user's idea (plus custom hybrid):
         - **Fashion / Couture / Luxury Brand** (editorial story, scroll-scrubbed reveal, lookbook, size/collection cards, WhatsApp/booking)
-        - **Real Estate / Property** (search/filter hero, featured listings, interactive aerial plot/map, agent contact, testimonials)
+        - **Real Estate / Homes / Local Builder / Trade** (full-bleed or 3-card hero, Google rating badge, interactive 3D/isometric quote configurator, peeking project carousel, suburb/SEO detail cards, sticky-title 2-col FAQ)
         - **E-commerce / Shopify / Storefront** (collection filters, product gallery/3D viewer, variants, cart/checkout, reviews)
         - **Healthcare / Clinic / Local Service** (trust hero, specialty tabs, team cards, booking/live queue, Google Reviews)
         - **SaaS / AI / Analytics Dashboard** (marketing landing + pricing, or KPI/chart dashboard, auth, interactive onboarding)
         - **3D / Architecture / Robotics / Hardware** (WebGL viewer, exploded-to-assembled blueprint, wireframe morph, product specs)
         - **Hospitality / Travel / Portfolio / Creator** (layered-parallax magazine hero, gallery, bookings/inquiries, social proof)
-        Then confirm exact section flow (e.g., Hero → Scroll Story → Showcase → Pricing → FAQ → Footer).
-     6. **Visual, 3D & Media Strategy (Delegate Externally)** — static photos, cutout PNGs for layered text-behind-subject depth, looping ambient video, **scroll-scrubbed video / frame-by-frame image sequence** (`web-scroll-scrubbed-video`), **3D `.glb`/`.gltf` models** (Three.js/R3F/Spline), or pure CSS/SVG. For anything the AI cannot generate directly, write **external delegation prompts & export specs** (Nano Banana, Omni, Veo, Kling, Runway, Midjourney, Meshy, Tripo3D, Spline, Blender) inside `assets/MEDIA_PROMPTS.md`.
-     7. **Motion & Polish** — micro-interaction intensity (`web-micro-interactions`), loading states (`web-loading-animations`), optional UI sound feedback (`web-interface-sound`).
+        Then confirm exact section flow (e.g., Hero → Process/Story → 3D Configurator → Showcase Carousel → Suburb Cards → FAQ → Footer).
+     6. **Visual, 3D & Media Strategy (Delegate Externally)** — static photos, **floating tilted Polaroid shots / inline circular photo chips**, cutout PNGs for layered text-behind-subject depth, looping ambient video, **scroll-scrubbed video / frame-by-frame image sequence** (`web-scroll-scrubbed-video`), **3D `.glb`/`.gltf` or isometric architectural cutaway models** (Three.js/R3F/Spline), or pure CSS/SVG. For anything the AI cannot generate directly, write **external delegation prompts & export specs** (Nano Banana, Omni, Veo, Kling, Runway, Midjourney, Meshy, Tripo3D, Spline, Blender) inside `assets/MEDIA_PROMPTS.md`.
+     7. **Primary Lead / Conversion Mechanic & Motion** — simple contact/booking form vs. **interactive multi-step visual quote/brief configurator** (split-screen or modal: rotatable isometric/3D preview or swappable render left + image-card/swatch/suburb quiz right + contact brief capture at the final step + pinned real review quote). Also confirm micro-interaction intensity (`web-micro-interactions`), loading states (`web-loading-animations`), and optional UI sound feedback (`web-interface-sound`).
      8. **Functional Scope, Reviews & Assets** — static vs. auth/forms/checkout/CMS/SEO/API, existing logo/copy/fonts, performance or browser/device targets. **Ask if the business has a Google Business Profile** and wants a **Google Reviews / Ratings feature** (linking directly to the official Google review URL and/or displaying real verified ratings—no fake sample reviews, and no policy-violating review gating).
 3. **Skip irrelevant branches** (e.g., skip scroll-scrubbed video for `backend` or pure CLI tools; ask API/schema/auth/deployment branches instead).
 4. **Generate the Pre-Execution Planning Pack** (write artifacts, do **not** edit application source files yet):
-   - **`DESIGN.md` Design Brief** — fill locked style, tone, colors, light/dark mode, fonts, icon library, references, layout vision, and motion limits.
-   - **`assets/MEDIA_PROMPTS.md`** *(when external AI media, cutouts, video, scroll-sequences, or 3D assets are needed)* — provide copy-paste-ready prompts matched to the locked palette, lighting, and `rules/06-media-assets.md` naming:
+   - **`DESIGN.md` Design Brief & Section Blueprint** — fill locked style, tone, colors, light/dark mode, density/whitespace, surface cadence, primary conversion mechanic, fonts, icon library, references, layout vision, motion limits, and the **Section Blueprint table** (`Section | Layout Pattern | Surface | Focal Element | Copy Budget | Media Slot | Motion Role`). Recommend the closest token preset from `shared-design-tokens/templates/` (`editorial-airy`, `coastal-clean`, `minimal-product`, or `dark-luxury`).
+   - **`assets/MEDIA_PROMPTS.md`** *(when external AI media, cutouts, video, scroll-sequences, isometric cutaways, or 3D assets are needed)* — provide copy-paste-ready prompts matched to the locked palette, lighting, and `rules/06-media-assets.md` naming:
      - Start frame & end frame prompts (consistent camera angle, subject, background matching theme) for smooth video or scroll-scrubbed image sequences.
+     - **Isometric 3D cutaway / studio miniature prompts** (clean isolated ground matching the locked `--color-bg`, soft studio shadow, architectural/product accuracy) for Meshy, Tripo3D, Spline, Blender, or Nano Banana.
+     - **Tilted Polaroid / finished-project photography prompts** (matching natural daylight, rounded editorial framing).
      - Video/motion prompt (camera move, pacing, subject action, seamless framing) for Nano Banana, Omni, Veo, Kling, Runway, etc.
      - Foreground transparent-cutout / depth-layer prompts (for layered text-behind-subject heroes) or **3D `.glb`/`.gltf` asset prompts & polycount/material specs** (for Meshy, Tripo3D, Spline, Blender).
      - Desktop (`16:9`) + mobile (`9:16`) variants + negative constraints (no text, watermarks, distorted anatomy, off-brand colors).
@@ -60,7 +62,7 @@ Run a sharp, one-question-at-a-time discovery interview **before planning or exe
 - [ ] All facts from the initial prompt were extracted and not re-asked
 - [ ] Missing branches asked one question at a time with recommended defaults
 - [ ] Optional multi-site inspiration requested (or 2–3 public references suggested)
-- [ ] `DESIGN.md` Design Brief filled with locked style, colors, theme mode, type, and one professional icon set
-- [ ] `assets/MEDIA_PROMPTS.md` created when AI image/video/scroll-sequence prompts were needed
+- [ ] `DESIGN.md` Design Brief filled with locked style, colors, theme mode, density, surface cadence, conversion mechanic, type, one professional icon set, and Section Blueprint table
+- [ ] `assets/MEDIA_PROMPTS.md` created when AI image/video/scroll-sequence/isometric-cutaway prompts were needed
 - [ ] Final plan clearly separates **AI execution steps** from **user manual steps** (exact tool prompts + drop-in folder/filenames)
 - [ ] Section plan handed to `shared-superpowers-writing-plans` and recorded via `plan.mjs` before any source edits
