@@ -26,7 +26,10 @@ Ported from `affaan-m/ECC` (`security-review` & `security-reviewer`). Catch vuln
    - Use parameterized queries/ORM bindings; never concatenate SQL.
    - Never pass untrusted HTML to `dangerouslySetInnerHTML` or `innerHTML`.
    - Use `execFile` with arg arrays instead of shell string interpolation.
-4. **Auth & access control**: Verify authentication *and* resource ownership (`userId === resource.ownerId`) on every protected route.
+4. **Auth, 2FA & Admin Security**:
+   - Verify authentication *and* resource ownership (`userId === resource.ownerId`) on every protected route.
+   - When **2FA** is enabled: use TOTP (authenticator app) or SMS with rate-limited verification, hashed recovery codes, and encrypted secrets at rest.
+   - When **Admin dashboards** exist: enforce RBAC, mandatory MFA/2FA for admin roles, strict access controls, and immutable audit logging for privileged actions.
 5. **Uploads & SSRF**: Restrict upload size, MIME type, and extension; validate/allowlist outbound URLs before server-side `fetch`.
 6. **Automated scan**: Run `npm audit --audit-level=high` and `node .agent/.skills-source/scripts/audit.mjs --target .`.
 
@@ -46,4 +49,5 @@ node .agent/.skills-source/scripts/audit.mjs --target .
 - [ ] All external inputs validated with strict schemas
 - [ ] Parameterized queries used everywhere; no raw SQL concatenation
 - [ ] Auth and ownership checks enforced on every protected endpoint
+- [ ] If 2FA / admin routes exist: rate-limited MFA/TOTP, RBAC, and audit logging enforced
 - [ ] `npm audit --audit-level=high` and `audit.mjs` pass cleanly
