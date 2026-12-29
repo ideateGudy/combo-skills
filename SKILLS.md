@@ -164,6 +164,7 @@ If nothing matches, state "no skill matched" and use the rules only.
 - `mobile-android-compose` is adapted from [Agentic Awesome Skills: android-jetpack-compose-expert](https://github.com/sickn33/agentic-awesome-skills/blob/main/skills/android-jetpack-compose-expert/SKILL.md). Review its upstream license and source before redistributing changes.
 - `shared-superpowers-brainstorming` and `shared-superpowers-writing-plans` are adapted from [obra/superpowers](https://github.com/obra/superpowers). Keep their source links and honor the upstream MIT license.
 - `web-motionsites-builder` is adapted from [MotionSites Web Builder](https://github.com/Motionsites-AI/claude-skill). Its upstream `examples/` and `media/` are separately copyrighted and are not bundled here.
+- The pre-build `Spec Reviewer (Goldfish)` lens in `shared-subagent-review` is inspired by the fresh-context review pattern in [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model) (clean-room prompt rewrite; no upstream files copied).
 
 ## 4. Skill authoring rules
 - `SKILL.md` has frontmatter: `name`, `description`, `platform`, `sections`, `tags`, `requires`.
