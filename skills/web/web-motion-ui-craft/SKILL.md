@@ -33,6 +33,13 @@ When studying how a public preview or shipped client UI/motion works:
 ## 20 Animation Principles & UX Motion Laws
 Follow `shared-motion-principles` for the 20 platform-agnostic motion and UX laws (timing, easing, anticipation, rubber banding, interruptibility, Doherty threshold, Fitts's law, Hick's law, Von Restorff effect, Peak-end rule).
 
+## 5 Motion Layers (plan one deliberate choice per layer)
+1. **Section transitions** — curved/masked reveals, overlapping bands, or subtle surface shifts instead of abrupt hard cuts between sections.
+2. **Page transitions** — View Transitions API or composite-only crossfades/wipes so multi-page navigation feels seamless.
+3. **Scroll animations** — scroll-triggered staggered entrances, pinned/sticky card stacks, or progress-linked `transform`/`opacity` moves (`web-gsap-scrolltrigger`).
+4. **Cursor interactions** — pointer-only hover image previews beside list items, magnetic buttons, or subtle spotlights (strictly inside `@media (hover: hover)`).
+5. **Micro interactions** — link underlines, pill swaps, button arrow shifts, toggle springs, and crisp feedback states (`web-micro-interactions`).
+
 ## 10 Page Transitions & 10 Text Animations
 - **Page Transitions** (use View Transitions API or composite-only overlays): Circle Reveal · Slide Push · Curtain Stripes · 3D Cube Turn · Liquid Wave · Zoom Through · Pixel Dissolve · Diagonal Wipe · Card Morph · Logo Splash
 - **Text Animations**: Typewriter · Split Letters · Gradient Sweep · Blur Reveal · Word Rotator · 3D Flip · Wave · Marker Highlight · Underline Draw · Number Counter
@@ -45,3 +52,4 @@ Follow `shared-motion-principles` for the 20 platform-agnostic motion and UX law
 - [ ] Timing and easing use project tokens
 - [ ] Hover effects wrapped in `@media (hover: hover)` and reduced-motion fallback verified
 - [ ] Bundle impact checked (lazy-load heavy motion/3D sections)
+- [ ] All 5 motion layers intentionally chosen (or explicitly skipped for calm/minimal sections)
