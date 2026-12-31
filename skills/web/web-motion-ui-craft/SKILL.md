@@ -45,7 +45,7 @@ Follow `shared-motion-principles` for the 20 platform-agnostic motion and UX law
 - **Text Animations**: Typewriter · Split Letters · Gradient Sweep · Blur Reveal · Word Rotator · 3D Flip · Wave · Marker Highlight · Underline Draw · Number Counter
 
 ## Design References
-- `supply.madebyoversight.com` (`/components`, `/sections`), `60fps.design`, `scrolltide.co`, `godly.website`, `devault.design`, `inspora.design`, `on.design`, `backgrounds.supply`, `grainient.supply`, `3dicons.co` (inspiration only—adapt to `DESIGN.md` tokens, never copy brand identity).
+- `ixd.so`, `supply.madebyoversight.com` (`/components`, `/sections`), `60fps.design`, `scrolltide.co`, `godly.website`, `devault.design`, `inspora.design`, `on.design`, `backgrounds.supply`, `grainient.supply`, `3dicons.co` (inspiration only—adapt to `DESIGN.md` tokens, never copy brand identity).
 
 ## Checklist
 - [ ] Motion serves hierarchy, feedback, or navigation
